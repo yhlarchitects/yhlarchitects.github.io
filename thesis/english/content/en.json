@@ -153,7 +153,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "That's make sense only if function means life.",
    "en": "That makes sense only if function means life.",
-   "why": "That's 뒤에 동사를 붙이지 않는다"
+   "why": "That's 뒤에 동사 원형을 붙이지 않는다"
   },
   "w1d2n2": {
    "g": "w1",
@@ -347,7 +347,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "Le Corbusier requested the reader to look at ships.",
    "en": "Le Corbusier asked the reader to look at ships.",
-   "why": "사람에게 부탁한 것은 asked + 사람 + to"
+   "why": "request + 사람 + to는 문법은 맞지만 지나치게 격식 · 부탁은 asked + 사람 + to"
   },
   "w1d4n1": {
    "g": "w1",
@@ -436,11 +436,11 @@
   "w1d4n4": {
    "g": "w1",
    "rule": "n",
-   "sit": "르코르뷔지에 「건축을 향하여」 (1923) · albeit · although",
+   "sit": "르코르뷔지에 「건축을 향하여」 (1923) · albeit · whereas",
    "ask": "빈칸에 맞는 말을 골라 문장 전체를 소리 내어 말한다",
    "was": "The book is a manifesto, ______ an unusually well-illustrated one.",
    "en": "The book is a manifesto, albeit an unusually well-illustrated one.",
-   "why": "albeit 뒤에는 절 없이 구가 온다. although 뒤에는 주어 동사가 필요하다."
+   "why": "albeit 뒤에는 절 없이 구가 온다. whereas 뒤에는 주어 동사를 갖춘 절이 필요하다."
   },
   "w1d4n5": {
    "g": "w1",
@@ -514,7 +514,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "Could you help me to understand the fourfold?",
    "en": "Could you help me understand the fourfold?",
-   "why": "help + 사람 + 원형 (to를 빼는 편이 자연스럽다)"
+   "why": "help + 사람 + 원형 (to 원형도 문법은 맞다, 빼는 편이 더 자연스럽다)"
   },
   "w1d5n3": {
    "g": "w1",
@@ -698,7 +698,7 @@
    "ask": "이 생각을 영어로 소리 내어 옮긴다",
    "was": "폐허는 날짜를 하나도 모르는 사람도 움직인다.",
    "wl": "ko",
-   "en": "A ruin moves people who know nothing about its dates.",
+   "en": "A ruin moves even people who know nothing about its dates.",
    "why": "move = 마음을 움직이다. impress보다 깊고, touch보다 덜 감상적이다."
   },
   "w2d2g2": {
@@ -780,8 +780,8 @@
    "rule": "n",
    "sit": "리글 「기념비에 대한 현대의 숭배」 (1903) · resolve · dissolve",
    "ask": "빈칸에 맞는 말을 골라 문장 전체를 소리 내어 말한다",
-   "was": "Riegl's scheme does not ______ the conflict; it makes it legible.",
-   "en": "Riegl's scheme does not resolve the conflict; it makes it legible.",
+   "was": "Riegl's scheme does not ______ the conflict in favour of either side; it makes it legible.",
+   "en": "Riegl's scheme does not resolve the conflict in favour of either side; it makes it legible.",
    "why": "resolve는 답을 내 해결하다, dissolve는 녹여 없애다(문제 자체가 사라짐)."
   },
   "w2d3g1": {
@@ -863,7 +863,7 @@
    "rule": "k",
    "sit": "로시 「도시의 건축」 (1966) · 써야 할 말: keep -ing",
    "ask": "이 생각을 영어로 소리 내어 옮긴다",
-   "was": "사람들은 같은 꼴로 거듭 돌아온다.",
+   "was": "사람들은 같은 형태들로 거듭 되돌아간다.",
    "wl": "ko",
    "en": "People keep returning to the same forms.",
    "why": "keep + -ing가 되풀이를 말한다. keep continue처럼 동사를 겹치지 않는다."
@@ -889,11 +889,11 @@
   "w2d3n5": {
    "g": "w2",
    "rule": "n",
-   "sit": "로시 「도시의 건축」 (1966) · incidental · accidental",
+   "sit": "로시 「도시의 건축」 (1966) · incidental · coincidental",
    "ask": "빈칸에 맞는 말을 골라 문장 전체를 소리 내어 말한다",
    "was": "Uses are ______ to form: they arrive later and can leave without harming it.",
    "en": "Uses are incidental to form: they arrive later and can leave without harming it.",
-   "why": "incidental은 부수적인(본질이 아닌), accidental은 우연한. 로시의 요지는 위계."
+   "why": "incidental은 부수적인(본질이 아닌), coincidental은 우연히 겹친. 로시의 요지는 위계."
   },
   "w2d4g1": {
    "g": "w2",
@@ -1374,7 +1374,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "That's mean we should design with touch.",
    "en": "That means we should design with touch.",
-   "why": "That's 뒤에 동사를 붙이지 않는다"
+   "why": "That's 뒤에 동사 원형을 붙이지 않는다"
   },
   "w3d3n2": {
    "g": "w3",
@@ -1541,7 +1541,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "I requested him to send the issue.",
    "en": "I asked him to send the issue.",
-   "why": "사람에게 부탁한 것은 asked + 사람 + to"
+   "why": "request + 사람 + to는 문법은 맞지만 지나치게 격식 · 부탁은 asked + 사람 + to"
   },
   "w3d4n4": {
    "g": "w3",
@@ -1615,7 +1615,7 @@
    "was": "공간은 삶을 붓는 빈 그릇이 아니다.",
    "wl": "ko",
    "en": "Space is not an empty container into which life is poured.",
-   "why": "전치사 + which로 관계절을 닫는다. that으로는 전치사를 앞에 둘 수 없다."
+   "why": "전치사 + which로 관계절을 연다. that으로는 전치사를 앞에 둘 수 없다."
   },
   "w3d5g3": {
    "g": "w3",
@@ -1643,7 +1643,7 @@
    "was": "건축가는 둘째 항으로 훈련받지만, 셋째 항에 책임을 진다.",
    "wl": "ko",
    "en": "Architects are trained in the second term but answerable to the third.",
-   "why": "answerable to = ~에 대해 책임지는. responsible for와 방향이 다르다."
+   "why": "answerable to = ~에게 (해명할) 책임을 지는. responsible for(~을 맡아 책임지는)와 방향이 다르다."
   },
   "w3d5g4": {
    "g": "w3",
@@ -1735,16 +1735,16 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "Should I bring her book to the meeting? or not?",
    "en": "Shall I bring her book to the meeting?",
-   "why": "질문 꼬리 쪼개기 금지 · 제안은 shall I"
+   "why": "질문 꼬리 쪼개기 금지 · Should I도 맞다(영국식 제안은 흔히 Shall I)"
   },
   "w4d1n3": {
    "g": "w4",
    "rule": "n",
-   "sit": "제이콥스 「미국 대도시의 죽음과 삶」 (1961) · parochial · provincial",
+   "sit": "제이콥스 「미국 대도시의 죽음과 삶」 (1961) · parochial · patriarchal",
    "ask": "빈칸에 맞는 말을 골라 문장 전체를 소리 내어 말한다",
    "was": "Her critics found her ______: she seemed to want every city to look like the Village.",
    "en": "Her critics found her parochial: she seemed to want every city to look like the Village.",
-   "why": "parochial은 제 동네 기준으로만 보는(시야), provincial은 촌스러운(세련)."
+   "why": "parochial은 제 동네 기준으로만 보는, patriarchal은 가부장적인."
   },
   "w4d1k3": {
    "g": "w4",
@@ -1806,7 +1806,7 @@
    "rule": "k",
    "sit": "벤투리 「복합성과 대립성」 (1966) · 「라스베이거스의 교훈」 (1972) · 써야 할 말: while pretending not to",
    "ask": "이 생각을 영어로 소리 내어 옮긴다",
-   "was": "모더니즘은 오리를 지으면서 오리가 아닌 척했다.",
+   "was": "모더니즘은 오리를 지으면서 짓지 않는 척했다.",
    "wl": "ko",
    "en": "Modernism built ducks while pretending not to.",
    "why": "pretending not to 뒤 동사를 생략해 날을 세운다."
@@ -2012,7 +2012,7 @@
    "ask": "틀린 곳을 찾아 바른 문장으로 소리 내어 말한다",
    "was": "I have a few questions on the grid, may I?",
    "en": "I have a few questions about the grid.",
-   "why": "허락 꼬리표 빼기 · 「~에 대한 질문」은 about"
+   "why": "허락 꼬리표 빼기 · 「~에 대한 질문」은 about이 무난(on도 가능)"
   },
   "w4d4n1": {
    "g": "w4",
@@ -2223,8 +2223,8 @@
    "rule": "n",
    "sit": "칸 「벽돌에게 묻기」 · 「섬기는 공간과 섬김받는 공간」 · posited · positioned",
    "ask": "빈칸에 맞는 말을 골라 문장 전체를 소리 내어 말한다",
-   "was": "He ______ the room as the origin of architecture.",
-   "en": "He posited the room as the origin of architecture.",
+   "was": "He ______ that the room is the origin of architecture.",
+   "en": "He posited that the room is the origin of architecture.",
    "why": "posit은 전제로 내세우다, position은 위치시키다."
   }
  },
@@ -2328,8 +2328,8 @@
   },
   {
    "month": "2027-01",
-   "title": "Kéré · TED",
-   "q": "Francis Kere TED talk"
+   "title": "Sejima · lecture",
+   "q": "Kazuyo Sejima lecture"
   },
   {
    "month": "2027-02",
