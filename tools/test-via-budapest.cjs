@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const base=path.join(__dirname,'../via/budapest');
+const U=require(path.join(base,'selection-core.js'));
+const C=JSON.parse(fs.readFileSync(path.join(base,'catalog.json'),'utf8'));
+const html=fs.readFileSync(path.join(base,'index.html'),'utf8');
+const P=JSON.parse(html.match(/<script id=travel-data type=application\/json>(.*?)<\/script>/s)[1]).places;
+let checks=0;const test=(label,fn)=>{fn();checks++;process.stdout.write('PASS '+label+'\n')};
+function chosen(){const s=U.fresh(C.version);s.datesConfirmed=true;s.flightId='ej-31-03';s.hotelId='cs7-31-03';s.quoteSnapshot={flight:U.snapshot(C.flights.find(x=>x.id===s.flightId),C.version),hotel:U.snapshot(C.hotels.find(x=>x.id===s.hotelId),C.version)};return s;}
+test('two-person subtotal',()=>assert.equal(U.quote(chosen(),C).subtotal,959.74));
+test('date mismatch cannot sum',()=>{const s=chosen();s.end='2027-01-04';assert.equal(U.quote(s,C).subtotal,null)});
+test('conditions version invalidates both quotes',()=>{const next=structuredClone(C);next.version+='-new';next.flights.find(x=>x.id==='ej-31-03').outArrival='23:55';assert.equal(U.quote(chosen(),next).complete,false)});
+test('reselecting only one quote cannot bypass other stale quote',()=>{const next=structuredClone(C);next.version+='-new';const s=chosen();s.catalogVersion=next.version;s.quoteSnapshot.flight=U.snapshot(next.flights.find(x=>x.id===s.flightId),next.version);assert.equal(U.quote(s,next).complete,false)});
+test('removed option preserves interests and historical price',()=>{const s=chosen();s.places=[Object.keys(P)[0]];const next=structuredClone(C);next.flights=next.flights.filter(x=>x.id!==s.flightId);const restored=U.parse(JSON.stringify(s),next,P);assert.equal(restored.quoteSnapshot.flight.total,547.74);assert.deepEqual(restored.places,s.places);assert.equal(U.quote(restored,next).subtotal,null)});
+test('roundtrip export import',()=>assert.deepEqual(U.parse('VIA\n'+JSON.stringify(chosen()),C,P),chosen()));
+test('invalid date and wrong party rejected',()=>{for(const bad of [{start:'2026-12-27'},{end:'2027-01-05'},{party:1},{catalogVersion:{}},{start:'2026-02-30'}])assert.throws(()=>U.validate({...chosen(),...bad},C,P))});
+test('invalid snapshot rejected',()=>{const s=chosen();s.quoteSnapshot.flight.total='547';assert.throws(()=>U.validate(s,C,P))});
+test('bag cost remains unknown',()=>{const s=chosen();s.bag='cabin';assert.ok(U.quote(s,C).warnings.includes('수하물 추가금 미확인'))});
+test('date grid exactly requested 16 pairs',()=>{assert.equal(C.dateGrid.length,16);assert.equal(new Set(C.dateGrid.map(x=>x.start+x.end)).size,16)});
+test('all offers dates totals and sanitized sources',()=>{for(const x of [...C.flights,...C.hotels]){assert.ok(x.total>0);assert.ok(U.isoDate(x.start)&&U.isoDate(x.end));assert.ok(!/sid=|token=|srpvid=/.test(x.source));assert.ok(new URL(x.source).protocol==='https:');assert.ok(Date.parse(x.checkedAt)<=Date.now())}});
+test('comparison joins use identical dates',()=>{for(const x of C.comparisons){const f=C.flights.find(y=>y.id===x.flightId),h=C.hotels.find(y=>y.id===x.hotelId);assert.ok(f&&h);assert.equal(f.start,h.start);assert.equal(f.end,h.end)}});
+test('no prohibited long dash in generated assets',()=>{for(const name of ['index.html','planner.js','planner.css','selection-core.js','catalog.json'])assert.equal(fs.readFileSync(path.join(base,name),'utf8').includes(String.fromCharCode(8212)),false,name)});
+process.stdout.write(checks+' checks passed\n');
