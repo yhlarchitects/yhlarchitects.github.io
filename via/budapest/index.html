@@ -1529,6 +1529,10 @@ html{background:var(--bg)}
 html.standalone #island{top:11px;--nw:126px;--nh:37px;--r0:18.5px;--r1:30px}
 html.standalone #island::before,html.standalone #island::after{display:none}
 html.standalone #island .is-body{padding-top:34px}
+/* 사파리는 위 가장자리에 붙은 고정 요소 색으로 상태 막대를 칠한다: 알림 동안 가장자리 전체를 검게 해 카메라 섬·상태 막대·알림을 한 덩어리로 */
+#island-edge{position:fixed;inset:0 0 auto 0;width:100%;height:3px;margin:0;padding:0;border:0;background:#000;z-index:2147482998;pointer-events:auto;display:none}
+#island-edge.on{display:block}
+html.standalone #island-edge{display:none!important}
 #island-hit{display:none}
 html.standalone #island-hit{display:block;position:fixed;top:0;left:50%;transform:translateX(-50%);width:170px;height:52px;z-index:2147482999;background:transparent;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 #island .is-row,#island .is-more{opacity:0;transition:opacity .12s}
@@ -1582,9 +1586,10 @@ function ring(a,b){var r=10,c=2*Math.PI*r,f=b?a/b:0;return'<svg class="is-ring" 
 (function(){var t=today(),b=t&&document.querySelector('#day-tabs [data-day="'+t+'"]');if(b&&b.getAttribute("aria-pressed")!=="true")b.click()})();
 var el=document.createElement("div");el.id="island";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
 var POP=typeof el.showPopover==="function";if(POP)el.setAttribute("popover","manual");
-document.body.appendChild(el);
+var edge=document.createElement("div");edge.id="island-edge";edge.setAttribute("aria-hidden","true");if(POP)edge.setAttribute("popover","manual");
+document.body.appendChild(edge);document.body.appendChild(el);
 var timer=0,cur=null;
-function lift(){if(!POP)return;try{if(el.matches(":popover-open"))el.hidePopover();el.showPopover()}catch(e){}}
+function lift(){edge.classList.add("on");if(!POP)return;try{if(edge.matches(":popover-open"))edge.hidePopover();edge.showPopover();if(el.matches(":popover-open"))el.hidePopover();el.showPopover()}catch(e){}}
 function show(m,ms){cur=m;clearTimeout(timer);
   el.innerHTML='<div class="is-body"><div class="is-row"><span class="is-emo">'+m.e+'</span><span class="is-txt"><b>'+esc(m.t)+'</b>'+(m.s?'<small>'+esc(m.s)+'</small>':'')+'</span>'+(m.ring||"")+'</div>'
     +'<div class="is-more"><div>'+(m.more||"")+'</div></div></div>';
@@ -1592,7 +1597,7 @@ function show(m,ms){cur=m;clearTimeout(timer);
   var w=Math.min(380,Math.max(m.ring?230:190,58+Math.max(m.t.length*15,(m.s||"").length*12.5)+(m.ring?34:0)));el.style.setProperty("--iw",w+"px");
   blackBar=true;bar();void el.offsetWidth;requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("on")})});
   timer=setTimeout(hide,ms||3200)}
-function hide(){el.classList.remove("on","big");clearTimeout(timer);blackBar=false;setTimeout(bar,350);setTimeout(function(){if(!el.classList.contains("on")&&POP){try{el.hidePopover()}catch(e){}}},600)}
+function hide(){el.classList.remove("on","big");clearTimeout(timer);blackBar=false;setTimeout(function(){bar();if(!el.classList.contains("on")){edge.classList.remove("on");if(POP){try{edge.hidePopover()}catch(e){}}}},450);setTimeout(function(){if(!el.classList.contains("on")&&POP){try{el.hidePopover()}catch(e){}}},600)}
 function todo(s){var c=s.check||{},L=D.checklist||[],left=L.map(function(x,i){return{h:x.h,k:"c"+i}}).filter(function(x){return!c[x.k]});
   return'<ul class="is-list">'+(left.length?left.slice(0,4).map(function(x){return'<li><time>할 일</time><span>'+esc(x.h)+'</span></li>'}).join(""):'<li><time>🎉</time><span>모두 챙겼습니다</span></li>')+'</ul>'}
 function listFor(s,did){var v=s.visit||{},rs=rows(s,did),now=new Date(),out=rs.filter(function(r){return at(did,r.t)>now||today()!==did}).slice(0,4);
