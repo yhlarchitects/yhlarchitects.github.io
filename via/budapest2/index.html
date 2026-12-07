@@ -264,6 +264,78 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
 .trow input{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid var(--ink);padding:0 10px;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
 .row .x{flex:none;margin-left:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--soft)}
+
+/* 달력 */
+#cal{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;opacity:0;transform:translateY(18px) scale(.985);pointer-events:none;
+  transition:opacity .28s var(--ease),transform .55s var(--spring)}
+#cal.on{opacity:1;transform:none;pointer-events:auto}
+.cal-hd{display:flex;align-items:flex-start;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px 22px}
+.cal-hd h2{margin:0;font-size:38px;line-height:1.04;font-weight:780;letter-spacing:-1.4px}
+.cal-hd h2 span{display:block;color:var(--mute);font-size:15px;font-weight:600;letter-spacing:-.2px;margin-top:6px}
+.cal-x{height:42px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;margin-top:2px}
+.cal-help{margin:0 22px 8px;font-size:12.5px;color:var(--soft);line-height:1.45}
+.cal-row{display:grid;grid-template-columns:42px repeat(4,minmax(0,1fr));padding-right:6px}
+.cal-dh{text-align:center;padding:4px 0 6px;font-size:12px;font-weight:650;color:var(--soft)}
+.cal-dh b{display:block;font-size:21px;font-weight:760;color:var(--ink);letter-spacing:-.5px;line-height:1.1}
+.cal-dh.today b{color:#ea4a22}
+.cal-free{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.cal-free>i{font-style:normal;font-size:10.5px;color:var(--mute);align-self:center;text-align:right;padding-right:6px;line-height:1.2}
+.cal-fc{min-height:38px;padding:4px 2px;display:flex;flex-direction:column;gap:3px;border-left:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.cal-fc.over{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.chip-ev{border-radius:7px;background:var(--c);color:#111;font-size:11px;font-weight:650;padding:4px 6px;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.chip-ev.dark{color:#fff}
+.cal-sc{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.cal-sc::-webkit-scrollbar{display:none}
+.cal-grid{position:relative;height:calc(var(--hr) * 18 + 24px);padding-top:12px}
+.cal-gut{position:relative}
+.cal-h{position:absolute;right:6px;font-size:10.5px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.cal-col{position:relative;border-left:1px solid color-mix(in srgb,var(--ink) 9%,transparent);
+  background-image:linear-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);
+  background-size:100% var(--hr),100% var(--hr);background-position:0 0,0 calc(var(--hr) / 2)}
+.cal-cols{position:absolute;left:0;right:6px;top:12px;bottom:12px;display:grid;grid-template-columns:42px repeat(4,minmax(0,1fr))}
+.ev{position:absolute;left:2px;right:2px;border-radius:8px;background:var(--c);color:#111;padding:4px 6px 10px;font-size:11.5px;font-weight:680;line-height:1.18;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),inset 3px 0 0 rgba(0,0,0,.18);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;
+  transition:box-shadow .25s,transform .35s var(--spring),opacity .2s}
+.ev.dark{color:#fff}
+.ev small{display:block;white-space:nowrap;letter-spacing:-.3px;font-weight:520;opacity:.78;font-size:10.5px;font-variant-numeric:tabular-nums;margin-top:1px}
+.ev .rs{position:absolute;left:0;right:0;bottom:0;height:14px;cursor:ns-resize;touch-action:none}
+.ev .rs::after{content:"";position:absolute;left:50%;bottom:4px;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:currentColor;opacity:.35}
+.ev.lift{z-index:6;transform:scale(1.035);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 16px 30px -10px rgba(0,0,0,.45);cursor:grabbing}
+.ev.src{opacity:.28}
+.ev.fix{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 92%,#000) 0 6px,var(--c) 6px 12px);cursor:default;color:#fff}
+.ghost{position:absolute;left:2px;right:2px;border-radius:8px;border:1.5px dashed var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);
+  display:grid;place-items:center;font-size:22px;font-weight:500;color:var(--ink);animation:gh .45s var(--spring)}
+@keyframes gh{from{transform:scale(.6);opacity:0}}
+.nowl{position:absolute;left:-4px;right:0;height:2px;background:#ea4a22;z-index:4;pointer-events:none}
+.nowl::before{content:"";position:absolute;left:-3px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ea4a22}
+.cal-scrim{position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.cal-scrim.on{opacity:1;pointer-events:auto}
+.fan{position:fixed;left:8px;right:8px;bottom:8px;z-index:55;border-radius:28px;padding:16px 0 calc(env(safe-area-inset-bottom,0px) + 14px);max-width:620px;margin:0 auto;
+  transform:translateY(115%);transition:transform .55s var(--spring)}
+.fan.on{transform:none}
+.fan h3{margin:0 20px;font-size:19px;font-weight:760;letter-spacing:-.4px}
+.fan .hu{margin:3px 20px 0;font-size:12.5px;color:var(--soft)}
+.fan-ch{display:flex;gap:6px;overflow-x:auto;padding:12px 20px 4px;scrollbar-width:none}
+.fan-ch::-webkit-scrollbar{display:none}
+.fan-ch button{flex:none;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
+.fan-ch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+.fan-row{display:flex;gap:10px;overflow-x:auto;padding:12px 20px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.fan-row::-webkit-scrollbar{display:none}
+.mc{flex:none;width:118px;height:158px;border-radius:15px;background:var(--c);color:#111;position:relative;overflow:hidden;scroll-snap-align:start;text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(0,0,0,.05),0 12px 24px -14px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(70px) rotate(-14deg) scale(.86);transform-origin:50% 120%;transition:transform .6s var(--spring),opacity .3s}
+.fan.on .mc.in{opacity:1;transform:none}
+.mc:active{transform:scale(.94)!important}
+.mc.dark{color:#fff}
+.mc .im{position:absolute;left:6px;right:6px;top:6px;height:88px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.08)}
+.mc .im img,.mc .im svg{width:100%;height:100%;object-fit:cover;display:block}
+.mc b{position:absolute;left:9px;right:8px;top:100px;font-size:12.5px;font-weight:760;line-height:1.2;letter-spacing:-.2px}
+.mc span{position:absolute;left:9px;right:8px;bottom:8px;font-size:10.5px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc i{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#1d1613;color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
+.fan .acts{display:flex;gap:8px;padding:8px 20px 0;flex-wrap:wrap}
+.fan .acts button{height:42px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:700}
+.fan .acts .pri{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -287,12 +359,17 @@ html.mapfull #mapF{background:var(--bg)}
 </div>
 <div id="fadeT" aria-hidden="true"></div><div class="fb fb1" aria-hidden="true"></div><div class="fb fb2" aria-hidden="true"></div><div class="fb fb3" aria-hidden="true"></div>
 <div class="dock">
-  <button id="bTop" aria-label="처음으로"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg></span>처음</button>
+  <button id="bCal" aria-label="달력"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>달력</button>
   <button id="bRead" aria-label="읽기"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.3 9 .8v13c-3-2.1-6-2.1-9-.8zM21 5.5c-3-1.3-6-1.3-9 .8v13c3-2.1 6-2.1 9-.8z"/></svg></span>읽기</button>
   <button id="bNow" aria-label="지금 할 일로"><span class="dot glass"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></i></span>지금</button>
   <button id="bNote" aria-label="기록"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span>기록</button>
   <button id="bList" aria-label="모두 보기"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></span>목록</button>
 </div>
+<div id="cal" role="dialog" aria-label="달력"><div class="cal-hd"><h2>달력<span id="calSub">12.25 - 12.28</span></h2><button class="cal-x glass" id="calX">카드로</button></div>
+<p class="cal-help">빈 칸을 두 번 누르면 카드를 고릅니다. 칸을 꾹 누른 채 옮기고, 아래 끝을 끌어 길이를 바꿉니다.</p>
+<div class="cal-row" id="calDays"></div><div class="cal-row cal-free" id="calFree"></div>
+<div class="cal-sc" id="calSc"><div class="cal-grid" id="calGrid"></div></div></div>
+<div class="cal-scrim" id="calScrim"></div><section class="fan glass" id="fan" data-yhla-floating-surface role="dialog" aria-label="카드 고르기"></section>
 <div class="scrim" id="scrim"></div>
 <section class="sheet glass" id="sheet" role="dialog" aria-modal="true" data-yhla-floating-surface><div class="grab" id="grab"><i></i></div><div class="in" id="sheetIn"></div></section>
 
@@ -393,7 +470,7 @@ function buildDeck(){
     DAYS.forEach(function(d){var L=C.days[d.id]||[];
       if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#efe7d5',top:'<b>'+esc(d.short.slice(0,5))+'</b> 빈 날',tag:d.short.slice(6)||'',big:'',side:'<em>아직 담은 곳이 없습니다</em><span>장소 카드를 왼쪽으로 밀어 담고 날을 고르세요</span>',id:'empty'+d.id});
       L.forEach(function(it,j){var p=it.place&&P[it.place],ct=p?p.cat:'move';
-      deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h||(p?p.ko:'')),tag:d.short.slice(0,5),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
+      deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h||(p?p.ko:'')),tag:d.short.slice(0,5)+(tm(it.t)>=0?' · '+hm(tm(it.t)+durOf(it)).replace(/^/,'~'):''),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
         side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(it.p||'').slice(0,40))+'</span>',img:p&&p.photo?p.photo.f:'',id:(p?p.id:'x')+d.id+j})})});
   }else if(mode==='mine'){
     var MINE=tripPlaces();
@@ -507,7 +584,7 @@ function nowIndex(){if(mode!=='plan')return 0;var n=Date.now(),first=-1;
     var t=new Date(DATE[x.day]+'T'+(m[1].length<2?'0':'')+m[1]+':'+m[2]+':00+01:00').getTime();if(t+45*60e3>=n)return n<new Date('2026-12-25T00:00:00+01:00').getTime()?first:i}
   return first<0?0:deck.length-1}
 $('#bNow').addEventListener('click',function(){if(F.on)flipTo(0);if(mode!=='plan'){mode='plan';$('#chips').classList.remove('on');swap(-1);return}go(nowIndex())});
-$('#bTop').addEventListener('click',function(){if(F.on)flipTo(0);go(0)});
+
 
 /* 누르기: 판 아래 카드를 찾아, 가운데면 열고 옆이면 가운데로 */
 var down=null,pressed=false;
@@ -846,6 +923,116 @@ function togglePick(id,quiet){var on=!isMine(id);if(on)addPlace(id);else removeP
 /* 큰 화면에서는 마우스를 따라 더미가 살짝 기운다 */
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',function(e){var nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;stage.style.perspectiveOrigin=(50+nx*14)+'% '+(50+ny*10)+'%'});
 
+
+/* 달력 */
+var HR=54,H0=7,H1=25,DUR={bath:120,arch:60,design:60,cafe:45,food:90,night:90,move:30};
+var FIX={d25:[{s:14*60+50,e:16*60+30,h:'바젤 → 부다페스트',c:'#2b4fc9'}],d28:[{s:19*60,e:19*60+45,h:'공항버스 100E',c:'#2b4fc9'},{s:21*60+40,e:23*60+25,h:'부다페스트 → 바젤',c:'#2b4fc9'}]};
+function tm(t){var m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):-1}
+function hm(n){n=Math.round(n);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function durOf(it){if(it.d)return it.d;var p=it.place&&P[it.place];return DUR[p?p.cat:'move']||60}
+function sortDay(L){return L.map(function(it,k){return{it:it,k:k,m:tm(it.t)}}).sort(function(a,b){if(a.m<0&&b.m<0)return a.k-b.k;if(a.m<0)return 1;if(b.m<0)return -1;return a.m-b.m||a.k-b.k}).map(function(a){return a.it})}
+function sortAll(){var t=T();DAYS.forEach(function(d){t.days[d.id]=sortDay(t.days[d.id])})}
+var calEl=$('#cal'),cG=$('#calGrid'),cS=$('#calSc'),fan=$('#fan'),cScr=$('#calScrim'),CAL={on:false,ghost:null,tap:null};
+calEl.style.setProperty('--hr',HR+'px');
+function evName(it){var p=it.place&&P[it.place];return it.h||(p?p.ko:'일정')}
+function evCol(it){var p=it.place&&P[it.place],c=p?p.cat:'move';return{c:COL[c]||'#ccc',dark:!!DARKC[c]}}
+function yOf(m){return (m-H0*60)/60*HR}
+function calDraw(){var t=T(),tod=new Date(),todS=tod.getFullYear()+'-'+String(tod.getMonth()+1).padStart(2,'0')+'-'+String(tod.getDate()).padStart(2,'0');
+  $('#calSub').textContent=t.name+' · 12.25 - 12.28';
+  $('#calDays').innerHTML='<span></span>'+DAYS.map(function(d){return '<div class="cal-dh'+(DATE[d.id]===todS?' today':'')+'"><b>'+d.short.slice(3,5)+'</b>'+d.short.slice(6)+'</div>'}).join('');
+  $('#calFree').innerHTML='<i>시간<br>미정</i>'+DAYS.map(function(d){return '<div class="cal-fc" data-d="'+d.id+'">'+t.days[d.id].map(function(it,j){if(tm(it.t)>=0)return '';var c=evCol(it);
+    return '<div class="chip-ev'+(c.dark?' dark':'')+'" style="--c:'+c.c+'" data-d="'+d.id+'" data-j="'+j+'">'+esc(evName(it))+'</div>'}).join('')+'</div>'}).join('');
+  var g='<div class="cal-cols"><div class="cal-gut">';
+  for(var h=H0;h<=H1;h++)g+='<span class="cal-h" style="top:'+yOf(h*60)+'px">'+String(h%24).padStart(2,'0')+':00</span>';
+  g+='</div>';
+  DAYS.forEach(function(d){g+='<div class="cal-col" data-d="'+d.id+'">';
+    (FIX[d.id]||[]).forEach(function(f){g+='<div class="ev fix" style="--c:'+f.c+';top:'+yOf(f.s)+'px;height:'+Math.max(22,yOf(f.e)-yOf(f.s)-2)+'px">'+esc(f.h)+'<small>'+hm(f.s)+'-'+hm(f.e)+'</small></div>'});
+    t.days[d.id].forEach(function(it,j){var m=tm(it.t);if(m<0)return;var c=evCol(it),du=durOf(it);
+      g+='<div class="ev'+(c.dark?' dark':'')+'" style="--c:'+c.c+';top:'+yOf(m)+'px;height:'+Math.max(20,du/60*HR-2)+'px" data-d="'+d.id+'" data-j="'+j+'">'+esc(evName(it))+'<small>'+hm(m)+'-'+hm(m+du)+'</small><span class="rs" aria-hidden="true"></span></div>'});
+    if(DATE[d.id]===todS){var nm=tod.getHours()*60+tod.getMinutes();if(nm>=H0*60)g+='<div class="nowl" style="top:'+yOf(nm)+'px"></div>'}
+    g+='</div>'});
+  cG.innerHTML=g+'</div>';CAL.ghost=null}
+function calOpen(){if(F.on)flipTo(0);close();sortAll();saveTR();calDraw();calEl.classList.add('on');
+  var first=99*60;DAYS.forEach(function(d){T().days[d.id].forEach(function(it){var m=tm(it.t);if(m>=0&&m<first)first=m})});
+  cS.scrollTop=Math.max(0,yOf(first<99*60?first-60:9*60))}
+function calClose(){fanClose();calEl.classList.remove('on');sortAll();saveTR();refresh()}
+$('#bCal').addEventListener('click',calOpen);$('#calX').addEventListener('click',calClose);
+function colAt(x){var cs=cG.querySelectorAll('.cal-col'),best=null;cs.forEach(function(c){var r=c.getBoundingClientRect();if(x>=r.left&&x<r.right)best=c});
+  if(!best){var r0=cs[0].getBoundingClientRect();best=x<r0.left?cs[0]:cs[cs.length-1]}return best}
+function minAt(y,off){var r=cG.querySelector('.cal-col').getBoundingClientRect();var m=(y-off-r.top)/HR*60+H0*60;return Math.max(H0*60,Math.min(H1*60-15,Math.round(m/15)*15))}
+function freeAt(x,y){var f=$('#calFree').getBoundingClientRect();if(y<f.top||y>f.bottom)return null;var hit=null;
+  $('#calFree').querySelectorAll('.cal-fc').forEach(function(c){var r=c.getBoundingClientRect();if(x>=r.left&&x<r.right)hit=c});return hit}
+/* 끌기: 마우스는 바로, 손가락은 꾹 누른 뒤 */
+var DR=null;
+function drStart(e){if(e.button>0)return;var ev=e.target.closest('.ev:not(.fix),.chip-ev');
+  if(!ev){emptyTap(e);return}
+  DR={src:ev,chip:ev.classList.contains('chip-ev'),d:ev.dataset.d,j:+ev.dataset.j,rs:!!e.target.closest('.rs'),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,live:false,id:e.pointerId,touch:e.pointerType!=='mouse'};
+  if(DR.rs&&!DR.touch){lift()}
+  else if(DR.touch)DR.tmr=setTimeout(lift,DR.rs?120:300)}
+function lift(){if(!DR||DR.live)return;DR.live=true;if(navigator.vibrate)navigator.vibrate(12);
+  var it=T().days[DR.d][DR.j];DR.it=it;DR.du=durOf(it);
+  if(DR.chip){DR.src.style.opacity='.3';var c=evCol(it),el=document.createElement('div');el.className='ev lift'+(c.dark?' dark':'');el.style.setProperty('--c',c.c);
+    el.style.height=Math.max(20,DR.du/60*HR-2)+'px';el.innerHTML=esc(evName(it))+'<small></small>';DR.el=el;DR.off=12;DR.m=minAt(DR.y,DR.off);colAt(DR.x).appendChild(el);el.style.top=yOf(DR.m)+'px'}
+  else{DR.el=DR.src;DR.el.classList.add('lift');var r=DR.el.getBoundingClientRect();DR.off=DR.y0-r.top;DR.m=tm(it.t)}
+  drMove({clientX:DR.x,clientY:DR.y});auto()}
+function drLabel(){var s=DR.el.querySelector('small');if(s)s.textContent=hm(DR.m)+'-'+hm(DR.m+DR.du)}
+function drMove(e){if(!DR)return;DR.x=e.clientX;DR.y=e.clientY;
+  if(!DR.live){if(Math.abs(DR.x-DR.x0)+Math.abs(DR.y-DR.y0)>8){if(DR.touch){clearTimeout(DR.tmr);DR=null}else lift()}return}
+  if(DR.rs){var top=parseFloat(DR.el.style.top),r=DR.el.parentNode.getBoundingClientRect(),endM=Math.round(((DR.y-r.top)/HR*60+H0*60)/15)*15;
+    DR.du=Math.max(15,Math.min(H1*60-DR.m,endM-DR.m));DR.el.style.height=Math.max(20,DR.du/60*HR-2)+'px';drLabel();return}
+  var fc=freeAt(DR.x,DR.y);$('#calFree').querySelectorAll('.cal-fc').forEach(function(c){c.classList.toggle('over',c===fc)});DR.el.style.opacity=fc?'.35':'';
+  var col=colAt(DR.x);if(DR.el.parentNode!==col)col.appendChild(DR.el);DR.m=minAt(DR.y,DR.off);DR.el.style.top=yOf(DR.m)+'px';drLabel()}
+function auto(){if(!DR||!DR.live)return;var r=cS.getBoundingClientRect(),v=0;if(DR.y<r.top+36&&DR.y>r.top-80)v=-9;else if(DR.y>r.bottom-36)v=9;
+  if(v&&!DR.rs){cS.scrollTop+=v;drMove({clientX:DR.x,clientY:DR.y})}requestAnimationFrame(auto)}
+function drEnd(e){if(!DR)return;var d=DR;DR=null;clearTimeout(d.tmr);
+  if(!d.live){if(e.type!=='pointercancel')evPop(d.d,d.j);return}
+  var t=T(),it=d.it,fc=freeAt(d.x,d.y),to=fc?fc.dataset.d:d.el.parentNode.dataset.d;
+  t.days[d.d].splice(d.j,1);
+  if(fc){delete it.t}else{it.t=hm(d.m);it.d=d.du}
+  t.days[to].push(it);sortAll();saveTR();if(navigator.vibrate)navigator.vibrate(8);calDraw()}
+cS.addEventListener('pointerdown',drStart);$('#calFree').addEventListener('pointerdown',drStart);
+addEventListener('pointermove',function(e){if(DR&&e.pointerId===DR.id)drMove(e)},{passive:true});
+addEventListener('pointerup',function(e){if(DR&&e.pointerId===DR.id)drEnd(e)});
+addEventListener('pointercancel',function(e){if(DR&&e.pointerId===DR.id){if(DR.live)drEnd(e);else{clearTimeout(DR.tmr);DR=null}}});
+calEl.addEventListener('touchmove',function(e){if(DR&&DR.live)e.preventDefault()},{passive:false});
+calEl.addEventListener('contextmenu',function(e){if(e.target.closest('.ev,.chip-ev'))e.preventDefault()});
+/* 빈 칸: 두 번 누르면 새 자리와 카드 묶음 */
+function emptyTap(e){var col=e.target.closest('.cal-col');if(!col)return;var n=Date.now(),L=CAL.tap;
+  if(e.target.closest('.ghost')){fanOpen(col.dataset.d,CAL.ghost.m);return}
+  if(L&&n-L.t<360&&Math.abs(L.x-e.clientX)<30&&Math.abs(L.y-e.clientY)<30){CAL.tap=null;var r=col.getBoundingClientRect(),m=Math.floor(((e.clientY-r.top)/HR*60+H0*60)/30)*30;
+    m=Math.max(H0*60,Math.min(H1*60-60,m));ghost(col,m);fanOpen(col.dataset.d,m);return}
+  CAL.tap={t:n,x:e.clientX,y:e.clientY};if(CAL.ghost){CAL.ghost.el.remove();CAL.ghost=null}}
+function ghost(col,m){if(CAL.ghost)CAL.ghost.el.remove();var g=document.createElement('div');g.className='ghost';g.style.top=yOf(m)+'px';g.style.height=(HR-2)+'px';g.textContent='+';col.appendChild(g);CAL.ghost={el:g,m:m,d:col.dataset.d};
+  if(navigator.vibrate)navigator.vibrate(10)}
+var FAN={d:'',m:0,f:''};
+function fanOpen(d,m){FAN.d=d;FAN.m=m;var pool=T().pool;FAN.f=FAN.f||(pool.length?'pool':'all');if(FAN.f==='pool'&&!pool.length)FAN.f='all';fanDraw();
+  cScr.classList.add('on');void fan.offsetWidth;fan.classList.add('on');fanDeal()}
+function fanClose(){fan.classList.remove('on');cScr.classList.remove('on');if(CAL.ghost){CAL.ghost.el.remove();CAL.ghost=null}}
+cScr.addEventListener('click',fanClose);
+function fanDraw(){var pool=T().pool,L=FAN.f==='pool'?pool.map(function(id){return P[id]}):D.places.filter(function(p){return FAN.f==='all'||p.cat===FAN.f});
+  var ch=(pool.length?[{id:'pool',label:'담은 곳 '+pool.length}]:[]).concat([{id:'all',label:'전체'}]).concat(D.categories);
+  fan.innerHTML='<h3>'+esc(dayOf(FAN.d).short)+' · '+hm(FAN.m)+'</h3><p class="hu">넣을 카드를 누르세요. 넣은 뒤 끌어서 옮길 수 있습니다.</p>'+
+    '<div class="fan-ch">'+ch.map(function(c){return '<button class="glass" data-f="'+c.id+'" aria-pressed="'+(c.id===FAN.f)+'">'+esc(c.label)+'</button>'}).join('')+'</div>'+
+    '<div class="fan-row">'+L.map(function(p){var on=isMine(p.id);return '<button class="mc'+(DARKC[p.cat]?' dark':'')+'" style="--c:'+(COL[p.cat]||'#ccc')+'" data-p="'+esc(p.id)+'"><span class="im">'+(p.photo?'<img src="'+IMG+esc(p.photo.f)+'" alt="" loading="lazy">':art(p.id,p.cat))+'</span>'+(on?'<i>✓</i>':'')+'<b>'+esc(p.ko)+'</b><span>'+esc(CAT[p.cat]||'')+' · '+esc(p.area||'')+'</span></button>'}).join('')+'</div>'+
+    '<div class="acts"><button class="glass" id="fanX">닫기</button></div>';
+  fan.querySelectorAll('.fan-ch button').forEach(function(b){b.onclick=function(){FAN.f=b.dataset.f;fanDraw();fanDeal()}});
+  fan.querySelectorAll('.mc').forEach(function(b){b.onclick=function(){fanPut(b.dataset.p)}});
+  $('#fanX').onclick=fanClose}
+function fanDeal(){var cs=fan.querySelectorAll('.mc');void fan.offsetWidth;cs.forEach(function(c,i){c.style.transitionDelay=Math.min(i,10)*38+'ms';c.classList.add('in')});
+  setTimeout(function(){fan.querySelectorAll('.mc').forEach(function(c){c.style.transitionDelay=''})},900)}
+function fanPut(id){var t=T(),p=P[id];t.pool=t.pool.filter(function(x){return x!==id});
+  t.days[FAN.d].push({place:id,t:hm(FAN.m),d:DUR[p.cat]||60});sortAll();saveTR();if(navigator.vibrate)navigator.vibrate([10,40,14]);
+  fanClose();calDraw();toast(esc(p.ko)+' · '+dayOf(FAN.d).short.slice(0,5)+' '+hm(FAN.m))}
+/* 칸을 누르면: 카드 보기·시간 지우기·빼기 */
+function evPop(d,j){var it=T().days[d][j];if(!it)return;var m=tm(it.t),du=durOf(it);
+  fan.innerHTML='<h3>'+esc(evName(it))+'</h3><p class="hu">'+esc(dayOf(d).short)+(m>=0?' · '+hm(m)+' - '+hm(m+du)+' · '+du+'분':' · 시간 미정')+'</p>'+
+    '<div class="acts"><button class="pri" id="epGo">카드로 보기</button>'+(m>=0?'<button class="glass" id="epFree">시간 지우기</button>':'')+'<button class="glass" id="epDel">일정에서 빼기</button><button class="glass" id="fanX">닫기</button></div>';
+  cScr.classList.add('on');void fan.offsetWidth;fan.classList.add('on');
+  $('#fanX').onclick=fanClose;
+  $('#epDel').onclick=function(){removeItem(d,j);fanClose();calDraw();toast('일정에서 뺐습니다')};
+  var fr=$('#epFree');if(fr)fr.onclick=function(){delete it.t;sortAll();saveTR();fanClose();calDraw()};
+  $('#epGo').onclick=function(){fanClose();var k=sortDay(T().days[d]).indexOf(it);calClose();
+    setTimeout(function(){if(mode!=='plan'){mode='plan';$('#chips').classList.remove('on');render();size()}var i=deck.findIndex(function(x){return x.k==='item'&&x.it===it});if(i>=0)go(i)},260)}}
 render();
 function boot(){size();var i=nowIndex();sc.scrollTop=i*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day)}
 addEventListener('resize',function(){var c=Math.max(cur,0);size();sc.scrollTop=c*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day);if(F.on||F.p){FB=null;mapBox(true);draw()}});
