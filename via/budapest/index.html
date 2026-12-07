@@ -1512,33 +1512,46 @@ html.ph-recede .tabs{transition:opacity .2s}
 </style><!-- smooth-sheet:end -->
 <!-- island:start --><style id="island-css">
 html{background:var(--bg)}
-#island{position:fixed;inset:auto;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);margin:0;padding:0;border:0;z-index:2147483000;
-  transform:translateX(-50%) scale(.55);transform-origin:50% 0;opacity:0;pointer-events:none;
-  width:min(var(--iw,240px),calc(100vw - 24px));min-height:40px;border-radius:22px;background:#000;color:#fff;overflow:hidden;
-  box-shadow:0 10px 30px rgba(0,0,0,.22),0 0 0 1px rgba(255,255,255,.06);font:600 14px/1.25 var(--font);letter-spacing:-.01em;
-  transition:transform .55s cubic-bezier(.34,1.45,.5,1),opacity .25s ease,width .5s cubic-bezier(.34,1.3,.5,1),border-radius .45s ease}
-html.standalone #island{top:11px;min-height:37px}
-#island.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto;cursor:pointer}
-#island.big{border-radius:30px}
-#island .is-row{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;min-height:40px}
-#island .is-emo{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;background:rgba(255,255,255,.1)}
-#island.on .is-emo{animation:is-pop .7s cubic-bezier(.34,1.8,.5,1) both .12s}
+/* 노치에서 자라 나오는 알림: 사파리에서는 상태 막대 바로 아래 가장자리에 붙어 내려오고, 홈 화면 앱에서는 카메라 섬 크기에서 부풀어 오른다 */
+#island{position:fixed;inset:auto;left:50%;top:0;margin:0;padding:0;border:0;background:transparent;overflow:visible;z-index:2147483000;
+  transform:translateX(-50%);width:min(var(--iw,240px),calc(100vw - 20px));pointer-events:none;opacity:0;color:#fff;
+  font:600 14px/1.25 var(--font);letter-spacing:-.01em;--nw:118px;--nh:0px;--r0:0 0 16px 16px;--r1:0 0 28px 28px;
+  transition:opacity .2s ease .5s,width .5s cubic-bezier(.3,1.2,.5,1)}
+#island.on{opacity:1;pointer-events:auto;cursor:pointer;transition:opacity .08s,width .5s cubic-bezier(.3,1.2,.5,1)}
+#island .is-body{background:#000;border-radius:var(--r1);overflow:hidden;
+  clip-path:inset(0 calc(50% - var(--nw) / 2) calc(100% - var(--nh)) calc(50% - var(--nw) / 2) round var(--r0));
+  transition:clip-path .5s cubic-bezier(.4,0,.2,1)}
+#island.on .is-body{clip-path:inset(0 0 0 0 round var(--r1));transition:clip-path .6s cubic-bezier(.3,1.3,.5,1)}
+#island::before,#island::after{content:"";position:absolute;top:0;width:18px;height:18px;opacity:0;transition:opacity .15s}
+#island::before{left:-17.5px;background:radial-gradient(circle at 0 100%,transparent 17.5px,#000 18px)}
+#island::after{right:-17.5px;background:radial-gradient(circle at 100% 100%,transparent 17.5px,#000 18px)}
+#island.on::before,#island.on::after{opacity:1;transition:opacity .2s .28s}
+html.standalone #island{top:11px;--nw:126px;--nh:37px;--r0:18.5px;--r1:30px}
+html.standalone #island::before,html.standalone #island::after{display:none}
+html.standalone #island .is-body{padding-top:34px}
+#island-hit{display:none}
+html.standalone #island-hit{display:block;position:fixed;top:0;left:50%;transform:translateX(-50%);width:170px;height:52px;z-index:2147482999;background:transparent;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+#island .is-row,#island .is-more{opacity:0;transition:opacity .12s}
+#island.on .is-row,#island.on .is-more{opacity:1;transition:opacity .3s .2s}
+#island .is-row{display:flex;align-items:center;gap:10px;padding:10px 18px 12px 10px;min-height:44px}
+#island .is-emo{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;background:rgba(255,255,255,.1)}
+#island.on .is-emo{animation:is-pop .7s cubic-bezier(.34,1.8,.5,1) both .22s}
 #island .is-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 #island .is-txt b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #island .is-txt small{font-weight:500;font-size:12px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #island .is-ring{flex:none;width:26px;height:26px}
 #island .is-ring circle{fill:none;stroke-width:3}
-#island .is-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.34,1.2,.5,1)}
+#island .is-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.34,1.2,.5,1),opacity .3s}
 #island.big .is-more{grid-template-rows:1fr}
 #island .is-more>div{overflow:hidden}
-#island .is-list{margin:0;padding:2px 16px 14px 16px;list-style:none;display:grid;gap:9px;font-weight:500;font-size:13.5px}
+#island .is-list{margin:0;padding:2px 18px 16px 18px;list-style:none;display:grid;gap:9px;font-weight:500;font-size:13.5px}
 #island .is-list li{display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
 #island.big .is-list li{opacity:1;transform:none}
 #island.big .is-list li:nth-child(2){transition-delay:.05s}#island.big .is-list li:nth-child(3){transition-delay:.1s}#island.big .is-list li:nth-child(4){transition-delay:.15s}
 #island .is-list time{flex:none;width:42px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
 #island .is-list li.done span{text-decoration:line-through;color:rgba(255,255,255,.45)}
 @keyframes is-pop{0%{transform:scale(.2) rotate(-25deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){#island,#island *{transition:opacity .2s!important;animation:none!important}#island{transform:translateX(-50%)!important}}
+@media (prefers-reduced-motion:reduce){#island,#island *{transition:opacity .2s!important;animation:none!important}}
 </style><!-- island:end -->
 <script id="island-js">
 (function(){
@@ -1546,7 +1559,7 @@ html.standalone #island{top:11px;min-height:37px}
 var KEY="via:budapest-ios:2026-12:v1",D=JSON.parse(document.getElementById("via-data").textContent);
 var root=document.documentElement,meta=document.getElementById("theme-color");
 /* 위아래 띠: 브라우저 막대 색을 화면 바탕과 같게 */
-function bar(){var c=getComputedStyle(document.body).backgroundColor;if(meta&&c)meta.setAttribute("content",c)}
+var blackBar=false;function bar(){var c=blackBar&&!root.classList.contains("standalone")?"#000000":getComputedStyle(document.body).backgroundColor;if(meta&&c)meta.setAttribute("content",c)}
 bar();new MutationObserver(function(){setTimeout(bar,30)}).observe(root,{attributes:true,attributeFilter:["data-theme","class","style"]});
 if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)root.classList.add("standalone");
 
@@ -1573,29 +1586,36 @@ document.body.appendChild(el);
 var timer=0,cur=null;
 function lift(){if(!POP)return;try{if(el.matches(":popover-open"))el.hidePopover();el.showPopover()}catch(e){}}
 function show(m,ms){cur=m;clearTimeout(timer);
-  el.innerHTML='<div class="is-row"><span class="is-emo">'+m.e+'</span><span class="is-txt"><b>'+esc(m.t)+'</b>'+(m.s?'<small>'+esc(m.s)+'</small>':'')+'</span>'+(m.ring||"")+'</div>'
-    +'<div class="is-more"><div>'+(m.more||"")+'</div></div>';
+  el.innerHTML='<div class="is-body"><div class="is-row"><span class="is-emo">'+m.e+'</span><span class="is-txt"><b>'+esc(m.t)+'</b>'+(m.s?'<small>'+esc(m.s)+'</small>':'')+'</span>'+(m.ring||"")+'</div>'
+    +'<div class="is-more"><div>'+(m.more||"")+'</div></div></div>';
   el.classList.remove("big","on");lift();
   var w=Math.min(380,Math.max(m.ring?230:190,58+Math.max(m.t.length*15,(m.s||"").length*12.5)+(m.ring?34:0)));el.style.setProperty("--iw",w+"px");
-  void el.offsetWidth;requestAnimationFrame(function(){el.classList.add("on")});
+  blackBar=true;bar();void el.offsetWidth;requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("on")})});
   timer=setTimeout(hide,ms||3200)}
-function hide(){el.classList.remove("on","big");clearTimeout(timer);setTimeout(function(){if(!el.classList.contains("on")&&POP){try{el.hidePopover()}catch(e){}}},600)}
+function hide(){el.classList.remove("on","big");clearTimeout(timer);blackBar=false;setTimeout(bar,350);setTimeout(function(){if(!el.classList.contains("on")&&POP){try{el.hidePopover()}catch(e){}}},600)}
 function todo(s){var c=s.check||{},L=D.checklist||[],left=L.map(function(x,i){return{h:x.h,k:"c"+i}}).filter(function(x){return!c[x.k]});
   return'<ul class="is-list">'+(left.length?left.slice(0,4).map(function(x){return'<li><time>할 일</time><span>'+esc(x.h)+'</span></li>'}).join(""):'<li><time>🎉</time><span>모두 챙겼습니다</span></li>')+'</ul>'}
 function listFor(s,did){var v=s.visit||{},rs=rows(s,did),now=new Date(),out=rs.filter(function(r){return at(did,r.t)>now||today()!==did}).slice(0,4);
   if(!out.length)out=rs.slice(-3);
   return'<ul class="is-list">'+out.map(function(r){return'<li class="'+(r.place&&v[r.place]?"done":"")+'"><time>'+esc(r.t)+'</time><span>'+emo(r.place,r.h)+" "+esc(r.h)+'</span></li>'}).join("")+'</ul>'}
-el.addEventListener("click",function(e){e.stopPropagation();if(!cur)return;
-  if(el.classList.contains("big")){hide();return}
-  var s=st(),did=today()||s.day||"d25";if(!cur.more)cur.more=listFor(s,did);
-  el.querySelector(".is-more>div").innerHTML=cur.more;el.style.setProperty("--iw","min(360px,calc(100vw - 24px))");el.classList.add("big");clearTimeout(timer);timer=setTimeout(hide,7000)});
-document.addEventListener("click",function(e){if(el.classList.contains("big")&&!el.contains(e.target))hide()},true);
+function expand(){if(!cur)return;var s=st(),did=today()||s.day||"d25";if(!cur.more)cur.more=listFor(s,did);
+  el.querySelector(".is-more>div").innerHTML=cur.more;el.style.setProperty("--iw","min(360px,calc(100vw - 24px))");el.classList.add("big");clearTimeout(timer);timer=setTimeout(hide,7000)}
+el.addEventListener("click",function(e){e.stopPropagation();if(!cur)return;if(el.classList.contains("big")){hide();return}expand()});
+document.addEventListener("click",function(e){if(el.classList.contains("big")&&!el.contains(e.target)&&e.target!==hit)hide()},true);
 
 /* 처음 열 때: 출발까지 남은 날, 여행 중에는 다음 일정 */
 function hello(){var s=st(),go=new Date("2026-12-25T14:50:00"),now=new Date(),n=next(s);
   if(n){show({e:emo(n.r.place,n.r.h),t:n.r.t+" "+(n.r.place?name(n.r.place):n.r.h),s:what(n.r)+mins(at(n.did,n.r.t)),more:listFor(s,n.did)},4200);return}
   if(now<go){var d=Math.ceil((go-now)/864e5),c=Object.keys(s.check||{}).filter(function(k){return s.check[k]}).length,L=(D.checklist||[]).length;
     show({e:d<=1?"🧳":"✈️",t:d<=1?"오늘 14:50 바젤 출발":"부다페스트까지 "+d+"일",s:"여행 준비 "+c+" / "+L,ring:ring(c,L),more:listFor(s,"d25")},4200)}}
+/* 홈 화면 앱: 카메라 섬을 누르면 다음 일정이 섬에서 펼쳐진다 */
+function peek(){var s=st(),n=next(s),did=n?n.did:(today()||s.day||"d25"),go=new Date("2026-12-25T14:50:00"),now=new Date();
+  if(el.classList.contains("on")){el.classList.contains("big")?hide():expand();return}
+  var m=n?{e:emo(n.r.place,n.r.h),t:n.r.t+" "+(n.r.place?name(n.r.place):n.r.h),s:what(n.r)+mins(at(n.did,n.r.t))}
+    :now<go?{e:"✈️",t:"부다페스트까지 "+Math.ceil((go-now)/864e5)+"일",s:"25일 14:50 바젤 출발"}:{e:DAYEMO[did]||"📅",t:((D.days||[]).filter(function(x){return x.id===did})[0]||{}).title||"일정",s:"눌러서 닫기"};
+  m.more=listFor(s,did);show(m,7000);setTimeout(expand,380)}
+var hit=document.createElement("button");hit.id="island-hit";hit.type="button";hit.setAttribute("aria-label","다음 일정 보기");
+hit.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();peek()});document.body.appendChild(hit);
 try{if(!sessionStorage.getItem("via-island-hello")){sessionStorage.setItem("via-island-hello","1");setTimeout(hello,900)}}catch(e){setTimeout(hello,900)}
 
 /* 누를 때마다 전후를 비교해 바뀐 것만 알린다 */
@@ -1620,7 +1640,7 @@ document.addEventListener("change",function(){setTimeout(diff,60)},true);
 var said={};
 setInterval(function(){var s=st(),n=next(s);if(!n)return;var m=(at(n.did,n.r.t)-new Date())/60000,id=n.did+n.r.t+n.r.h;
   if(m<=30&&m>0&&!said[id]){said[id]=1;show({e:"⏰",t:mins(at(n.did,n.r.t))+" · "+(n.r.place?name(n.r.place):n.r.h),s:n.r.h,more:listFor(s,n.did)},6000)}},60000);
-window.viaIsland={show:show,hello:hello};
+window.viaIsland={show:show,hello:hello,peek:peek,hide:hide};
 })();
 </script>
 <script>"serviceWorker"in navigator&&location.protocol!=="file:"&&navigator.serviceWorker.register("./sw.js").catch(function(){});</script></body>
