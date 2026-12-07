@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ko" data-page="via-budapest2">
+<!-- forma-web: skip 마스터가 준 지갑 카드 더미 참고 화면으로 다시 짜는 여행 앱. 색 카드·유리·그림자는 참고 화면을 따른다 -->
+<head>
+<meta charset="utf-8">
+<script src="/assets/analytics-bootstrap-172cd9e2a9aecfb9.js" data-yhla-analytics></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ece4d3" id="tc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budapest">
+<title>Budapest · 12.25-12.28</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>(function(){var t=localStorage.getItem('bp2-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+<style>
+:root{--bg:#ece4d3;--ink:#22160f;--mute:#ab9f8a;--soft:#6f6252;--glass:rgba(255,255,255,.46);--glass-b:rgba(255,255,255,.75);--glass-in:rgba(255,255,255,.9);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;--spring:cubic-bezier(.22,1.28,.36,1);--ease:cubic-bezier(.2,.9,.2,1)}
+html[data-theme=dark]{--bg:#1d1613;--ink:#f1e8d6;--mute:#6e5f52;--soft:#b3a593;--glass:rgba(52,40,34,.5);--glass-b:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* 바탕 빛: 가운데 카드 색이 뒤에서 은은히 번진다 */
+#glow{position:fixed;left:50%;top:52%;width:150vw;height:62vh;transform:translate(-50%,-50%);border-radius:50%;filter:blur(70px);opacity:.42;
+  background:var(--gc,#ddd);transition:background .7s var(--ease);pointer-events:none;z-index:0}
+html[data-theme=dark] #glow{opacity:.2}
+
+/* 머리 */
+header{position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 0;pointer-events:none}
+.hd{display:flex;align-items:flex-start;justify-content:space-between}
+h1{margin:0;font-size:38px;line-height:1.04;font-weight:780;letter-spacing:-1.4px}
+h1 .sub{display:block;color:var(--mute);transition:opacity .25s,transform .35s var(--ease)}
+h1 .sub.fade{opacity:0;transform:translateY(6px)}
+.menu-b{pointer-events:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;margin-top:2px}
+.menu-b svg{transition:transform .45s var(--spring)}
+.menu-b[aria-expanded=true] svg{transform:rotate(180deg)}
+
+/* 유리 */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid var(--glass-b);box-shadow:inset 0 1px 0 var(--glass-in),0 10px 30px rgba(0,0,0,.08)}
+
+/* 날짜 고르기 */
+.seg{pointer-events:auto;position:relative;display:flex;margin-top:16px;padding:4px;border-radius:999px;width:max-content;max-width:100%}
+.seg button{position:relative;z-index:1;height:34px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--soft);transition:color .3s}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg .pip{position:absolute;top:4px;left:0;width:0;height:34px;border-radius:999px;background:var(--glass-in);box-shadow:0 2px 10px rgba(0,0,0,.1);
+  transition:transform .55s var(--spring),width .55s var(--spring)}
+html[data-theme=dark] .seg .pip{background:rgba(255,255,255,.16)}
+.chips{pointer-events:auto;display:flex;gap:6px;margin:10px -22px 0;padding:0 22px 4px;overflow-x:auto;scrollbar-width:none;max-height:0;opacity:0;transition:max-height .4s var(--ease),opacity .3s}
+.chips::-webkit-scrollbar{display:none}
+.chips.on{max-height:44px;opacity:1}
+.chips button{flex:none;height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+
+/* 카드 더미 */
+#stage{position:fixed;inset:0;z-index:5;perspective:1100px;perspective-origin:50% 50%}
+.card{position:absolute;left:50%;top:var(--cy);width:var(--W);height:var(--H);margin-left:calc(var(--W) / -2);margin-top:calc(var(--H) / -2);
+  border-radius:18px;background:var(--c);color:#111;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.08),0 18px 40px -18px rgba(0,0,0,.35);
+  display:grid;grid-template-rows:calc(var(--H) * .17) 1fr calc(var(--H) * .25);overflow:hidden}
+.card.dark{color:#fff}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.06))}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;min-width:0}
+.c-title{font-size:calc(var(--H) * .066);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.c-title b{font-weight:700}
+.c-tag{flex:none;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:650;display:grid;place-items:center;background:rgba(0,0,0,.1)}
+.card.dark .c-tag{background:rgba(255,255,255,.2)}
+.c-body{position:relative;margin:0 12px;border-radius:12px;overflow:hidden;min-height:0}
+.c-body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transition:transform 1.1s var(--ease)}
+.card.cur .c-body img{transform:scale(1)}
+.c-body>svg{position:absolute;inset:0;width:100%;height:100%}
+.c-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 16px calc(var(--H) * .045);min-width:0}
+.c-big{font-size:calc(var(--H) * .15);line-height:.9;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.c-big small{font-size:.42em;letter-spacing:0;margin-left:.04em;opacity:.75}
+.c-side{text-align:right;font-size:12px;line-height:1.3;opacity:.8;min-width:0;max-width:62%;overflow:hidden}
+.c-side em{font-style:normal;opacity:.75;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-side span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 문장 카드 */
+.c-quote{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 8px;gap:6px;height:100%}
+.c-quote q{quotes:"\201C" "\201D";font-size:calc(var(--H) * .06);line-height:1.3;font-weight:500;letter-spacing:-.2px;text-wrap:balance}
+.c-quote p{margin:0;font-size:11.5px;line-height:1.45;opacity:.72;text-wrap:balance}
+
+/* 넘기는 판: 보이지 않는 칸을 넘기면 카드가 따라 돈다 */
+#scroller{position:fixed;inset:0;z-index:20;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+#scroller::-webkit-scrollbar{display:none}
+.slot{height:var(--slot);scroll-snap-align:center}
+.pad{height:calc(var(--cy) - var(--slot) / 2)}
+.pad.b{height:calc(100vh - var(--cy) - var(--slot) / 2)}
+
+/* 아래 단추 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;
+  padding:0 22px calc(env(safe-area-inset-bottom,0px) + 14px);pointer-events:none}
+.dock>*{pointer-events:auto;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--soft)}
+.dock>:first-child{justify-self:start}.dock>:last-child{justify-self:end}
+.round{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:transform .35s var(--spring)}
+.dot{width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.dot i{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;transition:transform .35s var(--spring)}
+.dock button:active .round,.dock button:active .dot i{transform:scale(.86)}
+
+/* 시트 */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:61;max-height:calc(100% - env(safe-area-inset-top,0px) - 46px);border-radius:30px;
+  display:flex;flex-direction:column;transform:translateY(115%);transition:transform .6s var(--spring);overflow:hidden;max-width:560px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet.drag{transition:none}
+.sheet .grab{flex:none;padding:10px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.sheet .grab i{width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.sheet .in{overflow-y:auto;padding:4px 20px calc(env(safe-area-inset-bottom,0px) + 22px);overscroll-behavior:contain}
+.sheet h2{margin:6px 0 2px;font-size:26px;line-height:1.18;letter-spacing:-.6px;font-weight:750}
+.sheet .hu{margin:0 0 14px;color:var(--soft);font-size:14px}
+.sheet .hero{position:relative;height:210px;border-radius:20px;overflow:hidden;margin:4px 0 14px;background:var(--c)}
+.sheet .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet .hero svg{position:absolute;inset:0;width:100%;height:100%}
+.sheet .credit{font-size:11px;color:var(--soft);margin:-8px 0 14px}
+.sheet .credit a{color:inherit}
+.kv{border-radius:18px;padding:4px 14px;margin:0 0 12px}
+.kv div{display:grid;grid-template-columns:4.8em 1fr;gap:10px;padding:10px 0;font-size:14px;line-height:1.55}
+.kv div+div{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.kv dt{color:var(--soft);font-weight:600}
+.kv dd{margin:0}
+.sheet p.body{font-size:15px;line-height:1.65;margin:0 0 14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.acts a,.acts button{height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--ink);text-decoration:none}
+.acts .pri{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-radius:14px;width:100%;text-align:left}
+.row:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.row .sw{flex:none;width:34px;height:24px;border-radius:6px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.row .t{flex:none;width:3.2em;font-variant-numeric:tabular-nums;font-weight:650;font-size:14px}
+.row .n{flex:1;min-width:0;font-size:14.5px;line-height:1.35}
+.row .n small{display:block;color:var(--soft);font-size:12px}
+.row.now{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.grp{margin:16px 4px 4px;font-size:12.5px;font-weight:700;color:var(--soft);letter-spacing:.2px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;width:100%;text-align:left}
+.ck i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .4s var(--spring)}
+.ck[aria-checked=true] i{background:var(--ink);border-color:var(--ink);transform:scale(1.08)}
+.ck i svg{opacity:0;transition:opacity .2s;stroke:var(--bg)}
+.ck[aria-checked=true] i svg{opacity:1}
+.ck b{display:block;font-size:15px;font-weight:650}
+.ck .p{display:block;font-size:13px;color:var(--soft);line-height:1.5;margin-top:2px}
+.ck[aria-checked=true] b{text-decoration:line-through;opacity:.5}
+.seg2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.seg2 button{height:38px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:650;color:var(--soft)}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lbl{font-size:12.5px;font-weight:700;color:var(--soft);margin:16px 2px 4px}
+.qbig{text-align:center;padding:10px 4px 4px;transition:opacity .2s}
+.qbig q{display:block;font-size:22px;line-height:1.38;font-weight:450;letter-spacing:-.2px;text-wrap:balance;quotes:"\201C" "\201D"}
+.qbig p{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--soft);text-wrap:balance}
+.qbig cite{display:block;margin-top:12px;font-style:normal;font-size:12.5px;color:var(--soft)}
+.qbig cite i{font-style:italic}
+.fl{border-radius:20px;padding:16px;margin:0 0 10px}
+.fl .r{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fl .big{font-size:34px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.fl .sm{font-size:13px;color:var(--soft)}
+.fl .mid{font-size:13px;color:var(--soft);text-align:center}
+.fl h3{margin:0 0 8px;font-size:14px;font-weight:700}
+.fl .note{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--soft)}
+
+/* 날으는 카드: 누른 카드가 시트 그림 자리로 커진다 */
+.fly{position:fixed;z-index:62;transition:transform .55s var(--ease),opacity .25s;transform-origin:0 0;pointer-events:none}
+
+/* 위는 노치부터 검게, 아래는 주소줄 색(바탕색)으로 풀린다.
+   사파리 26은 위아래 끝에 붙은 고정 요소의 단색 바탕을 막대에 칠하므로 바탕은 단색, 보이는 꼴은 마스크로 푼다. */
+#fadeT{position:fixed;left:0;right:0;top:0;z-index:30;pointer-events:none;height:calc(env(safe-area-inset-top,0px) + 58px);background:#000;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.46) calc(env(safe-area-inset-top,0px) + 10px),rgba(0,0,0,.17) calc(env(safe-area-inset-top,0px) + 30px),transparent);
+  mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.46) calc(env(safe-area-inset-top,0px) + 10px),rgba(0,0,0,.17) calc(env(safe-area-inset-top,0px) + 30px),transparent)}
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;background-color:var(--bg)}
+.fb1{height:calc(env(safe-area-inset-bottom,0px) + 160px);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 42%,transparent);mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 42%,transparent)}
+.fb2{height:calc(env(safe-area-inset-bottom,0px) + 112px);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 38%,transparent);mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 38%,transparent)}
+.fb3{height:calc(env(safe-area-inset-bottom,0px) + 60px);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  -webkit-mask-image:linear-gradient(to top,#000 0,#000 22%,rgba(0,0,0,.6) 52%,transparent);mask-image:linear-gradient(to top,#000 0,#000 22%,rgba(0,0,0,.6) 52%,transparent)}
+@media (prefers-reduced-transparency:reduce){.fb{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* 지도: 더미를 좌우로 넘기면 뒤집혀 나오는 뒷면 */
+#mapF{position:fixed;z-index:35;border-radius:24px;overflow:hidden;visibility:hidden;pointer-events:none;background:#e6e4df;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 24px 60px -24px rgba(0,0,0,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+html[data-theme=dark] #mapF{background:#1b1b1d}
+#mTiles{position:absolute;inset:0;overflow:hidden;z-index:0}
+#mPins{position:absolute;inset:0;z-index:2}
+.m-top,.m-zoom,.m-strip,.m-attr{z-index:3}
+#mTiles img{position:absolute;left:0;top:0;max-width:none;opacity:0;transition:opacity .35s;filter:grayscale(.6) contrast(.94) brightness(1.03);-webkit-user-drag:none}
+#mTiles img.on{opacity:1}
+html[data-theme=dark] #mTiles img{filter:invert(1) hue-rotate(180deg) grayscale(.55) brightness(.82) contrast(.92)}
+#mRoute{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#mRoute polyline{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:2.4;stroke-dasharray:1 7;stroke-linecap:round;stroke-linejoin:round}
+.m-pin{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--c);color:#111;font-size:12.5px;font-weight:750;display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(0,0,0,.28)}
+.m-pin.sel{z-index:2;background:#111;color:#fff;box-shadow:0 0 0 3px var(--c),0 0 0 6px rgba(255,255,255,.85),0 8px 20px rgba(0,0,0,.35)}
+.m-top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.m-top>*{pointer-events:auto}
+.m-lab,.m-btn{height:38px;padding:0 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;white-space:nowrap}
+.m-btn:active,.m-zoom button:active{transform:scale(.92)}
+.m-zoom{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;border-radius:999px;overflow:hidden}
+.m-zoom button{width:42px;height:46px;display:grid;place-items:center;transition:transform .3s var(--spring)}
+.m-strip{position:absolute;left:10px;right:10px;bottom:10px;min-height:66px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px}
+.m-n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--c);color:#111;display:grid;place-items:center;font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
+.m-t{flex:1;min-width:0}
+.m-t b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-t small{display:block;margin-top:1px;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-go{flex:none;height:40px;padding:0 15px;border-radius:999px;font-size:13.5px;font-weight:650;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.m-go.pri{background:var(--ink);color:var(--bg)}
+.m-empty{flex:1;font-size:13.5px;color:var(--soft);text-align:center}
+.m-attr{position:absolute;right:14px;bottom:86px;font-size:10px;color:#555;text-decoration:none;background:rgba(255,255,255,.72);padding:1px 6px;border-radius:6px}
+html[data-theme=dark] .m-attr{background:rgba(0,0,0,.5);color:#bbb}
+#scroller{touch-action:pan-y}
+/* 뒤집힌 지도가 화면 전체로 커진다. --p는 0(카드 크기)에서 1(전체)까지 */
+.m-top{top:calc(12px + var(--p,0) * (env(safe-area-inset-top,0px) + 18px))}
+.m-strip{bottom:calc(10px + var(--p,0) * (env(safe-area-inset-bottom,0px) + 6px))}
+.m-attr{bottom:calc(86px + var(--p,0) * (env(safe-area-inset-bottom,0px) + 6px))}
+header,.dock,.fb{transition:opacity .32s ease}
+html.mapfull header,html.mapfull .dock,html.mapfull .fb{opacity:0}
+html.mapfull header *,html.mapfull .dock *{pointer-events:none!important}
+html.mapfull #fadeT{z-index:36}
+html.mapfull #mapF{background:var(--bg)}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+@media (min-width:760px){h1{font-size:46px}}
+</style>
+</head>
+<body>
+<div id="glow" aria-hidden="true"></div>
+<header>
+  <div class="hd">
+    <h1>Budapest<span class="sub" id="sub">12.25 - 12.28</span></h1>
+    <button class="menu-b glass" id="menuB" aria-label="설정" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <nav class="seg glass" id="seg" aria-label="날짜"><span class="pip" id="pip"></span></nav>
+  <div class="chips" id="chips" aria-label="종류"></div>
+</header>
+<div id="stage" aria-hidden="true"></div>
+<div id="scroller" tabindex="0" aria-label="카드 넘기기"></div>
+<div id="mapF" aria-hidden="true"><div id="mTiles"></div><svg id="mRoute"></svg><div id="mPins"></div>
+  <div class="m-top"><span class="m-lab glass" id="mLab"></span><button class="m-btn glass" id="mBack">카드로</button></div>
+  <div class="m-zoom glass"><button id="mIn" aria-label="크게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="mOut" aria-label="작게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
+  <a class="m-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+  <div class="m-strip glass" id="mStrip"></div>
+</div>
+<div id="fadeT" aria-hidden="true"></div><div class="fb fb1" aria-hidden="true"></div><div class="fb fb2" aria-hidden="true"></div><div class="fb fb3" aria-hidden="true"></div>
+<div class="dock">
+  <button id="bTop" aria-label="처음으로"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg></span>처음</button>
+  <button id="bNow" aria-label="지금 할 일로"><span class="dot glass"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></i></span>지금</button>
+  <button id="bList" aria-label="모두 보기"><span class="round glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></span>목록</button>
+</div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet glass" id="sheet" role="dialog" aria-modal="true" data-yhla-floating-surface><div class="grab" id="grab"><i></i></div><div class="in" id="sheetIn"></div></section>
+
+<script type="application/json" id="data">{"places": [{"id": "rudas-baths", "ko": "루다시 온천", "name": "Rudas Gyógyfürdő", "area": "부다 · 겔레르트 언덕 아래", "cat": "bath", "hours": "25·26일 10:00-20:00, 27일(일) 6:00-20:00. 12월 14일~1월 6일은 남녀 함께. 금·토 밤 목욕(22:00-03:00)은 25·26일 운영 미확인, 예매 화면에서 확인.", "hoursShort": "25·26일 10:00-20:00, 27일(일) 6:00-20:00. 12월 14일~…", "desc": "1571년에서 1572년 무렵 부다 총독 소콜루 무스타파 파샤가 세운 오스만 목욕탕이다. 팔각 탕 위 돔과 여덟 기둥이 그대로 남아 있고, 1831년, 1876년(이블), 1894년(수영장), 1951년에서 1952년, 2006년에 고쳐 지었다.", "look": "돔 천창의 별빛 구멍 아래 팔각 탕, 초록 기둥 하나, 옥상 온수탕에서 보는 다뉴브", "ask": "돔의 빛 구멍은 몇 개이고, 어떤 기둥이 「초록 기둥」인가", "src": [{"t": "공식 정보", "u": "https://tickets.rudasfurdo.hu/partner/rudas"}], "gm": "https://www.google.com/maps/search/?api=1&query=Rudas+Furdo+Budapest", "n": 1, "lat": 47.489123, "lng": 19.046878, "photo": {"f": "rudas-baths.jpg", "credit": "misibacsi", "lic": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Rudas_gyogyfurdo_P7290076-1000.jpg"}}, {"id": "szechenyi-baths", "ko": "세체니 온천", "name": "Széchenyi Gyógyfürdő", "area": "시민공원", "cat": "bath", "hours": "25·26일 10:00-20:00(연휴 공지). 27·28일 8:00 개장, 닫는 시각 공지 없음. 금·주말 1인 14,800 Ft(탈의함 포함), 온라인 판매. 14세 미만 입장 불가.", "hoursShort": "25·26일 10:00-20:00(연휴 공지). 27·28일 8:00 개장, 닫는 시…", "desc": "체글레르 죄죄의 설계로 1909년 착공해 1913년 6월 문을 연 네오바로크 온천이다. 1868년에서 1878년 지그몬디 빌모시가 판 970 m 우물(74.5 °C)이 시작이고, 1927년 야외 탕이 더해졌다.", "look": "노란 외벽으로 둘러싼 김 나는 야외 탕, 탕 안 체스판", "ask": "970 m 아래 물이 탕에 닿을 때 몇 도로 식어 있는가", "src": [{"t": "공식 정보", "u": "https://www.szechenyifurdo.hu/unnepi-nyitvatartas"}], "gm": "https://www.google.com/maps/search/?api=1&query=Szechenyi+Furdo+Budapest", "n": 2, "lat": 47.518435, "lng": 19.082522, "photo": {"f": "szechenyi-baths.jpg", "credit": "Marc Ryckaert (MJJR)", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest_Sz%C3%A9chenyi_Baths_R02.jpg"}, "rail": 1}, {"id": "lukacs-baths", "ko": "루카치 온천", "name": "Lukács Gyógyfürdő", "area": "부다 · 2구", "cat": "bath", "hours": "25·26일 10:00-19:00, 27·28일 7:00-19:00(연휴 공지).", "hoursShort": "25·26일 10:00-19:00, 27·28일 7:00-19:00(연휴 공지).", "desc": "12세기 구호기사단 시절부터 물을 쓴 자리에 1880년대 온천 호텔과 1937년 음천장이 들어선 동네 온천이다. 관광객보다 부다 주민이 많은 곳으로 알려져 있다.", "look": "안뜰 벽의 감사 명판, 음천장, 오스만 화약 공장 벽 흔적", "ask": "명판에 적힌 감사의 말은 어느 해, 어느 나라 말이 가장 많은가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Lukacs+Furdo+Budapest", "n": 3, "lat": 47.518013, "lng": 19.037057, "photo": {"f": "lukacs-baths.jpg", "credit": "Christo", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest,_Luk%C3%A1cs_f%C3%BCrd%C5%91,_65.jpg"}, "rail": 1}, {"id": "kiraly-baths", "ko": "키라이 온천", "name": "Király Gyógyfürdő", "area": "부다 · 2구", "cat": "bath", "hours": "휴업 중으로 알려져 있습니다. 일정에서 뺐습니다.", "hoursShort": "휴업 중으로 알려져 있습니다. 일정에서 뺐습니다.", "desc": "1565년 아르슬란 파샤가 짓기 시작해 소콜루 무스타파가 마친 오스만 목욕탕이다. 자체 샘이 없어 루카치 쪽 물을 끌어왔고, 포위 중에도 씻을 수 있게 성벽 안에 지었다. 2020년 3월 15일부터 닫혀 있다.", "look": "간츠 거리에서 보는 녹색 반구 돔(밖에서만)", "ask": "샘이 없는 목욕탕이 왜 성벽 안을 택했는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Kiraly+Furdo+Budapest", "n": 4, "lat": 47.510678, "lng": 19.037865, "photo": {"f": "kiraly-baths.jpg", "credit": "Misibacsi", "lic": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Torok_furdo_Budapest_Ganz_utca_PB010341-lev-1000.jpg"}}, {"id": "gellert-baths", "ko": "겔레르트 온천", "name": "Gellért Gyógyfürdő", "area": "부다 · 11구", "cat": "bath", "hours": "2025년 10월부터 공사로 휴업, 재개장 날짜 없음.", "hoursShort": "2025년 10월부터 공사로 휴업, 재개장 날짜 없음.", "desc": "세베슈티엔 아르투르, 헤게뒤시 아르민, 슈테르크 이지도르가 1912년에서 1918년에 지은 세체시온 온천이다. 졸너이 타일과 1927년 파도 풀로 유명하다. 2025년 10월부터 공사로 닫혀 있고 재개장 목표는 2028년이다.", "look": "밖에서 보는 정면과 겔레르트 호텔 덩어리", "ask": "닫힌 동안 졸너이 타일은 떼어 보관하는가, 제자리에서 고치는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Gellert+Furdo+Budapest", "n": 5, "lat": 47.483816, "lng": 19.050953, "photo": {"f": "gellert-baths.jpg", "credit": "József Rozsnyai", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest,_Gell%C3%A9rt_f%C3%BCrd%C5%91.jpg"}}, {"id": "parliament", "ko": "국회의사당", "name": "Országház", "area": "5구 · 다뉴브", "cat": "arch", "hours": "24·25일 견학 휴무. 강변 외관과 밤 조명은 언제든.", "hoursShort": "24·25일 견학 휴무. 강변 외관과 밤 조명은 언제든.", "desc": "슈테인들 임레의 설계로 1885년 착공, 1896년 천년제에 맞춰 개관하고 1902년 열쇠를 넘겨 1904년 완공했다. 돔 높이 96 m는 헝가리 정착 896년을 가리킨다.", "look": "다뉴브 건너편 버차니 광장에서 보는 강변 정면 전체", "ask": "신고딕 겉옷 아래 돔은 왜 르네상스식인가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Orszaghaz+Budapest", "n": 6, "lat": 47.50705, "lng": 19.045919, "photo": {"f": "parliament.jpg", "credit": "Kilyann Le Hen", "lic": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_from_across_the_Danube,_2025-01-11.jpg"}, "rail": 1}, {"id": "heroes-square", "ko": "영웅 광장", "name": "Hősök tere", "area": "시민공원 입구", "cat": "arch", "hours": "", "hoursShort": "천년제를 맞아 1896년 시작해 1900년 마친 광장으로, 기둥 위 가브리엘 천사와…", "desc": "천년제를 맞아 1896년 시작해 1900년 마친 광장으로, 기둥 위 가브리엘 천사와 마자르 일곱 족장상은 조각가 절러 죄르지의 작품이다. 언드라시 거리의 끝이자 시민공원의 문이다.", "look": "36 m 기둥과 반원 열주, 양쪽의 미술관과 쿤스트할레", "ask": "열주의 왕 조각은 1945년 이후 누가 빠지고 누가 들어갔는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Hosok+tere+Budapest", "n": 7, "lat": 47.513873, "lng": 19.077969, "photo": {"f": "heroes-square.jpg", "credit": "Andrew Shiva (Godot13)", "lic": "Attribution", "page": "https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Heroes%E2%80%99_Square.jpg"}, "rail": 1}, {"id": "andrassy-avenue", "ko": "언드라시 거리", "name": "Andrássy út", "area": "6구", "cat": "arch", "hours": "", "hoursShort": "1872년 착공, 1876년 개통, 1885년 지금 이름을 얻은 2.3 km 대로다", "desc": "1872년 착공, 1876년 개통, 1885년 지금 이름을 얻은 2.3 km 대로다. 1950년 스탈린 거리, 1956년 헝가리 청년의 거리, 1957년 인민공화국 거리를 거쳐 1990년 이름을 되찾았다. 2002년 유네스코 세계유산에 더해졌다.", "look": "오페라에서 옥토곤, 영웅 광장까지 세 구간으로 넓어지는 단면", "ask": "거리 이름이 네 번 바뀌는 동안 건물 정면은 무엇이 남았는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Andrassy+ut+Budapest", "n": 8, "lat": 47.505265, "lng": 19.0634, "photo": {"f": "andrassy-avenue.jpg", "credit": "Christo", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest,_Andr%C3%A1ssy_%C3%BAt,_2.jpg"}, "rail": 1}, {"id": "millennium-underground", "ko": "천년 기념 지하철 1호선", "name": "Millenniumi Földalatti Vasút (M1)", "area": "언드라시 거리 아래", "cat": "arch", "hours": "개통일은 자료마다 5월 2일과 3일로 갈린다. 박물관 1월 개방 미확인.", "hoursShort": "개통일은 자료마다 5월 2일과 3일로 갈린다", "desc": "1894년에서 1896년에 지은 유럽 대륙 첫 전기 지하철로, 1896년 5월 프란츠 요제프가 개통했다. 언드라시 거리 바로 밑을 얕게 파 지상 경관을 건드리지 않았다.", "look": "목재 마감 역사, 타일 역명, 데아크 광장 옛 터널의 지하철 박물관", "ask": "거리를 파헤치지 않으려 깊이를 얼마로 잡았는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Foldalatti+Vasuti+Muzeum+Budapest", "n": 9, "lat": 47.498096, "lng": 19.054265, "photo": {"f": "millennium-underground.jpg", "credit": "Christo", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest,_Metr%C3%B3_M%C3%BAzeum,_18.jpg"}}, {"id": "gresham-palace", "ko": "그레셤 궁전", "name": "Gresham-palota", "area": "5구 · 다뉴브", "cat": "arch", "hours": "", "hoursShort": "크비트너 지그몬드와 바고 요제프가 1904년에서 1906년에 지어 1907년 연 영국…", "desc": "크비트너 지그몬드와 바고 요제프가 1904년에서 1906년에 지어 1907년 연 영국 보험회사 건물이다. 세체시온 철문과 유리 지붕 통로가 남아 있고, 2004년 6월 포시즌스 호텔로 다시 열었다.", "look": "공작 무늬 철문, 유리 천장 통로, 졸너이 타일", "ask": "보험회사 건물에 왜 상점 통로를 뚫었는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Four+Seasons+Gresham+Palace+Budapest", "n": 10, "lat": 47.499817, "lng": 19.047909, "photo": {"f": "gresham-palace.jpg", "credit": "Sarah Stierch", "lic": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Gresham_Palace_-_Stierch_01.jpg"}}, {"id": "chain-bridge", "ko": "세체니 사슬다리", "name": "Széchenyi Lánchíd", "area": "다뉴브", "cat": "arch", "hours": "", "hoursShort": "윌리엄 티어니 클라크가 설계하고 애덤 클라크가 지어 1849년 11월 20일 연 부다…", "desc": "윌리엄 티어니 클라크가 설계하고 애덤 클라크가 지어 1849년 11월 20일 연 부다와 페스트의 첫 상설 다리다. 1945년 1월 18일 폭파됐다가 1949년 다시 열었고, 2021년부터 2023년 8월까지 고쳤다.", "look": "사슬 고리와 사자상, 밤의 조명", "ask": "다리 하나가 두 도시를 한 도시로 만드는 데 몇 해가 걸렸는가(1849년과 1873년)", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Szechenyi+Lanchid+Budapest", "n": 11, "lat": 47.498979, "lng": 19.043649, "photo": {"f": "chain-bridge.jpg", "credit": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Sz%C3%A9chenyi_Chain_Bridge_in_Budapest_at_night.jpg"}, "rail": 1}, {"id": "fishermans-bastion", "ko": "어부의 요새", "name": "Halászbástya", "area": "부다 성 언덕", "cat": "arch", "hours": "아래쪽 테라스는 25일에도 무료로 열려 있습니다.", "hoursShort": "아래쪽 테라스는 25일에도 무료로 열려 있습니다.", "desc": "슐레크 프리제시가 1895년에서 1902년에 지은 신로마네스크 전망 테라스로, 성벽이 아니라 천년제 무대 장치에 가깝다. 일곱 탑은 마자르 일곱 부족을 뜻한다.", "look": "아치 너머 국회의사당, 마차시 성당 지붕 타일", "ask": "방어 기능 없는 요새가 왜 요새의 모양을 하고 있는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Halaszbastya+Budapest", "n": 12, "lat": 47.502305, "lng": 19.0347, "photo": {"f": "fishermans-bastion.jpg", "credit": "Brian Adamson", "lic": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Hal%C3%A1szb%C3%A1stya_2017.jpg"}, "rail": 1}, {"id": "buda-castle", "ko": "부다 왕궁", "name": "Budavári Palota", "area": "부다 성 언덕", "cat": "arch", "hours": "미술관과 박물관의 1월 1일과 2일 개관 미확인.", "hoursShort": "미술관과 박물관의 1월 1일과 2일 개관 미확인.", "desc": "중세 왕궁 터에 18세기 바로크 궁과 19세기 말 증축이 겹친 언덕 위 궁전이다. 지금은 헝가리 국립미술관과 부다페스트 역사박물관이 들어 있다.", "look": "A부터 F동까지 이어진 정면과 다뉴브 쪽 테라스", "ask": "1945년 이후 복원에서 어느 시대의 얼굴을 택했는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Budavari+Palota+Budapest", "n": 13, "lat": 47.495991, "lng": 19.039801, "photo": {"f": "buda-castle.jpg", "credit": "Varius", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Budav%C3%A1ri_Palota,_ABCDEF_%C3%A9p%C3%BClet.jpg"}, "rail": 1}, {"id": "dohany-synagogue", "ko": "도하니 거리 회당", "name": "Dohány utcai zsinagóga", "area": "7구", "cat": "arch", "hours": "토요일(안식일) 휴관이 일반적이므로 1월 2일 관람 불가 가능성. 1월 1일 개관 미확인. 생명의 나무 제작 연도 미확인.", "hoursShort": "토요일(안식일) 휴관이 일반적이므로 1월 2일 관람 불가 가능성", "desc": "루트비히 푀르스터가 겉을, 펠 프리제시가 속을 맡아 1854년에서 1859년(9월 6일 봉헌)에 지은 무어 양식 회당으로 2,964석이다. 1944년 게토의 일부였고 안뜰에 2,000명 넘게 묻혀 있으며, 헤르츨이 태어난 집 자리가 붙어 있다.", "look": "양파 돔 두 개, 안뜰 묘역, 버르거 임레의 은빛 「생명의 나무」", "ask": "교회를 닮은 회당 내부(오르간, 설교단)는 어떤 개혁 운동의 흔적인가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Dohany+utcai+zsinagoga+Budapest", "n": 14, "lat": 47.496102, "lng": 19.060868, "photo": {"f": "dohany-synagogue.jpg", "credit": "OsvátA (헝가리어 위키백과)", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Synagogue-Budapest.jpg"}, "rail": 1}, {"id": "opera-house", "ko": "헝가리 국립 오페라극장", "name": "Magyar Állami Operaház", "area": "언드라시 거리", "cat": "design", "hours": "발레 「호두까기 인형」 25일 11:00, 26일 11:00·18:00, 27일 11:00, 28일 18:00. 값과 남은 자리는 오페라 공식 예매처에서 확인.", "hoursShort": "발레 「호두까기 인형」 25일 11:00, 26일 11:00·18:00, 27일 11…", "desc": "이블 미클로시가 1875년 착공해 1884년 9월 27일 연 네오르네상스 극장이다. 1984년 복원 뒤 다시 개관했고, 다섯 시즌 가까운 공사 끝에 2022년 3월 12일 재개관했다.", "look": "말굽형 객석과 천장화, 계단실의 대리석", "ask": "1884년 무대 기계와 2022년 무대 기계는 무엇이 다른가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Hungarian+State+Opera+Budapest", "n": 15, "lat": 47.50287, "lng": 19.058158, "photo": {"f": "opera-house.jpg", "credit": "Salome mi", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:State_Opera_House,_Budapest,_Hungary_2023.jpg"}, "rail": 1}, {"id": "museum-of-applied-arts", "ko": "응용미술관", "name": "Iparművészeti Múzeum", "area": "9구", "cat": "design", "hours": "공사로 휴관. 지붕의 졸너이 타일은 밖에서 봅니다.", "hoursShort": "공사로 휴관. 지붕의 졸너이 타일은 밖에서 봅니다.", "desc": "레흐네르 외든과 파르토시 줄러가 1891년 설계를 시작해 1896년 연 헝가리 세체시온의 출발점이다. 졸너이 피로그라니트 지붕과 인도풍 흰 홀이 핵심이며, 2017년부터 닫혀 있다.", "look": "초록과 노랑 유약 기와 지붕, 정문 위 도자 장식(밖에서)", "ask": "빈 건축가들이 쓰지 않은 동방 모티프를 레흐네르는 어디서 가져왔는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Iparmuveszeti+Muzeum+Budapest", "n": 16, "lat": 47.485951, "lng": 19.068202, "photo": {"f": "museum-of-applied-arts.jpg", "credit": "Yoav Dothan", "lic": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Applied_Arts._Main_facade_from_south._BudapestDSCN3639.jpg"}}, {"id": "geological-institute", "ko": "옛 지질학 연구소", "name": "Magyar Állami Földtani Intézet", "area": "14구", "cat": "design", "hours": "내부 관람 가능 여부 미확인, 외관만 계획.", "hoursShort": "내부 관람 가능 여부 미확인, 외관만 계획.", "desc": "레흐네르가 1896년에서 1899년에 지은 건물로 하늘색 졸너이 기와 지붕 꼭대기에 지구본을 진 아틀라스 상이 있다. 시공은 하우스만 샨도르가 맡았고 지금은 국가 기관이 쓴다.", "look": "하늘색 지붕과 아틀라스 상, 창 둘레 도자 띠", "ask": "지붕 색과 지층 그림 장식은 지질학을 어떻게 번역했는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Foldtani+Intezet+Stefania+ut+14+Budapest", "n": 17, "lat": 47.50548, "lng": 19.097586, "photo": {"f": "geological-institute.jpg", "credit": "rlevente", "lic": "CC BY-SA 2.5 hu", "page": "https://commons.wikimedia.org/wiki/File:F%C3%B6ldtani_Int%C3%A9zet_(1231._sz%C3%A1m%C3%BA_m%C5%B1eml%C3%A9k)_4.jpg"}}, {"id": "postal-savings-bank", "ko": "옛 왕립 우편저축은행", "name": "Magyar Királyi Postatakarékpénztár", "area": "5구", "cat": "design", "hours": "내부 관람 불가로 보고 외관만.", "hoursShort": "내부 관람 불가로 보고 외관만.", "desc": "1899년 공모에서 레흐네르와 바움가르텐 샨도르가 당선해 1901년 연 건물이다. 졸너이 지붕 위 벌집 장식은 저축을 뜻한다. 지금은 국고청이 쓰며 유네스코 잠정 목록에 올라 있다.", "look": "거리에서 올려다보는 벌집과 꽃 무늬 지붕선", "ask": "길에서는 거의 안 보이는 지붕에 왜 가장 화려한 장식을 올렸는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Hold+utca+4+Budapest", "n": 18, "lat": 47.504343, "lng": 19.052301, "photo": {"f": "postal-savings-bank.jpg", "credit": "12akd", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Postatakar%C3%A9kp%C3%A9nzt%C3%A1r_Budapest5.jpg"}}, {"id": "napraforgo-street", "ko": "너프러포르고 거리 실험 주택단지", "name": "Napraforgó utcai kísérleti lakótelep", "area": "2구 · 퍼샤레트", "cat": "design", "hours": "개인 주택가, 밖에서만 본다.", "hoursShort": "개인 주택가, 밖에서만 본다.", "desc": "1931년 헝가리 모더니스트들이 지은 22채 실험 주택 거리로, 시공은 페예르 에시 다노시 회사가 맡았다. 코즈머, 바고, 커프커 등의 지원으로 민간 주도로 세웠고, 15번지는 리게티 팔과 몰나르 퍼르커시의 작품이다.", "look": "평지붕 흰 집들의 연속, 15번지와 20번지", "ask": "바우하우스를 거친 몰나르는 부다 언덕 경사를 어떻게 다뤘는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Napraforgo+utca+Budapest", "n": 19, "lat": 47.526194, "lng": 18.987638, "photo": {"f": "napraforgo-street.jpg", "credit": "Tamas Szabo", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Budapest-Napraforgo-u-CIMG1791.jpg"}}, {"id": "ludwig-museum-mupa", "ko": "루트비히 미술관과 뮈퍼 예술궁전", "name": "Ludwig Múzeum, Müpa", "area": "9구 · 다뉴브 남쪽", "cat": "design", "hours": "평소 10:00-20:00로 보였으나 1월 1일과 2일 시간 미확인.", "hoursShort": "평소 10:00-20:00로 보였으나 1월 1일과 2일 시간 미확인.", "desc": "다뉴브 남쪽 뮈퍼 예술궁전 안의 현대미술관이다. 2026년 11월 현재 「BING BANG」(2028년 1월 30일까지)과 「Walk This Way」(2027년 1월 31일까지)가 걸려 있다.", "look": "1층 상설과 기획전, 뮈퍼 공연장 로비", "ask": "동구권 시절 헝가리 작가들은 서방 팝아트를 어떤 말로 비틀었는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Ludwig+Muzeum+Mupa+Budapest", "n": 20, "lat": 47.469644, "lng": 19.071632, "photo": {"f": "ludwig-museum-mupa.jpg", "credit": "Peter Siroki from Budapest, Hungary", "lic": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Arts.jpg"}}, {"id": "house-of-music", "ko": "헝가리 음악의 집", "name": "Magyar Zene Háza", "area": "시민공원", "cat": "design", "hours": "1월 1일과 2일 개관 미확인.", "hoursShort": "1월 1일과 2일 개관 미확인.", "desc": "후지모토 소우가 2014년 12월 공모에서 이겨 2022년 1월 22일 연 음악관으로, 시민공원 리게트 부다페스트 사업의 하나다. 나무 사이로 뚫린 구멍 지붕과 지하 소리 돔이 핵심이다.", "look": "숲 위로 뜬 구멍 지붕, 지하 소리 돔의 360도 상영", "ask": "나무를 살리려 지붕 구멍은 몇 개를 뚫었고 기둥은 어디로 피했는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Magyar+Zene+Haza+Budapest", "n": 21, "lat": 47.513153, "lng": 19.083716, "photo": {"f": "house-of-music.jpg", "credit": "Pan Peter12", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Magyar_Zene_h%C3%A1za_2021_12_27.jpg"}}, {"id": "liszt-academy", "ko": "리스트 음악원", "name": "Liszt Ferenc Zeneművészeti Egyetem", "area": "6구", "cat": "design", "hours": "1월 1일과 2일 공연과 안내 관람 미확인.", "hoursShort": "1월 1일과 2일 공연과 안내 관람 미확인.", "desc": "코르브 플로리시와 기에르글 칼만이 설계해 1907년 연 음악대학이다. 정면 위 스트로블 알러요시의 리스트 좌상, 졸너이 장식, 로트 미크사의 유리가 세체시온 내부를 이룬다.", "look": "대강당 장식과 오르간", "ask": "대강당은 소리를 위해 무엇을 장식에서 덜어 냈는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Liszt+Ferenc+Zenemuveszeti+Egyetem+Budapest", "n": 22, "lat": 47.50325, "lng": 19.064396, "photo": {"f": "liszt-academy.jpg", "credit": "Thaler", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Liszt_Ferenc_Zenem%C5%B1v%C3%A9szeti_Egyetem_2013-ban_fel%C3%BAj%C3%ADtott_homlokzata.JPG"}}, {"id": "new-york-cafe", "ko": "뉴욕 카페", "name": "New York Kávéház", "area": "7구", "cat": "cafe", "hours": "평소 7:00-24:00(목~일 01:00). 연휴 시간 공지 없음. 줄이 깁니다.", "hoursShort": "평소 7:00-24:00(목~일 01:00). 연휴 시간 공지 없음. 줄이 깁니다.", "desc": "1894년 10월 23일 뉴욕 생명보험 건물 1층에 연 카페로, 하우스만 얼러요시와 코르브, 기에르글이 지었다. 1954년 훙가리아로 바뀌었다가 1989년 이름을 되찾고 2006년 다시 열었다.", "look": "금박 기둥, 천장화, 지하 「깊은 물」 자리", "ask": "작가들의 외상 장부를 받아 준 카페가 지금은 무엇을 팔고 있는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=New+York+Kavehaz+Budapest", "n": 23, "lat": 47.498647, "lng": 19.070789, "photo": {"f": "new-york-cafe.jpg", "credit": "Mark Ahsmann", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:20130612_Budapest_190.jpg"}, "rail": 1}, {"id": "gerbeaud", "ko": "제르보 제과", "name": "Gerbeaud Cukrászda", "area": "5구", "cat": "cafe", "hours": "평소 9:00-20:00(금·토 21:00). 올해 연휴 공지 없음, 2023년엔 25·26일 9:00-21:00. 뵈뢰슈머르티 마켓 바로 옆.", "hoursShort": "평소 9:00-20:00(금·토 21:00). 올해 연휴 공지 없음, 2023년엔 2…", "desc": "뵈뢰슈머르티 광장에 면한 부다페스트의 대표 제과점이다. 창업과 인수 내력은 공식 출처로 확인하지 못했다.", "look": "샹들리에 살롱, 도보시 토르타와 제르보 셀레트", "ask": "빈식 제과와 헝가리 제과의 경계는 어느 케이크에서 갈리는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Gerbeaud+Budapest", "n": 24, "lat": 47.497206, "lng": 19.050548, "photo": {"f": "gerbeaud.jpg", "credit": "BKP", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Cafe_Gerbeaud_01.JPG"}, "rail": 1}, {"id": "central-cafe", "ko": "첸트랄 카페", "name": "Centrál Kávéház", "area": "5구", "cat": "cafe", "hours": "1월 1일과 2일 영업 미확인.", "hoursShort": "1월 1일과 2일 영업 미확인.", "desc": "1887년 문을 연 대학 거리 카페로, 1908년 창간한 문예지 「뉘거트」 동인들이 모이던 곳이다. 커린치 프리제시가 단골 자리를 두었다.", "look": "높은 천장과 대리석 탁자, 작가 사진", "ask": "「뉘거트」 동인은 왜 카페를 편집실로 썼는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Central+Kavehaz+Budapest", "n": 25, "lat": 47.491868, "lng": 19.056728, "photo": {"f": "central-cafe.jpg", "credit": "Ato 01", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Central_Caf%C3%A9_Budapest-2022.jpg"}}, {"id": "iroki-boltja", "ko": "작가들의 서점", "name": "Írók Boltja", "area": "언드라시 거리", "cat": "cafe", "hours": "개점 연도 미확인. 1월 1일과 2일 영업 미확인.", "hoursShort": "개점 연도 미확인", "desc": "옛 「야판 카페」 자리에 든 문학 서점으로 헝가리 작가의 책과 번역본을 모아 판다. 위키백과 정보 상자는 1950년, 본문은 1960년대 개점으로 적어 연도가 엇갈린다.", "look": "헝가리 현대문학 서가, 크러스너호르커이 영어판과 헝가리어판", "ask": "노벨상 뒤 크러스너호르커이 책은 어느 서가에 몇 권 놓였는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Iroki+Boltja+Andrassy+ut+45+Budapest", "n": 26, "lat": 47.504283, "lng": 19.062313, "photo": {"f": "iroki-boltja.jpg", "credit": "SZERVÁC Attila", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:%C3%8Dr%C3%B3k_Boltja_0411.png"}}, {"id": "great-market-hall", "ko": "중앙 시장", "name": "Nagy Vásárcsarnok", "area": "9구", "cat": "food", "hours": "25·26일 공휴일 휴무. 28일(월)은 평소 6:00-18:00, 연말 시간은 현장 확인.", "hoursShort": "25·26일 공휴일 휴무. 28일(월)은 평소 6:00-18:00, 연말 시간은 현장…", "desc": "페츠 사무가 설계해 1897년 2월 15일 연 철골 시장으로, 지붕은 졸너이 타일이다. 1991년에서 1997년 고쳐 1999년 FIABCI 상을 받았다.", "look": "무늬 기와 지붕, 1층 파프리카와 소시지, 2층 랑고시", "ask": "철골 지붕 아래 화물은 어디로 들어오고 어디로 나가는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Nagy+Vasarcsarnok+Budapest", "n": 27, "lat": 47.486575, "lng": 19.058994, "photo": {"f": "great-market-hall.jpg", "credit": "Thaler Tamas", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:VasarcsarnokFotoThalerTamas.JPG"}, "rail": 1}, {"id": "rosenstein", "ko": "로젠슈타인 식당", "name": "Rosenstein Vendéglő", "area": "8구 · 켈레티 뒤", "cat": "food", "hours": "구글 평점 4.6(리뷰 4,593건, Wanderlog 표기). 평소 월-목과 토 12:00-23:00, 금과 일 휴무라 1월 1일(금)은 닫혔을 가능성이 크다. 1월 1일과 2일 영업 미확인.", "hoursShort": "구글 평점 4.6(리뷰 4,593건, Wanderlog 표기)", "desc": "켈레티 역 뒤의 가족 운영 헝가리 유대 가정식 식당이다. Time Out이 2025년 부다페스트 최고의 헝가리 식당으로 꼽았다.", "look": "헝가리 유대 가정식 메뉴", "ask": "유대 가정식과 헝가리 가정식이 한 접시에서 겹치는 곳은 어디인가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Rosenstein+Vendeglo+Budapest", "n": 28, "lat": 47.498371, "lng": 19.082217}, {"id": "kehli", "ko": "케일리 식당", "name": "Kéhli Vendéglő", "area": "3구 · 오부더", "cat": "food", "hours": "구글 평점 4.6(리뷰 4,906건, Wanderlog 표기). 평소 월-토 12:00-22:00, 일 12:00-21:00. 1월 1일과 2일 영업 미확인.", "hoursShort": "구글 평점 4.6(리뷰 4,906건, Wanderlog 표기)", "desc": "오부더 옛 동네의 헝가리 전통 식당이다.", "look": "옛 오부더 골목과 전통 메뉴판", "ask": "오부더가 부다페스트가 되기 전 동네 음식은 무엇이었는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Kehli+Vendeglo+Budapest", "n": 29, "lat": 47.537924, "lng": 19.043424}, {"id": "kispiac", "ko": "키슈피어츠 비스트로", "name": "Kispiac Bisztró", "area": "5구", "cat": "food", "hours": "구글 평점 4.4(리뷰 2,015건, Wanderlog 표기). 평소 화-토 12:00-22:00, 일과 월 휴무. 1월 1일과 2일 영업 미확인.", "hoursShort": "구글 평점 4.4(리뷰 2,015건, Wanderlog 표기)", "desc": "레흐네르의 우편저축은행과 같은 홀드 거리에 있는 작은 헝가리 비스트로다.", "look": "칠판 메뉴의 그날 요리", "ask": "옆 시장 가판에서 산 재료가 메뉴 어디에 들어가는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Kispiac+Bisztro+Budapest", "n": 30, "lat": 47.504815, "lng": 19.052813}, {"id": "costes", "ko": "코스테스", "name": "Costes Restaurant", "area": "미쉐린 1스타 · 9구", "cat": "food", "hours": "24~26일 요청 접수만, 27·28일 휴무.", "hoursShort": "24~26일 요청 접수만, 27·28일 휴무.", "desc": "1092 Ráday utca 4. 2010년 헝가리 첫 미쉐린 별. 숙소 바로 옆, 걸어서 1분. 수에서 토 18-23시, 일 12-23시.", "look": "", "ask": "", "src": [{"t": "공식 정보", "u": "https://www.costesrestaurant.hu/menu/"}], "gm": "https://www.google.com/maps/search/?api=1&query=Costes+Restaurant+Raday+utca+4+Budapest", "n": 31, "lat": 47.488805, "lng": 19.062285}, {"id": "essencia", "ko": "에센시아", "name": "essência", "area": "미쉐린 1스타 · 5구", "cat": "food", "hours": "24~28일 휴무, 29일부터 영업.", "hoursShort": "24~28일 휴무, 29일부터 영업.", "desc": "1051 Sas utca 17. 미쉐린 1스타, 헝가리와 포르투갈을 섞는 부부 셰프. 목에서 토 점심 3코스 17,900 Ft(봉사료 15% 별도).", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=essencia+restaurant+Sas+utca+17+Budapest", "n": 32, "lat": 47.501279, "lng": 19.052119}, {"id": "konyha94", "ko": "94 콘냐", "name": "94' Konyha", "area": "빕 구르망 · 7구", "cat": "food", "hours": "26·27일 영업, 26일 자리 많음(12월 7일). 24·25·28일 휴무.", "hoursShort": "26·27일 영업, 26일 자리 많음(12월 7일). 24·25·28일 휴무.", "desc": "1077 Király utca 39. 미쉐린 빕 구르망. 평소 화에서 일 12-23시.", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=94+Konyha+Kiraly+utca+39+Budapest", "n": 33, "lat": 47.505215, "lng": 19.068777}, {"id": "szimpla-kert", "ko": "심플러 케르트", "name": "Szimpla Kert", "area": "7구", "cat": "night", "hours": "1월 1일과 2일 영업 미확인.", "hoursShort": "1월 1일과 2일 영업 미확인.", "desc": "2002년 다른 자리에서 시작해 2004년 카진치 거리의 철거 예정 건물로 옮기며 건물을 살린 첫 세대 루인 바다. 트라반트 자동차처럼 버려진 물건으로 채웠다.", "look": "안뜰의 트라반트, 층마다 다른 방", "ask": "철거를 막은 술집이 지금은 동네의 무엇을 바꾸었는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Szimpla+Kert+Budapest", "n": 34, "lat": 47.49693, "lng": 19.063313, "photo": {"f": "szimpla-kert.jpg", "credit": "JoshuaCrawford", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Szimpla_Kert_Trabant.jpg"}}, {"id": "arzenal", "ko": "아르제날", "name": "Arzenál", "area": "9구 · 외곽", "cat": "night", "hours": "2027년 1월 2일 행사 미확인. 사진 없음.", "hoursShort": "2027년 1월 2일 행사 미확인", "desc": "남쪽 공업 지대의 옛 창고형 공간을 쓰는 대형 테크노 행사장이다. 약 1,580명이 들어가며 행사가 있는 날에만 연다.", "look": "창고 천장 높이의 소리와 조명", "ask": "공장 시대 구조는 지금 소리를 어떻게 바꾸는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Arzenal+Soroksari+ut+158+Budapest", "n": 35, "lat": 47.447452, "lng": 19.090771}, {"id": "toldi-klub", "ko": "톨디 클럽", "name": "Toldi Klub", "area": "5구", "cat": "night", "hours": "1월 2일(토) 정상 영업 여부와 공연 미확인.", "hoursShort": "1월 2일(토) 정상 영업 여부와 공연 미확인.", "desc": "알파르 이그나츠와 휘브네르 예뇌가 지은 옛 톨디 영화관 건물 안의 클럽으로, 금토 23:00부터 05:00까지 연다.", "look": "옛 영화관 입구와 로비", "ask": "영사실과 객석은 춤추는 방이 되며 무엇을 잃고 얻었는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Toldi+Klub+Budapest", "n": 36, "lat": 47.50391, "lng": 19.054579, "photo": {"f": "toldi-klub.jpg", "credit": "Globetrotter19", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Cinema_Toldi,_entrance,_2019_Lip%C3%B3tv%C3%A1ros.jpg"}}, {"id": "turbina", "ko": "투르비너", "name": "Turbina", "area": "8구", "cat": "night", "hours": "1월 2일 행사 미확인. 사진 없음.", "hoursShort": "1월 2일 행사 미확인", "desc": "두 방을 가진 지역 문화공간 겸 클럽으로, 언더그라운드 테크노 밤을 연다.", "look": "작은 방과 큰 방의 소리 차이", "ask": "문화센터와 클럽 사이에서 낮과 밤은 어떻게 나뉘는가", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Turbina+Vajdahunyad+utca+4+Budapest", "n": 37, "lat": 47.488867, "lng": 19.073347}, {"id": "keleti", "ko": "켈레티역", "name": "Budapest Keleti pályaudvar", "area": "8구", "cat": "move", "hours": "", "hoursShort": "1884년 철골 지붕 역", "desc": "1884년 철골 지붕 역. 빈발 직행이 닿는다.", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Budapest+Keleti+palyaudvar", "n": 38, "lat": 47.50048, "lng": 19.08394}, {"id": "stay", "ko": "숙소", "name": "Kálvin tér, Ráday utca", "area": "위치 확인 전", "cat": "move", "hours": "숙소 이름을 넣으면 지도와 동선을 맞춥니다.", "hoursShort": "숙소 이름을 넣으면 지도와 동선을 맞춥니다.", "desc": "칼빈 광장 옆 라다이 거리. 켈레티에서 지하철 M4로 8분, 루다시까지 16분, 공항 버스 100E 정류장 바로 앞, 코스테스 걸어서 1분. 조식 포함 2박 2인 CHF 428, 1월 1일 전까지 무료 취소, 선결제 없음(11-26 조회). 처음 고른 박물관 앞 숙소는 매진. 아직 예약 전.", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Ibis+Budapest+Centrum+Raday+utca+6", "n": 39}, {"id": "airport", "ko": "부다페스트 공항", "name": "Liszt Ferenc International Airport", "area": "18구 · 공항", "cat": "move", "hours": "28일 이지젯 EZS1214 21:40 출발, 탑승구 21:10 마감, 바젤 23:25 도착. 짐은 좌석 밑 작은 가방(45×36×20)만.", "hoursShort": "28일 이지젯 EZS1214 21:40 출발, 탑승구 21:10 마감, 바젤 23:2…", "desc": "도심에서 100E 버스, 0-24시 운행, 편도 2,500 Ft(80분 안).", "look": "", "ask": "", "src": [{"t": "공식 정보", "u": "https://bkk.hu/en/airport/"}], "gm": "https://www.google.com/maps/search/?api=1&query=Budapest+Liszt+Ferenc+International+Airport", "n": 40, "lat": 47.435273, "lng": 19.253511}, {"id": "xmas-basilica", "ko": "성 이슈트반 대성당 크리스마스 마켓", "name": "Advent Bazilika", "area": "5구 · 대성당 광장", "cat": "food", "hours": "11월 13일~1월 1일. 25·26일 11:00-20:00, 24일 11:00-15:00, 27·28일 평소대로 11:00-22:00.", "desc": "대성당 앞 광장의 마켓. 랑고시, 굴라시 빵, 굴뚝빵, 따뜻한 와인. 25일 저녁 전에 둘러봅니다.", "look": "대성당 정면에 비추는 조명(17:30 이후, 올해 운영 미확인)과 광장 가운데 스케이트 링크.", "ask": "", "lat": 47.5007, "lng": 19.0536, "gm": "https://www.google.com/maps/search/?api=1&query=St.+Stephen%27s+Basilica+Budapest", "hoursShort": "11월 13일~1월 1일. 25·26일 11:00-20:00, 24일 11:00-15:", "src": [], "n": 41}, {"id": "xmas-vorosmarty", "ko": "뵈뢰슈머르티 광장 크리스마스 마켓", "name": "Vörösmarty tér Christmas Market", "area": "5구 · 제르보 앞", "cat": "food", "hours": "11월 13일~12월 31일. 25·26일 12:00-18:00, 24일 10:00-14:00, 27·28일 평소대로 11:00-21:00(따로 공지 없음).", "desc": "부다페스트에서 가장 오래된 크리스마스 마켓. 수공예 노점이 많고 제르보 카페 바로 앞입니다.", "look": "제르보 건물 창마다 켜지는 강림절 달력 조명.", "ask": "", "lat": 47.4962, "lng": 19.0506, "gm": "https://www.google.com/maps/search/?api=1&query=V%C3%B6r%C3%B6smarty+t%C3%A9r+Budapest", "hoursShort": "11월 13일~12월 31일. 25·26일 12:00-18:00, 24일 10:00-1", "src": [], "n": 42}, {"id": "goli", "ko": "골리", "name": "Goli", "area": "빕 구르망 · 5구", "cat": "food", "hours": "25·26·27일 저녁 18:00-19:30 예약 칸이 열려 있습니다(12월 7일). 28일(월) 점심은 영업 확인 필요.", "desc": "미쉐린 빕 구르망. 성탄절 저녁에 예약할 수 있는 몇 안 되는 미쉐린 식당입니다.", "look": "", "ask": "", "src": [{"t": "예약(OpenTable)", "u": "https://www.opentable.co.uk/booking/restref/availability?rid=355353&restRef=355353&partySize=2"}], "gm": "https://www.google.com/maps/search/?api=1&query=Goli+restaurant+Budapest", "hoursShort": "25·26·27일 저녁 18:00-19:30 예약 칸이 열려 있습니다(12월 7일). ", "n": 43}, {"id": "babel", "ko": "바벨", "name": "Babel", "area": "미쉐린 1스타 · 5구", "cat": "food", "hours": "27일(일) 연휴 특별 영업 17:30-21:00, 바로 예약 가능(12월 7일). 24~26일은 요청 접수만.", "desc": "미쉐린 1스타. 코스 79,000 · 59,000 Ft. 이번 연휴에 바로 예약되는 유일한 별 식당입니다.", "look": "", "ask": "", "src": [{"t": "공식 정보", "u": "https://www.babel-budapest.hu/"}], "gm": "https://www.google.com/maps/search/?api=1&query=Babel+Budapest+restaurant", "hoursShort": "27일(일) 연휴 특별 영업 17:30-21:00, 바로 예약 가능(12월 7일). 2", "n": 44}, {"id": "stand25", "ko": "스탠드25 비스트로", "name": "Stand25 Bisztró", "area": "미쉐린 선정 · 1구", "cat": "food", "hours": "24~26일 휴무. 27일 점심·저녁, 28일 점심 12:00-14:30 예약 가능(12월 7일).", "desc": "2스타 스탠드의 비스트로. 헝가리 가정식을 가볍게 냅니다. 부다 성 언덕 아래.", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Stand25+Bisztro+Budapest", "hoursShort": "24~26일 휴무. 27일 점심·저녁, 28일 점심 12:00-14:30 예약 가능(1", "n": 45}, {"id": "cabrio", "ko": "카브리오", "name": "Cabrio", "area": "빕 구르망 · 5구", "cat": "food", "hours": "24~26일 휴무. 27·28일 17:00-21:30 예약 가능(12월 7일).", "desc": "미쉐린 빕 구르망. 28일 공항 가기 전 이른 저녁.", "look": "", "ask": "", "src": [], "gm": "https://www.google.com/maps/search/?api=1&query=Cabrio+restaurant+Budapest", "hoursShort": "24~26일 휴무. 27·28일 17:00-21:30 예약 가능(12월 7일).", "n": 46}], "courses": [{"id": "R", "label": "추천", "title": "온천 둘, 오페라, 미쉐린 저녁 셋", "summary": "25일 마켓 구경 뒤 골리, 26일 세체니·오페라·94 콘냐, 27일 루카치·부다 성·바벨, 28일 시장과 카페, 카브리오 이른 저녁 뒤 19:00에 공항으로 갑니다.", "days": {"d25": [{"t": "14:50", "h": "바젤 공항 출발", "p": "짐은 좌석 밑 작은 가방 하나씩. 큰 가방은 실을 수 없습니다."}, {"t": "16:30", "h": "부다페스트 도착", "p": "해가 16시쯤 집니다. 내리면 이미 어둡습니다.", "place": "airport"}, {"t": "17:00", "h": "100E 공항버스로 시내", "p": "성탄절은 평소보다 드물게 다닙니다(지난해 공지). 칼빈 광장·아스토리아·데아크 광장까지 약 40분. 표는 BudapestGO 앱.", "place": "airport"}, {"t": "18:00", "h": "숙소 체크인", "p": "", "place": "stay"}, {"t": "18:30", "h": "대성당 마켓 구경", "p": "20:00에 닫습니다. 따뜻한 와인 한 잔.", "place": "xmas-basilica"}, {"t": "19:15", "h": "골리에서 저녁", "p": "빕 구르망. 25일 18:00~19:30 칸이 열려 있습니다. 못 잡으면 마켓 노점으로.", "place": "goli"}], "d26": [{"t": "10:00", "h": "세체니 온천 개장", "p": "26일 10:00-20:00. 문 열 때 들어가야 덜 붐빕니다. 날짜 지정 표를 미리 삽니다.", "place": "szechenyi-baths"}, {"t": "13:00", "h": "영웅 광장과 시민공원", "p": "", "place": "heroes-square"}, {"t": "14:00", "h": "언드라시 거리 걷기", "p": "다리가 아프면 지하철 1호선(밀레니엄 지하철).", "place": "andrassy-avenue"}, {"t": "15:00", "h": "뵈뢰슈머르티 마켓에서 늦은 점심", "p": "26일 12:00-18:00. 장작불 요리 노점. 식당 대부분이 쉬는 날입니다.", "place": "xmas-vorosmarty"}, {"t": "16:15", "h": "제르보에서 케이크", "p": "마켓 바로 옆. 연휴 시간은 문 앞에서.", "place": "gerbeaud"}, {"t": "18:00", "h": "오페라 「호두까기 인형」", "p": "26일 18:00 공연. 표를 먼저 삽니다.", "place": "opera-house"}, {"t": "20:45", "h": "94 콘냐에서 저녁", "p": "빕 구르망. 오페라에서 걸어 10분. 26일 영업, 자리 많음(12월 7일).", "place": "konyha94"}], "d27": [{"t": "08:30", "h": "루카치 온천", "p": "27일 7:00-19:00. 동네 사람들이 오는 온천이라 조용합니다.", "place": "lukacs-baths"}, {"t": "11:30", "h": "어부의 요새와 부다 성 언덕", "p": "", "place": "fishermans-bastion"}, {"t": "12:30", "h": "부다 성", "p": "", "place": "buda-castle"}, {"t": "13:30", "h": "스탠드25 비스트로에서 점심", "p": "부다 성 언덕 아래. 27일 점심 예약 가능(12월 7일).", "place": "stand25"}, {"t": "15:15", "h": "세체니 다리 건너기", "p": "해 질 무렵(16시쯤).", "place": "chain-bridge"}, {"t": "16:00", "h": "국회의사당 강변", "p": "", "place": "parliament"}, {"t": "19:00", "h": "바벨에서 저녁", "p": "미쉐린 1스타. 27일 연휴 특별 영업 17:30~21:00. 코스 79,000 · 59,000 Ft.", "place": "babel"}], "d28": [{"t": "10:00", "h": "체크아웃", "p": "작은 가방뿐이라 들고 다닙니다.", "place": "stay"}, {"t": "10:30", "h": "중앙시장", "p": "28일 평일 영업, 연말 시간은 현장 확인.", "place": "great-market-hall"}, {"t": "12:30", "h": "골리에서 점심", "p": "28일 12:00~13:00 칸이 보입니다. 월요일 점심 영업은 예약 화면에서 확인.", "place": "goli"}, {"t": "14:30", "h": "도하니 회당", "p": "월요일 운영 확인.", "place": "dohany-synagogue"}, {"t": "15:30", "h": "뉴욕 카페", "p": "줄이 길면 제르보.", "place": "new-york-cafe"}, {"t": "17:00", "h": "카브리오에서 이른 저녁", "p": "빕 구르망. 28일 17:00부터 예약 가능. 18:45에 일어납니다.", "place": "cabrio"}, {"t": "19:00", "h": "시내 출발, 100E 공항버스", "p": "늦어도 19:00. 공항까지 약 40분, 탑승구 21:10 마감.", "place": "airport"}, {"t": "21:40", "h": "이지젯 EZS1214 바젤행", "p": "23:25 바젤 도착.", "place": "airport"}]}}, {"id": "A", "label": "목욕", "title": "목욕을 더하기", "summary": "추천 일정에 루더시 밤 목욕(25·26일, 운영할 때만), 27일 루더시 낮, 28일 아침 루카치를 더합니다.", "days": {"d25": [{"t": "14:50", "h": "바젤 공항 출발", "p": "짐은 좌석 밑 작은 가방 하나씩. 큰 가방은 실을 수 없습니다."}, {"t": "16:30", "h": "부다페스트 도착", "p": "해가 16시쯤 집니다. 내리면 이미 어둡습니다.", "place": "airport"}, {"t": "17:00", "h": "100E 공항버스로 시내", "p": "성탄절은 평소보다 드물게 다닙니다(지난해 공지). 칼빈 광장·아스토리아·데아크 광장까지 약 40분. 표는 BudapestGO 앱.", "place": "airport"}, {"t": "18:00", "h": "숙소 체크인", "p": "", "place": "stay"}, {"t": "18:30", "h": "대성당 마켓 구경", "p": "20:00에 닫습니다. 따뜻한 와인 한 잔.", "place": "xmas-basilica"}, {"t": "19:15", "h": "골리에서 저녁", "p": "빕 구르망. 25일 18:00~19:30 칸이 열려 있습니다. 못 잡으면 마켓 노점으로.", "place": "goli"}, {"t": "22:00", "h": "루더시 밤 목욕(운영할 때만)", "p": "금요일 밤 목욕이 성탄절에도 열리는지 예매 화면에서 확인한 뒤에 갑니다.", "place": "rudas-baths"}], "d26": [{"t": "10:00", "h": "세체니 온천 개장", "p": "26일 10:00-20:00. 문 열 때 들어가야 덜 붐빕니다. 날짜 지정 표를 미리 삽니다.", "place": "szechenyi-baths"}, {"t": "13:00", "h": "영웅 광장과 시민공원", "p": "", "place": "heroes-square"}, {"t": "14:00", "h": "언드라시 거리 걷기", "p": "다리가 아프면 지하철 1호선(밀레니엄 지하철).", "place": "andrassy-avenue"}, {"t": "15:00", "h": "뵈뢰슈머르티 마켓에서 늦은 점심", "p": "26일 12:00-18:00. 장작불 요리 노점. 식당 대부분이 쉬는 날입니다.", "place": "xmas-vorosmarty"}, {"t": "16:15", "h": "제르보에서 케이크", "p": "마켓 바로 옆. 연휴 시간은 문 앞에서.", "place": "gerbeaud"}, {"t": "18:00", "h": "오페라 「호두까기 인형」", "p": "26일 18:00 공연. 표를 먼저 삽니다.", "place": "opera-house"}, {"t": "20:45", "h": "94 콘냐에서 저녁", "p": "빕 구르망. 오페라에서 걸어 10분. 26일 영업, 자리 많음(12월 7일).", "place": "konyha94"}, {"t": "22:45", "h": "루더시 밤 목욕(운영할 때만)", "p": "토요일 밤 목욕. 연휴 운영과 표를 확인한 뒤.", "place": "rudas-baths"}], "d27": [{"t": "08:00", "h": "루더시 온천(낮)", "p": "일요일 6:00-20:00, 남녀 함께. 루카치 대신 또는 함께.", "place": "rudas-baths"}, {"t": "08:30", "h": "루카치 온천", "p": "27일 7:00-19:00. 동네 사람들이 오는 온천이라 조용합니다.", "place": "lukacs-baths"}, {"t": "11:30", "h": "어부의 요새와 부다 성 언덕", "p": "", "place": "fishermans-bastion"}, {"t": "12:30", "h": "부다 성", "p": "", "place": "buda-castle"}, {"t": "13:30", "h": "스탠드25 비스트로에서 점심", "p": "부다 성 언덕 아래. 27일 점심 예약 가능(12월 7일).", "place": "stand25"}, {"t": "15:15", "h": "세체니 다리 건너기", "p": "해 질 무렵(16시쯤).", "place": "chain-bridge"}, {"t": "16:00", "h": "국회의사당 강변", "p": "", "place": "parliament"}, {"t": "19:00", "h": "바벨에서 저녁", "p": "미쉐린 1스타. 27일 연휴 특별 영업 17:30~21:00. 코스 79,000 · 59,000 Ft.", "place": "babel"}], "d28": [{"t": "08:00", "h": "루카치 이른 목욕", "p": "28일 7:00-19:00.", "place": "lukacs-baths"}, {"t": "10:00", "h": "체크아웃", "p": "작은 가방뿐이라 들고 다닙니다.", "place": "stay"}, {"t": "10:30", "h": "중앙시장", "p": "28일 평일 영업, 연말 시간은 현장 확인.", "place": "great-market-hall"}, {"t": "12:30", "h": "골리에서 점심", "p": "28일 12:00~13:00 칸이 보입니다. 월요일 점심 영업은 예약 화면에서 확인.", "place": "goli"}, {"t": "14:30", "h": "도하니 회당", "p": "월요일 운영 확인.", "place": "dohany-synagogue"}, {"t": "15:30", "h": "뉴욕 카페", "p": "줄이 길면 제르보.", "place": "new-york-cafe"}, {"t": "17:00", "h": "카브리오에서 이른 저녁", "p": "빕 구르망. 28일 17:00부터 예약 가능. 18:45에 일어납니다.", "place": "cabrio"}, {"t": "19:00", "h": "시내 출발, 100E 공항버스", "p": "늦어도 19:00. 공항까지 약 40분, 탑승구 21:10 마감.", "place": "airport"}, {"t": "21:40", "h": "이지젯 EZS1214 바젤행", "p": "23:25 바젤 도착.", "place": "airport"}]}}, {"id": "B", "label": "건축", "title": "레흐네르와 다뉴브 건축을 더하기", "summary": "추천 일정에 그레셤 궁전, 음악의 집, 우편저축은행, 응용미술관 지붕을 더합니다.", "days": {"d25": [{"t": "14:50", "h": "바젤 공항 출발", "p": "짐은 좌석 밑 작은 가방 하나씩. 큰 가방은 실을 수 없습니다."}, {"t": "16:30", "h": "부다페스트 도착", "p": "해가 16시쯤 집니다. 내리면 이미 어둡습니다.", "place": "airport"}, {"t": "17:00", "h": "100E 공항버스로 시내", "p": "성탄절은 평소보다 드물게 다닙니다(지난해 공지). 칼빈 광장·아스토리아·데아크 광장까지 약 40분. 표는 BudapestGO 앱.", "place": "airport"}, {"t": "18:00", "h": "숙소 체크인", "p": "", "place": "stay"}, {"t": "18:30", "h": "대성당 마켓 구경", "p": "20:00에 닫습니다. 따뜻한 와인 한 잔.", "place": "xmas-basilica"}, {"t": "19:15", "h": "골리에서 저녁", "p": "빕 구르망. 25일 18:00~19:30 칸이 열려 있습니다. 못 잡으면 마켓 노점으로.", "place": "goli"}, {"t": "20:45", "h": "그레셤 궁전과 세체니 다리 밤", "p": "대성당에서 강 쪽으로 걸어 10분.", "place": "gresham-palace"}], "d26": [{"t": "10:00", "h": "세체니 온천 개장", "p": "26일 10:00-20:00. 문 열 때 들어가야 덜 붐빕니다. 날짜 지정 표를 미리 삽니다.", "place": "szechenyi-baths"}, {"t": "13:00", "h": "영웅 광장과 시민공원", "p": "", "place": "heroes-square"}, {"t": "13:30", "h": "헝가리 음악의 집 외관", "p": "후지모토 소우의 지붕. 안은 연휴 운영 확인.", "place": "house-of-music"}, {"t": "14:00", "h": "언드라시 거리 걷기", "p": "다리가 아프면 지하철 1호선(밀레니엄 지하철).", "place": "andrassy-avenue"}, {"t": "15:00", "h": "뵈뢰슈머르티 마켓에서 늦은 점심", "p": "26일 12:00-18:00. 장작불 요리 노점. 식당 대부분이 쉬는 날입니다.", "place": "xmas-vorosmarty"}, {"t": "16:15", "h": "제르보에서 케이크", "p": "마켓 바로 옆. 연휴 시간은 문 앞에서.", "place": "gerbeaud"}, {"t": "18:00", "h": "오페라 「호두까기 인형」", "p": "26일 18:00 공연. 표를 먼저 삽니다.", "place": "opera-house"}, {"t": "20:45", "h": "94 콘냐에서 저녁", "p": "빕 구르망. 오페라에서 걸어 10분. 26일 영업, 자리 많음(12월 7일).", "place": "konyha94"}], "d27": [{"t": "08:30", "h": "루카치 온천", "p": "27일 7:00-19:00. 동네 사람들이 오는 온천이라 조용합니다.", "place": "lukacs-baths"}, {"t": "11:30", "h": "어부의 요새와 부다 성 언덕", "p": "", "place": "fishermans-bastion"}, {"t": "12:30", "h": "부다 성", "p": "", "place": "buda-castle"}, {"t": "13:30", "h": "스탠드25 비스트로에서 점심", "p": "부다 성 언덕 아래. 27일 점심 예약 가능(12월 7일).", "place": "stand25"}, {"t": "15:15", "h": "세체니 다리 건너기", "p": "해 질 무렵(16시쯤).", "place": "chain-bridge"}, {"t": "16:00", "h": "국회의사당 강변", "p": "", "place": "parliament"}, {"t": "17:00", "h": "우편저축은행 외관", "p": "레흐네르의 지붕. 국회의사당에서 걸어 5분.", "place": "postal-savings-bank"}, {"t": "19:00", "h": "바벨에서 저녁", "p": "미쉐린 1스타. 27일 연휴 특별 영업 17:30~21:00. 코스 79,000 · 59,000 Ft.", "place": "babel"}], "d28": [{"t": "10:00", "h": "체크아웃", "p": "작은 가방뿐이라 들고 다닙니다.", "place": "stay"}, {"t": "10:30", "h": "중앙시장", "p": "28일 평일 영업, 연말 시간은 현장 확인.", "place": "great-market-hall"}, {"t": "11:30", "h": "응용미술관 지붕(휴관)", "p": "시장에서 걸어 5분, 밖에서 지붕만.", "place": "museum-of-applied-arts"}, {"t": "12:30", "h": "골리에서 점심", "p": "28일 12:00~13:00 칸이 보입니다. 월요일 점심 영업은 예약 화면에서 확인.", "place": "goli"}, {"t": "14:30", "h": "도하니 회당", "p": "월요일 운영 확인.", "place": "dohany-synagogue"}, {"t": "15:30", "h": "뉴욕 카페", "p": "줄이 길면 제르보.", "place": "new-york-cafe"}, {"t": "17:00", "h": "카브리오에서 이른 저녁", "p": "빕 구르망. 28일 17:00부터 예약 가능. 18:45에 일어납니다.", "place": "cabrio"}, {"t": "19:00", "h": "시내 출발, 100E 공항버스", "p": "늦어도 19:00. 공항까지 약 40분, 탑승구 21:10 마감.", "place": "airport"}, {"t": "21:40", "h": "이지젯 EZS1214 바젤행", "p": "23:25 바젤 도착.", "place": "airport"}]}}, {"id": "C", "label": "밤", "title": "밤을 더하기", "summary": "추천 일정에 국회의사당 밤 조명, 심플라 케르트, 톨디 클럽을 더합니다. 연휴 공지를 보고 고릅니다.", "days": {"d25": [{"t": "14:50", "h": "바젤 공항 출발", "p": "짐은 좌석 밑 작은 가방 하나씩. 큰 가방은 실을 수 없습니다."}, {"t": "16:30", "h": "부다페스트 도착", "p": "해가 16시쯤 집니다. 내리면 이미 어둡습니다.", "place": "airport"}, {"t": "17:00", "h": "100E 공항버스로 시내", "p": "성탄절은 평소보다 드물게 다닙니다(지난해 공지). 칼빈 광장·아스토리아·데아크 광장까지 약 40분. 표는 BudapestGO 앱.", "place": "airport"}, {"t": "18:00", "h": "숙소 체크인", "p": "", "place": "stay"}, {"t": "18:30", "h": "대성당 마켓 구경", "p": "20:00에 닫습니다. 따뜻한 와인 한 잔.", "place": "xmas-basilica"}, {"t": "19:15", "h": "골리에서 저녁", "p": "빕 구르망. 25일 18:00~19:30 칸이 열려 있습니다. 못 잡으면 마켓 노점으로.", "place": "goli"}, {"t": "21:00", "h": "강변에서 국회의사당 밤 조명", "p": "부다 쪽 강변에서 보는 것이 가장 좋습니다.", "place": "parliament"}], "d26": [{"t": "10:00", "h": "세체니 온천 개장", "p": "26일 10:00-20:00. 문 열 때 들어가야 덜 붐빕니다. 날짜 지정 표를 미리 삽니다.", "place": "szechenyi-baths"}, {"t": "13:00", "h": "영웅 광장과 시민공원", "p": "", "place": "heroes-square"}, {"t": "14:00", "h": "언드라시 거리 걷기", "p": "다리가 아프면 지하철 1호선(밀레니엄 지하철).", "place": "andrassy-avenue"}, {"t": "15:00", "h": "뵈뢰슈머르티 마켓에서 늦은 점심", "p": "26일 12:00-18:00. 장작불 요리 노점. 식당 대부분이 쉬는 날입니다.", "place": "xmas-vorosmarty"}, {"t": "16:15", "h": "제르보에서 케이크", "p": "마켓 바로 옆. 연휴 시간은 문 앞에서.", "place": "gerbeaud"}, {"t": "18:00", "h": "오페라 「호두까기 인형」", "p": "26일 18:00 공연. 표를 먼저 삽니다.", "place": "opera-house"}, {"t": "20:45", "h": "94 콘냐에서 저녁", "p": "빕 구르망. 오페라에서 걸어 10분. 26일 영업, 자리 많음(12월 7일).", "place": "konyha94"}, {"t": "23:00", "h": "심플라 케르트", "p": "94 콘냐와 같은 7구. 휴일 운영 확인.", "place": "szimpla-kert"}], "d27": [{"t": "08:30", "h": "루카치 온천", "p": "27일 7:00-19:00. 동네 사람들이 오는 온천이라 조용합니다.", "place": "lukacs-baths"}, {"t": "11:30", "h": "어부의 요새와 부다 성 언덕", "p": "", "place": "fishermans-bastion"}, {"t": "12:30", "h": "부다 성", "p": "", "place": "buda-castle"}, {"t": "13:30", "h": "스탠드25 비스트로에서 점심", "p": "부다 성 언덕 아래. 27일 점심 예약 가능(12월 7일).", "place": "stand25"}, {"t": "15:15", "h": "세체니 다리 건너기", "p": "해 질 무렵(16시쯤).", "place": "chain-bridge"}, {"t": "16:00", "h": "국회의사당 강변", "p": "", "place": "parliament"}, {"t": "19:00", "h": "바벨에서 저녁", "p": "미쉐린 1스타. 27일 연휴 특별 영업 17:30~21:00. 코스 79,000 · 59,000 Ft.", "place": "babel"}, {"t": "22:00", "h": "톨디 클럽", "p": "그날 공지를 보고 고릅니다.", "place": "toldi-klub"}], "d28": [{"t": "10:00", "h": "체크아웃", "p": "작은 가방뿐이라 들고 다닙니다.", "place": "stay"}, {"t": "10:30", "h": "중앙시장", "p": "28일 평일 영업, 연말 시간은 현장 확인.", "place": "great-market-hall"}, {"t": "12:30", "h": "골리에서 점심", "p": "28일 12:00~13:00 칸이 보입니다. 월요일 점심 영업은 예약 화면에서 확인.", "place": "goli"}, {"t": "14:30", "h": "도하니 회당", "p": "월요일 운영 확인.", "place": "dohany-synagogue"}, {"t": "15:30", "h": "뉴욕 카페", "p": "줄이 길면 제르보.", "place": "new-york-cafe"}, {"t": "17:00", "h": "카브리오에서 이른 저녁", "p": "빕 구르망. 28일 17:00부터 예약 가능. 18:45에 일어납니다.", "place": "cabrio"}, {"t": "19:00", "h": "시내 출발, 100E 공항버스", "p": "늦어도 19:00. 공항까지 약 40분, 탑승구 21:10 마감.", "place": "airport"}, {"t": "21:40", "h": "이지젯 EZS1214 바젤행", "p": "23:25 바젤 도착.", "place": "airport"}]}}], "days": [{"id": "d25", "short": "12.25 금", "title": "12월 25일 금 · 성탄절", "note": "16:30 도착. 공휴일이라 식당 대부분이 닫습니다. 저녁은 골리(예약), 못 잡으면 마켓."}, {"id": "d26", "short": "12.26 토", "title": "12월 26일 토 · 공휴일", "note": "온천과 시민공원, 마켓 점심, 저녁 오페라와 94 콘냐."}, {"id": "d27", "short": "12.27 일", "title": "12월 27일 일", "note": "부다 쪽 하루, 저녁은 바벨(1스타). 해는 16시쯤 집니다."}, {"id": "d28", "short": "12.28 월", "title": "12월 28일 월 · 돌아가는 날", "note": "늦어도 19:00에 시내를 떠납니다. 21:40 출발."}], "checklist": [{"h": "숙소 이름과 체크인 시각", "p": "숙소 이름을 넣으면 지도와 동선을 맞춥니다. 25일 18시 전후에 도착합니다."}, {"h": "오페라 「호두까기 인형」 26일 18:00", "p": "오페라 공식 예매처에서 값과 남은 자리를 확인하고 삽니다."}, {"h": "세체니 26일 표", "p": "온라인 날짜 지정 표. 금·주말 1인 14,800 Ft."}, {"h": "루더시 밤 목욕 25·26일", "p": "성탄 연휴에 밤 목욕을 여는지 예매 화면에서 확인합니다. 환불이 안 되는 표입니다."}, {"h": "저녁 예약: 25일 골리 · 26일 94 콘냐 · 27일 바벨", "p": "세 곳 모두 예약 칸이 열려 있습니다(12월 7일). 연휴라 빨리 찹니다."}, {"h": "28일 점심 골리 · 이른 저녁 카브리오", "p": "골리의 월요일 점심 영업을 예약 화면에서 확인합니다. 안 되면 스탠드25 비스트로 12:00~14:30."}, {"h": "28일 19:00 시내 출발", "p": "탑승구 21:10 마감. 좌석 밑 작은 가방(45×36×20)만 실을 수 있습니다."}], "categories": [{"id": "bath", "label": "온천"}, {"id": "arch", "label": "건축"}, {"id": "design", "label": "디자인·음악"}, {"id": "cafe", "label": "카페·책"}, {"id": "food", "label": "식당"}, {"id": "night", "label": "밤"}, {"id": "move", "label": "이동·숙소"}], "quotes": [{"hu": "A rakodópart alsó kövén ültem, / néztem, hogy úszik el a dinnyehéj.", "ko": "부두 맨 아래 돌에 앉아, 수박 껍질이 떠내려가는 것을 바라보았다.", "a": "요제프 어틸러", "w": "A Dunánál", "y": "1936"}, {"hu": "Mintha szivemből folyt volna tova, / zavaros, bölcs és nagy volt a Duna.", "ko": "내 가슴에서 흘러나간 듯, 다뉴브는 흐리고 지혜롭고 컸다.", "a": "요제프 어틸러", "w": "A Dunánál", "y": "1936"}, {"hu": "A lég / finom üvegét / megkarcolja pár hegyes cserjeág.", "ko": "대기의 고운 유리를 뾰족한 덤불 가지 몇 개가 긁는다.", "a": "요제프 어틸러", "w": "Téli éjszaka", "y": "1933"}, {"hu": "Egy városom van: szegény Budapest.", "ko": "내게는 도시가 하나뿐이다. 가엾은 부다페스트.", "a": "어디 엔드레", "w": "Budapest éjszakája szól", "y": "1909"}, {"hu": "Megtudtam, hogy titkokat rejteget / A mi Dunánk, ez a vén róka…", "ko": "우리의 다뉴브, 이 늙은 여우가 비밀을 숨기고 있다는 것을 알았다.", "a": "어디 엔드레", "w": "A Duna vallomása", "y": "1907"}, {"hu": "Bántja lelkem a nagy város / Durva zaja, / De jó volna ünnepelni / Odahaza.", "ko": "큰 도시의 거친 소음이 마음을 아프게 한다. 집에서 성탄을 맞으면 좋으련만.", "a": "어디 엔드레", "w": "Karácsony", "y": "1899"}, {"hu": "Tiszteld, pesti ember, a kávéházat, vénebb és tiszteletteljesebb az, mint te magad.", "ko": "페스트 사람이여, 카페를 공경하라. 카페는 그대보다 늙었고 더 존경받을 만하다.", "a": "코스톨라니 데죄", "w": "Budapest, a kávéváros", "y": "1914"}, {"hu": "Járok a karácsonyi világban, és úgy érzem, minden léptemmel tisztább és igazabb leszek.", "ko": "성탄의 세상을 걷는다. 한 걸음마다 내가 더 맑고 참되어지는 것 같다.", "a": "코스톨라니 데죄", "w": "Karácsonyi ének", "y": "1904"}, {"hu": "Ah, mily vén volt akkor Budapest!", "ko": "아, 그때 부다페스트는 얼마나 늙어 있었던가!", "a": "크루디 줄러", "w": "Sneider Fáni", "y": "1913"}, {"hu": "Hiába, Pest csak Pest, tagadhatatlan!", "ko": "어쩔 수 없다. 페스트는 페스트다, 부정할 수 없다!", "a": "페퇴피 샨도르", "w": "Pest", "y": "1845"}, {"hu": "Kivált h' az utcán kóborolhatok: / Az angyaloknál boldogabb vagyok.", "ko": "더구나 거리를 떠돌 수 있을 때면, 나는 천사들보다 행복하다.", "a": "페퇴피 샨도르", "w": "Pest", "y": "1845"}, {"hu": "Este van, este van: kiki nyúgalomba!", "ko": "저녁이다, 저녁이다. 모두 쉬러 간다!", "a": "어러니 야노시", "w": "Családi kör", "y": "1851"}, {"hu": "Minden üvegre száz napocska hullt, / S az aszfalt szennyén szerteszét gurult / A Végtelen Fény milliom karátja.", "ko": "유리창마다 작은 해 백 개가 떨어지고, 아스팔트의 때 위로 끝없는 빛의 백만 캐럿이 굴러 흩어졌다.", "a": "토트 아르파드", "w": "Körúti hajnal", "y": "1923"}, {"hu": "Budapest különben, hitem szerint is, a jövő városa.", "ko": "부다페스트는, 내 믿음으로도, 미래의 도시다.", "a": "유하스 줄러", "w": "Budapest", "y": "1919"}, {"hu": "Száz földi fénye ég a pesti estnek.", "ko": "페스트의 저녁에 지상의 불빛 백 개가 타오른다.", "a": "유하스 줄러", "w": "Budapest", "y": "1906"}, {"hu": "Már az év, mint homokóra, fordul: / elfogy az ó, most kezd fogyni az új…", "ko": "한 해가 모래시계처럼 뒤집힌다. 묵은 해가 다 흐르고, 이제 새해가 흐르기 시작한다.", "a": "버비츠 미하이", "w": "Ősz és tavasz között", "y": "1937"}, {"hu": "Mondottam, ember: küzdj és bízva bízzál!", "ko": "인간이여, 내가 말했다. 싸우라, 그리고 믿고 또 믿으라!", "a": "마다치 임레", "w": "Az ember tragédiája", "y": "1861"}, {"hu": "Sokan azt gondolják: Magyarország – volt; – én azt szeretem hinni: lesz!", "ko": "많은 이가 헝가리는 「있었다」고 생각한다. 나는 「있을 것이다」라고 믿고 싶다!", "a": "세체니 이슈트반", "w": "Hitel", "y": "1830"}, {"hu": "A pesti gyereknek ez az alföldje, a rónája, a síksága.", "ko": "페스트 아이에게 이 빈터는 대평원이고, 초원이고, 벌판이다.", "a": "몰나르 페렌츠", "w": "A Pál-utcai fiúk", "y": "1906"}, {"hu": "Ki gépen száll fölébe, annak térkép e táj, / s nem tudja, hol lakott itt Vörösmarty Mihály…", "ko": "비행기로 그 위를 나는 이에게 이 땅은 지도일 뿐, 여기 어디에 뵈뢰시머르티 미하이가 살았는지 알지 못한다.", "a": "라드노티 미클로시", "w": "Nem tudhatom…", "y": "1944"}]}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+var IMG='../budapest/images/';
+var P={};D.places.forEach(function(p){P[p.id]=p});
+var CAT={};D.categories.forEach(function(c){CAT[c.id]=c.label});
+var COL={bath:'#2f7a52',arch:'#aab7ef',design:'#d6ae3c',cafe:'#e9dfc8',food:'#ea4a22',night:'#4b2620',move:'#cfc5ae'};
+var DARKC={bath:1,night:1};
+var DAYS=D.days,DATE={d25:'2026-12-25',d26:'2026-12-26',d27:'2026-12-27',d28:'2026-12-28'};
+var $=function(s){return document.querySelector(s)};
+var root=document.documentElement,stage=$('#stage'),sc=$('#scroller');
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function dayOf(id){return DAYS.filter(function(d){return d.id===id})[0]}
+
+/* 씨앗 난수 */
+function seed(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return function(){h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return((h^=h>>>16)>>>0)/4294967296}}
+/* 사진 없는 카드의 그림: 직접 그린 부다페스트 모티프, 두 도색 리소 인쇄 꼴(어긋난 판, 입자 없음) */
+var INK={bath:['#f1e8d6','#8db8e8'],arch:['#2b4fc9','#ea4a22'],design:['#2a1712','#ea4a22'],cafe:['#4b2620','#ea4a22'],food:['#2a1712','#f2c94c'],
+  night:['#f2c94c','#aab7ef'],move:['#2b4fc9','#ea4a22'],check:['#2b4fc9','#ea4a22'],flight:['#f1e8d6','#f2c94c']};
+var PLANE='<path d="M30 118l110-24 70-50q22-14 30 0q4 10-14 24l-50 40 10 50-16 6-30-46-58 16 10 22-12 4-24-26z" fill="A"/>';
+var MOT={
+ bath:[function(r){var s='<path d="M64 150a86 86 0 0 1 172 0z" fill="A"/><rect x="54" y="146" width="192" height="10" fill="A"/>';
+   for(var i=0;i<3;i++)for(var j=0;j<=i*2+2;j++){var a=Math.PI*(.18+.64*(j/(i*2+2))),R=30+i*18;s+='<circle cx="'+(150-Math.cos(a)*R).toFixed(1)+'" cy="'+(150-Math.sin(a)*R).toFixed(1)+'" r="3.4" fill="B"/>'}
+   for(var k=0;k<3;k++)s+='<path d="M'+(128+k*22)+' 56c-9-9 9-15 0-24s9-15 0-24" fill="none" stroke="B" stroke-width="4" stroke-linecap="round"/>';return s},
+  function(r){var s='<circle cx="226" cy="44" r="26" fill="B"/>';for(var i=0;i<5;i++)s+='<path d="M0 '+(86+i*16)+'q25-10 50 0t50 0t50 0t50 0t50 0t50 0" fill="none" stroke="A" stroke-width="5"/>';return s}],
+ arch:[function(r){return '<path d="M78 156V70q0-22 18-30l54-26 54 26q18 8 18 30v86z" fill="A"/><path d="M126 156v-36a24 24 0 0 1 48 0v36z" fill="B"/>'+
+   '<path d="M98 100v-14a10 10 0 0 1 20 0v14zM182 100v-14a10 10 0 0 1 20 0v14z" fill="B"/><path d="M110 46q40-26 80 0" fill="none" stroke="B" stroke-width="5"/>'},
+  function(r){var s='';for(var i=0;i<5;i++){var x=22+i*54;s+='<path d="M'+x+' 156V84a27 27 0 0 1 54 0v72z" fill="'+(i%2?'B':'A')+'"/>'}return s+'<rect x="10" y="40" width="280" height="10" fill="A"/>'}],
+ design:[function(r){return '<circle cx="196" cy="70" r="46" fill="B"/><path d="M118 40v58h70q14 0 14 14v36H104" fill="none" stroke="A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 98h70" stroke="A" stroke-width="16"/>'},
+  function(r){return '<rect x="40" y="26" width="66" height="66" fill="A"/><circle cx="170" cy="92" r="40" fill="B"/><path d="M196 150l46-80 46 80z" fill="A"/>'}],
+ cafe:[function(r){return '<ellipse cx="150" cy="146" rx="78" ry="10" fill="B"/><path d="M102 70h96v34a38 38 0 0 1-38 38h-20a38 38 0 0 1-38-38z" fill="A"/><path d="M198 82h10a16 16 0 0 1 0 32h-12" fill="none" stroke="A" stroke-width="8"/>'+
+   '<path d="M132 58c-8-8 8-14 0-22s8-14 0-22M156 58c-8-8 8-14 0-22s8-14 0-22" fill="none" stroke="B" stroke-width="4" stroke-linecap="round"/>'}],
+ food:[function(r){return '<circle cx="150" cy="84" r="58" fill="B"/><circle cx="150" cy="84" r="40" fill="none" stroke="A" stroke-width="3"/><path d="M68 30v108M60 30v26q8 10 16 0V30" fill="none" stroke="A" stroke-width="6" stroke-linecap="round"/><path d="M232 138V30q14 16 14 50h-14" fill="A" stroke="A" stroke-width="5" stroke-linejoin="round"/>'},
+  function(r){return '<path d="M150 34q-8-16 6-22" fill="none" stroke="B" stroke-width="6" stroke-linecap="round"/><path d="M118 40q32-14 64 0q10 40-10 78q-14 30-22 40q-8-10-22-40q-20-38-10-78z" fill="A"/><path d="M134 60q-6 30 8 66" fill="none" stroke="B" stroke-width="5" stroke-linecap="round"/>'},
+  function(r){return '<path d="M70 78h160a80 64 0 0 1-160 0z" fill="A"/><path d="M58 78h184" stroke="A" stroke-width="8" stroke-linecap="round"/><path d="M120 62c-8-8 8-14 0-22s8-14 0-22M150 62c-8-8 8-14 0-22s8-14 0-22M180 62c-8-8 8-14 0-22s8-14 0-22" fill="none" stroke="B" stroke-width="4" stroke-linecap="round"/>'},
+  function(r){return '<circle cx="214" cy="60" r="34" fill="B"/><path d="M110 18h60q4 52-30 64q-34-12-30-64z" fill="A"/><path d="M140 82v54M112 142h56" stroke="A" stroke-width="7" stroke-linecap="round"/>'}],
+ night:[function(r){var s='<path d="M128 18a62 62 0 1 0 50 98a50 50 0 1 1-50-98z" fill="A"/>';for(var i=0;i<6;i++){var x=40+r()*230,y=22+r()*106,z=4+r()*4;
+     s+='<path d="M'+x.toFixed(1)+' '+(y-z*2).toFixed(1)+'Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+(x+z*2).toFixed(1)+' '+y.toFixed(1)+'Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+x.toFixed(1)+' '+(y+z*2).toFixed(1)+'Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+(x-z*2).toFixed(1)+' '+y.toFixed(1)+'Q'+x.toFixed(1)+' '+y.toFixed(1)+' '+x.toFixed(1)+' '+(y-z*2).toFixed(1)+'z" fill="B"/>'}return s},
+  function(r){var s='';for(var i=0;i<4;i++)s+='<path d="M'+(i*75)+' 0q37 54 75 0" fill="'+(i%2?'A':'B')+'"/>';return s+'<path d="M20 0v160M280 0v160" stroke="A" stroke-width="16"/><circle cx="150" cy="104" r="22" fill="A"/>'}],
+ move:[function(r){return '<rect x="40" y="58" width="220" height="70" rx="14" fill="A"/><path d="M150 58V34l-24-14M150 34l24-14" fill="none" stroke="A" stroke-width="5"/>'+
+   '<rect x="60" y="72" width="40" height="28" rx="4" fill="B"/><rect x="112" y="72" width="40" height="28" rx="4" fill="B"/><rect x="164" y="72" width="40" height="28" rx="4" fill="B"/><rect x="216" y="72" width="28" height="44" rx="4" fill="B"/>'+
+   '<rect x="20" y="140" width="260" height="6" fill="A"/>'},
+  function(r){return PLANE+'<circle cx="246" cy="128" r="18" fill="B"/>'},
+  function(r){return '<rect x="30" y="44" width="240" height="84" rx="16" fill="A"/><rect x="46" y="58" width="150" height="32" rx="6" fill="B"/><rect x="210" y="58" width="46" height="56" rx="6" fill="B"/><circle cx="82" cy="130" r="17" fill="B"/><circle cx="218" cy="130" r="17" fill="B"/>'}],
+ check:[function(r){return '<path d="M40 30h220v38a14 14 0 0 0 0 28v38H40V96a14 14 0 0 0 0-28z" fill="A"/><path d="M118 82l22 22 44-46" fill="none" stroke="B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'}],
+ flight:[function(r){return PLANE+'<path d="M10 150q80-30 150-20" fill="none" stroke="B" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>'}]
+};
+function art(id,cat){var r=seed(id),ink=INK[cat]||INK.move,L=MOT[cat]||MOT.move,f=L[Math.floor(r()*L.length)],src=f(r),
+  sw=r()<.4&&cat!=='bath'&&cat!=='night'&&cat!=='flight',A=sw?ink[1]:ink[0],B=sw?ink[0]:ink[1],
+  dx=(r()*3+1.5).toFixed(1),dy=(-r()*2-1).toFixed(1),fl=r()<.5&&cat!=='move'&&cat!=='flight'&&cat!=='check'?' transform="matrix(-1 0 0 1 300 0)"':'',
+  la=src.replace(/="B"/g,'="none"').replace(/="A"/g,'="'+A+'"'),lb=src.replace(/="A"/g,'="none"').replace(/="B"/g,'="'+B+'"');
+  return '<svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g'+fl+'><g>'+la+'</g><g transform="translate('+dx+' '+dy+')" opacity=".93">'+lb+'</g></g></svg>'}
+function quote(){var Q=D.quotes,last=-1,i;try{last=+localStorage.getItem('ph-q-last')}catch(e){}
+  do{i=Math.floor(Math.random()*Q.length)}while(Q.length>1&&i===last);try{localStorage.setItem('ph-q-last',String(i))}catch(e){}return Q[i]}
+var QT=quote();
+function split(t){var m=String(t).match(/^(\d{1,2}):(\d{2})$/);return m?esc(m[1])+'<small>:'+m[2]+'</small>':esc(t)}
+function two(t){t=String(t);var i=t.indexOf(' ');return i>0?'<b>'+esc(t.slice(0,i))+'</b>'+esc(t.slice(i)):'<b>'+esc(t)+'</b>'}
+function huLines(t){return esc(t).split(' / ').join('<br>')}
+
+/* 체크 */
+var CK={};try{CK=JSON.parse(localStorage.getItem('bp2-check')||'{}')}catch(e){}
+function ckN(){var n=0;D.checklist.forEach(function(c,i){if(CK[i])n++});return n}
+function dday(){return Math.ceil((new Date('2026-12-25T14:50:00+01:00')-new Date())/864e5)}
+
+var course=localStorage.getItem('bp2-course')||'R';
+var mode='plan',cat='all',deck=[];
+function buildDeck(){
+  deck=[];
+  if(mode==='plan'){
+    var dd=dday();
+    deck.push({k:'quote',day:'pre',c:'#efe7d5',top:'<b>오늘의</b> 문장',tag:'Budapest',big:'',side:'<em>'+esc(QT.w)+'</em><span>'+esc(QT.a)+'</span>'});
+    deck.push({k:'check',cat:'check',day:'pre',c:'#8db8e8',top:'<b>예약</b> 준비',tag:'체크',big:ckN()+'<small>/'+D.checklist.length+'</small>',side:'<span>숙소 · 식당 · 오페라</span>'});
+    deck.push({k:'flight',cat:'flight',day:'pre',c:'#2b4fc9',dark:1,top:'<b>항공</b> 바젤 · 부다페스트',tag:'EZS1214',big:dd>0?'D-'+dd:'D-day',side:'<em>12.25 14:50 출발</em><span>12.28 21:40 돌아옴</span>'});
+    var C=D.courses.filter(function(x){return x.id===course})[0]||D.courses[0];
+    DAYS.forEach(function(d){(C.days[d.id]||[]).forEach(function(it,j){var p=it.place&&P[it.place],ct=p?p.cat:'move';
+      deck.push({k:'item',cat:ct,day:d.id,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h),tag:d.short.slice(0,5),big:split(it.t),
+        side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(it.p||'').slice(0,40))+'</span>',img:p&&p.photo?p.photo.f:'',id:(p?p.id:'x')+d.id+j})})});
+  }else{
+    D.places.filter(function(p){return cat==='all'||p.cat===cat}).forEach(function(p,j,arr){
+      deck.push({k:'place',cat:p.cat,day:'place',p:p,c:COL[p.cat]||'#ccc',dark:DARKC[p.cat],top:two(p.ko),tag:CAT[p.cat]||'',big:String(j+1).padStart(2,'0')+'<small>/'+arr.length+'</small>',
+        side:'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>',img:p.photo?p.photo.f:'',id:p.id})});
+  }
+}
+function cardHTML(x,i){
+  var body;
+  if(x.k==='quote')body='<div class="c-quote"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p></div>';
+  else if(x.img)body='<img src="'+IMG+esc(x.img)+'" alt="" loading="'+(i<10?'eager':'lazy')+'" decoding="async">';
+  else body=art(x.id||x.k,x.cat);
+  return '<div class="card'+(x.dark?' dark':'')+'" style="--c:'+x.c+'"><div class="c-top"><span class="c-title">'+x.top+'</span><span class="c-tag">'+esc(x.tag)+'</span></div><div class="c-body">'+body+'</div><div class="c-bot"><span class="c-big">'+x.big+'</span><span class="c-side">'+x.side+'</span></div></div>'}
+
+var cards=[],JIT=[],SLOT=92,cur=-1;
+function render(){
+  buildDeck();
+  stage.innerHTML=deck.map(cardHTML).join('');
+  cards=[].slice.call(stage.children);
+  JIT=deck.map(function(x,i){var r=seed((x.id||x.k)+i);return (r()-.5)*3.4});
+  sc.innerHTML='<div class="pad"></div>'+deck.map(function(){return '<div class="slot"></div>'}).join('')+'<div class="pad b"></div>';
+  cur=-1;
+}
+
+/* 크기 */
+var W,H,CY,TOPY,BOTY;
+function size(){
+  var vw=innerWidth,vh=innerHeight;
+  var hb=$('header').getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top;
+  W=Math.min(vw*.84,400);H=Math.round(W*.76);
+  var avail=vh-hb-db;CY=hb+avail/2;
+  if(H>avail*.56){H=Math.round(avail*.56);W=Math.min(W,Math.round(H/.76))}
+  root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
+  root.style.setProperty('--slot',SLOT+'px');
+  TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;
+}
+
+/* 더미 모양: 가운데에서 멀수록 작고 뒤로 눕고, 윗단·아랫단만 보이게 포갠다 */
+function ofs(a,room){var k1=Math.min(48,room*.26),st=Math.min(38,room*.2),r=.84;
+  if(a<=1)return a*k1;var x=a-1;return k1+st*(1-Math.pow(r,x))/(-Math.log(r))}
+function layout(){
+  var p=sc.scrollTop/SLOT;
+  for(var i=0;i<cards.length;i++){var el=cards[i],d=i-p,a=Math.abs(d),sg=d<0?-1:1;
+    if(a>6.2){if(el.style.visibility!=='hidden')el.style.visibility='hidden';continue}
+    if(el.style.visibility)el.style.visibility='';
+    var room=sg<0?TOPY:BOTY,s=Math.max(.62,1-.075*Math.min(a,1)-.03*Math.max(0,a-1)),
+      o=ofs(a,room),rx=-sg*(Math.min(a,1)*9+Math.max(0,a-1)*2.4),rz=JIT[i]*Math.min(a,1),tz=-Math.min(a,1)*30-Math.max(0,a-1)*14;
+    if(i===cur&&pressed)s*=.975;
+    el.style.transformOrigin=sg<0?'50% 0':'50% 100%';
+    el.style.transform='translateY('+(sg*o).toFixed(1)+'px) translateZ('+tz.toFixed(1)+'px) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+s.toFixed(4)+')';
+    el.style.zIndex=String(1000-Math.round(a*20));
+    el.style.opacity=a>5?String(Math.max(0,(6.2-a)/1.2).toFixed(3)):'';
+  }
+  var c=Math.round(p);if(c<0)c=0;if(c>cards.length-1)c=cards.length-1;
+  if(c!==cur){if(cards[cur])cards[cur].classList.remove('cur');cur=c;if(cards[cur]){cards[cur].classList.add('cur');onCur()}}
+}
+var raf=0;function req(){if(!raf)raf=requestAnimationFrame(function(){raf=0;layout()})}
+sc.addEventListener('scroll',req,{passive:true});
+
+/* 머리 글·날짜 표시·바탕 빛이 가운데 카드를 따라간다 */
+var SEG=[{id:'pre',t:'준비'}].concat(DAYS.map(function(d){return{id:d.id,t:d.short.slice(3,5)+'일'}})).concat([{id:'place',t:'장소'}]);
+var seg=$('#seg'),pip=$('#pip');
+seg.insertAdjacentHTML('beforeend',SEG.map(function(s){return '<button data-s="'+s.id+'" aria-pressed="false">'+s.t+'</button>'}).join(''));
+var segB=[].slice.call(seg.querySelectorAll('button'));
+function setSeg(id){segB.forEach(function(b){var on=b.dataset.s===id;b.setAttribute('aria-pressed',on);if(on){pip.style.width=b.offsetWidth+'px';pip.style.transform='translateX('+(b.offsetLeft)+'px)'}})}
+var subT='';
+function setSub(t){if(t===subT)return;subT=t;var s=$('#sub');s.classList.add('fade');setTimeout(function(){s.textContent=t;s.classList.remove('fade')},200)}
+function onCur(){var x=deck[cur];if(!x)return;
+  $('#glow').style.setProperty('--gc',x.c);
+  if(mode==='place'){setSeg('place');setSub((cat==='all'?'장소 ':CAT[cat]+' ')+deck.length+'곳')}
+  else{setSeg(x.day);if(x.day==='pre')setSub('12.25 - 12.28');else setSub(dayOf(x.day).title.replace(/^12월 (\d+)일 (.) · /,'12.$1 $2 · '))}
+  if(F.on||F.a)mapSync(true);
+}
+function go(i,smooth){i=Math.max(0,Math.min(deck.length-1,i));sc.scrollTo({top:i*SLOT,behavior:smooth===false?'auto':'smooth'})}
+segB.forEach(function(b){b.addEventListener('click',function(){var id=b.dataset.s;
+  if(F.on)setTimeout(function(){if(F.on){mapBox();draw()}},480);
+  if(id==='place'){if(mode!=='place'){mode='place';$('#chips').classList.add('on');swap(0)}return}
+  if(mode!=='plan'){mode='plan';$('#chips').classList.remove('on');swap(-1,id);return}
+  var i=deck.findIndex(function(x){return x.day===id});go(id==='pre'?0:i)})});
+
+/* 더미를 바꿀 때: 옛 카드는 아래로 가라앉고 새 카드는 위에서 내려앉는다 */
+function swap(start,dayId){
+  stage.style.transition='opacity .22s, transform .22s';stage.style.opacity='0';stage.style.transform='translateY(30px) scale(.97)';
+  setTimeout(function(){render();size();var i=start;
+    if(dayId)i=dayId==='pre'?0:deck.findIndex(function(x){return x.day===dayId});
+    if(i<0)i=nowIndex();
+    sc.scrollTop=i*SLOT;layout();
+    stage.style.transition='none';stage.style.transform='translateY(-26px) scale(.98)';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){stage.style.transition='opacity .45s var(--ease), transform .7s var(--spring)';stage.style.opacity='1';stage.style.transform='none'})})},220)}
+
+/* 종류 */
+var chips=$('#chips');
+chips.innerHTML=[{id:'all',label:'전체'}].concat(D.categories).map(function(c){return '<button class="glass" data-c="'+c.id+'" aria-pressed="'+(c.id==='all')+'">'+esc(c.label)+'</button>'}).join('');
+chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cat=b.dataset.c;
+  [].forEach.call(chips.children,function(x){x.setAttribute('aria-pressed',x===b)});swap(0)});
+
+/* 지금: 여행 중이면 지금 다음 일정, 여행 전이면 첫 일정 */
+function nowIndex(){if(mode!=='plan')return 0;var n=Date.now(),first=-1;
+  for(var i=0;i<deck.length;i++){var x=deck[i];if(x.k!=='item')continue;if(first<0)first=i;
+    var m=String(x.it.t).match(/^(\d{1,2}):(\d{2})$/);if(!m)continue;
+    var t=new Date(DATE[x.day]+'T'+(m[1].length<2?'0':'')+m[1]+':'+m[2]+':00+01:00').getTime();if(t+45*60e3>=n)return n<new Date('2026-12-25T00:00:00+01:00').getTime()?first:i}
+  return first<0?0:deck.length-1}
+$('#bNow').addEventListener('click',function(){if(F.on)flipTo(0);if(mode!=='plan'){mode='plan';$('#chips').classList.remove('on');swap(-1);return}go(nowIndex())});
+$('#bTop').addEventListener('click',function(){if(F.on)flipTo(0);go(0)});
+
+/* 누르기: 판 아래 카드를 찾아, 가운데면 열고 옆이면 가운데로 */
+var down=null,pressed=false;
+function hit(e){var els=document.elementsFromPoint(e.clientX,e.clientY);for(var k=0;k<els.length;k++){var c=els[k].closest&&els[k].closest('.card');if(c)return cards.indexOf(c)}return -1}
+sc.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};if(hit(e)===cur){pressed=true;cards[cur].style.transition='transform .18s';req()}});
+function unpress(){if(pressed){pressed=false;req();var el=cards[cur];setTimeout(function(){if(el)el.style.transition=''},200)}}
+sc.addEventListener('pointercancel',function(){unpress();down=null});
+sc.addEventListener('scroll',function(){if(pressed){pressed=false;if(cards[cur])cards[cur].style.transition=''}},{passive:true});
+sc.addEventListener('pointerup',function(e){unpress();if(!down)return;var m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m>8)return;
+  var c=hit(e);if(c<0)return;if(c===cur)open(c);else go(c)});
+document.addEventListener('keydown',function(e){if(sheet.classList.contains('on')){if(e.key==='Escape')close();return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!F.on)F.s=e.key==='ArrowLeft'?-1:1;flipTo(F.on?0:180);return}
+  if(F.on){if(e.key==='Escape')flipTo(0);return}
+  if(e.key==='ArrowDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowUp'){e.preventDefault();go(cur-1)}else if(e.key==='Enter')open(cur)});
+
+/* 시트 */
+var sheet=$('#sheet'),sin=$('#sheetIn'),scrim=$('#scrim');
+function show(html,fromCard){sin.innerHTML=html;sin.scrollTop=0;scrim.classList.add('on');sheet.classList.add('on');
+  if(fromCard!=null){var hero=sin.querySelector('.hero');if(hero)fly(cards[fromCard],hero)}}
+function close(){sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
+scrim.addEventListener('click',close);
+function fly(card,hero){var a=card.getBoundingClientRect(),f=card.cloneNode(true);f.classList.add('fly');
+  f.style.cssText='--c:'+card.style.getPropertyValue('--c')+';left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;margin:0;transform:none';
+  document.body.appendChild(f);hero.style.opacity='0';card.style.visibility='hidden';
+  requestAnimationFrame(function(){var b=hero.getBoundingClientRect(),sh=sheet.getBoundingClientRect();
+    /* 시트가 올라오는 중이라, 도착 자리는 시트가 다 올라온 위치로 잡는다 */
+    var y=b.top-(sh.top-(innerHeight-8-sh.height));
+    f.style.transform='translate('+(b.left-a.left)+'px,'+(y-a.top)+'px) scale('+(b.width/a.width)+','+(b.height/a.height)+')';
+    setTimeout(function(){hero.style.transition='opacity .25s';hero.style.opacity='1';f.style.opacity='0';card.style.visibility='';setTimeout(function(){f.remove()},260)},540)})}
+/* 끌어내려 닫기 */
+(function(){var y0=null,dy=0,g=$('#grab');
+  g.addEventListener('pointerdown',function(e){g.setPointerCapture(e.pointerId);y0=e.clientY;dy=0;sheet.classList.add('drag')});
+  g.addEventListener('pointermove',function(e){if(y0==null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform='translateY('+dy+'px)'});
+  function end(){if(y0==null)return;y0=null;sheet.classList.remove('drag');sheet.style.transform='';if(dy>110)close()}
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  var ty=null,td=0;sin.addEventListener('touchstart',function(e){ty=sin.scrollTop<=0?e.touches[0].clientY:null;td=0},{passive:true});
+  sin.addEventListener('touchmove',function(e){if(ty==null)return;var d=e.touches[0].clientY-ty;if(d>0&&sin.scrollTop<=0){sheet.classList.add('drag');sheet.style.transform='translateY('+d+'px)';td=d}},{passive:true});
+  sin.addEventListener('touchend',function(){if(ty==null)return;ty=null;sheet.classList.remove('drag');sheet.style.transform='';if(td>110)close();td=0})})();
+
+function heroHTML(x){var inner=x.img?'<img src="'+IMG+esc(x.img)+'" alt="">':art(x.id||x.k,x.cat);return '<div class="hero" style="--c:'+x.c+'">'+inner+'</div>'}
+function credit(p){if(!p||!p.photo)return '';var ph=p.photo;return '<p class="credit">사진 '+esc(ph.credit)+' · <a href="'+esc(ph.page)+'" target="_blank" rel="noopener">'+esc(ph.lic)+'</a></p>'}
+function placeBlock(p){if(!p)return '';var kv='';
+  if(p.hours)kv+='<div><dt>여는 시간</dt><dd>'+esc(p.hours)+'</dd></div>';
+  if(p.area)kv+='<div><dt>자리</dt><dd>'+esc(p.area)+'</dd></div>';
+  if(p.look)kv+='<div><dt>볼 것</dt><dd>'+esc(p.look)+'</dd></div>';
+  if(p.ask)kv+='<div><dt>물어볼 것</dt><dd>'+esc(p.ask)+'</dd></div>';
+  var s=(kv?'<dl class="kv glass">'+kv+'</dl>':'')+(p.desc?'<p class="body">'+esc(p.desc)+'</p>':'');
+  s+='<div class="acts">'+(p.gm?'<a class="pri" href="'+esc(p.gm)+'" target="_blank" rel="noopener">지도에서 열기</a>':'')+
+    (p.src||[]).map(function(r){return '<a class="glass" href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a>'}).join('')+'</div>';
+  return s}
+function quoteHTML(){return '<div class="qbig"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p><cite>- '+esc(QT.a)+' (<i lang="hu">'+esc(QT.w)+'</i>, '+esc(QT.y)+')</cite></div>'}
+function refreshQuoteCard(){var qi=deck.findIndex(function(x){return x.k==='quote'});if(qi<0)return;var x=deck[qi];
+  x.side='<em>'+esc(QT.w)+'</em><span>'+esc(QT.a)+'</span>';var el=cards[qi];
+  el.querySelector('.c-body').innerHTML='<div class="c-quote"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p></div>';el.querySelector('.c-side').innerHTML=x.side}
+function open(i){var x=deck[i];if(!x)return;var h='';
+  if(x.k==='item'){var p=x.p,d=dayOf(x.day);
+    h=heroHTML(x)+credit(p)+'<h2>'+esc(x.it.t)+' · '+esc(x.it.h)+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(x.it.p)+'</p>':'')+placeBlock(p)}
+  else if(x.k==='place'){var p2=x.p;h=heroHTML(x)+credit(p2)+'<h2>'+esc(p2.ko)+'</h2><p class="hu">'+esc(p2.name)+' · '+esc(CAT[p2.cat]||'')+'</p>'+placeBlock(p2)}
+  else if(x.k==='quote'){h=quoteHTML()+'<div class="acts" style="justify-content:center;margin-top:18px"><button class="glass" id="qNext">다른 문장</button></div>'}
+  else if(x.k==='check'){h='<h2>예약 준비</h2><p class="hu">누르면 표시됩니다. 이 기기에만 남습니다.</p>'+D.checklist.map(function(c,j){return '<button class="ck" role="checkbox" aria-checked="'+(!!CK[j])+'" data-j="'+j+'"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>'+esc(c.h)+'</b><span class="p">'+esc(c.p)+'</span></span></button>'}).join('')}
+  else if(x.k==='flight'){h='<h2>항공</h2><p class="hu">작은 가방 하나씩, 좌석 밑에 들어가는 크기만 됩니다.</p>'+
+    '<div class="fl glass"><h3>가는 편 · 12월 25일 금</h3><div class="r"><span class="big">14:50</span><span class="mid">바젤 → 부다페스트</span><span class="big">16:30</span></div><div class="r"><span class="sm">BSL</span><span class="sm">BUD</span></div></div>'+
+    '<div class="fl glass"><h3>오는 편 · 12월 28일 월 · 이지젯 EZS1214</h3><div class="r"><span class="big">21:40</span><span class="mid">부다페스트 → 바젤</span><span class="big">23:25</span></div><div class="r"><span class="sm">BUD</span><span class="sm">BSL</span></div><p class="note">탑승구는 21:10에 닫힙니다. 시내에서 19:00에 100E 공항버스로 떠납니다.</p></div>'}
+  show(h,(x.k==='item'||x.k==='place')?i:null);
+  var qn=document.getElementById('qNext');
+  if(qn)qn.onclick=function(){QT=quote();var q=sin.querySelector('.qbig');q.style.opacity='0';setTimeout(function(){q.outerHTML=quoteHTML();var n=sin.querySelector('.qbig');n.style.opacity='0';requestAnimationFrame(function(){n.style.opacity='1'})},200);refreshQuoteCard()};
+  sin.querySelectorAll('.ck').forEach(function(b){b.onclick=function(){var j=+b.dataset.j;if(CK[j])delete CK[j];else CK[j]=1;try{localStorage.setItem('bp2-check',JSON.stringify(CK))}catch(e){}b.setAttribute('aria-checked',!!CK[j]);
+    var ci=deck.findIndex(function(x){return x.k==='check'});if(ci>=0)cards[ci].querySelector('.c-big').innerHTML=ckN()+'<small>/'+D.checklist.length+'</small>'}})}
+
+/* 목록 */
+$('#bList').addEventListener('click',function(){if(F.on)flipTo(0);var h='<h2>'+(mode==='place'?'장소':'일정 전체')+'</h2>',g='';
+  deck.forEach(function(x,i){var gr=x.k==='item'?dayOf(x.day).title:(x.k==='place'?'':'준비');
+    if(gr&&gr!==g){h+='<div class="grp">'+esc(gr)+'</div>';g=gr}
+    var t=x.k==='item'?esc(x.it.t):(x.k==='place'?String(i+1).padStart(2,'0'):'');
+    var n=x.k==='item'?esc(x.it.h)+(x.p?'<small>'+esc(x.p.name)+'</small>':''):(x.k==='place'?esc(x.p.ko)+'<small>'+esc(x.p.name)+'</small>':x.top.replace(/<[^>]+>/g,''));
+    h+='<button class="row'+(i===cur?' now':'')+'" data-i="'+i+'"><span class="sw" style="--c:'+x.c+'"></span><span class="t">'+t+'</span><span class="n">'+n+'</span></button>'});
+  show(h);sin.querySelectorAll('.row').forEach(function(b){b.onclick=function(){close();setTimeout(function(){go(+b.dataset.i)},140)}});
+  var nw=sin.querySelector('.row.now');if(nw)sin.scrollTop=Math.max(0,nw.offsetTop-160)});
+
+/* 설정 */
+$('#menuB').addEventListener('click',function(){this.setAttribute('aria-expanded','true');
+  var h='<h2>설정</h2><div class="lbl">코스</div><div class="seg2" id="cs">'+D.courses.map(function(c){return '<button class="glass" data-c="'+c.id+'" aria-pressed="'+(c.id===course)+'">'+esc(c.label)+'</button>'}).join('')+'</div>'+
+    '<p class="hu" id="csum" style="margin-top:8px">'+esc((D.courses.filter(function(c){return c.id===course})[0]||{}).summary||'')+'</p>'+
+    '<div class="lbl">화면</div><div class="seg2" id="th"><button class="glass" data-t="light" aria-pressed="'+(root.dataset.theme==='light')+'">밝게</button><button class="glass" data-t="dark" aria-pressed="'+(root.dataset.theme==='dark')+'">어둡게</button></div>'+
+    '<div class="acts" style="margin-top:18px"><a class="glass" href="../budapest/">예전 화면</a></div>';
+  show(h);
+  sin.querySelectorAll('#cs button').forEach(function(x){x.onclick=function(){course=x.dataset.c;try{localStorage.setItem('bp2-course',course)}catch(e){}
+    sin.querySelectorAll('#cs button').forEach(function(y){y.setAttribute('aria-pressed',y===x)});
+    $('#csum').textContent=(D.courses.filter(function(c){return c.id===course})[0]||{}).summary||'';if(mode==='plan')swap(-1)}});
+  sin.querySelectorAll('#th button').forEach(function(x){x.onclick=function(){root.dataset.theme=x.dataset.t;try{localStorage.setItem('bp2-theme',x.dataset.t)}catch(e){}
+    sin.querySelectorAll('#th button').forEach(function(y){y.setAttribute('aria-pressed',y===x)});$('#tc').content=x.dataset.t==='dark'?'#1d1613':'#ece4d3'}})});
+$('#tc').content=root.dataset.theme==='dark'?'#1d1613':'#ece4d3';
+
+/* 지도: 더미를 좌우로 넘기면 손가락을 따라 뒤집히고, 뒷면에 그날 갈 곳이 찍힌 지도가 나온다 */
+var F={a:0,s:-1,on:false,anim:0,p:0,g:0};
+var mf=$('#mapF'),mT=$('#mTiles'),mR=$('#mRoute'),mP=$('#mPins'),mS=$('#mStrip');
+var M={x:.5,y:.5,z:14,l:0,t:0,w:0,h:0,pins:[],sel:-1,key:'',pan:0},TILE={};
+function nx(l){return(l+180)/360}
+function ny(a){var r=a*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2}
+function frameBox(){var hb=$('header').getBoundingClientRect().bottom,db=innerHeight-$('.dock').getBoundingClientRect().top;
+  var w=Math.min(innerWidth-20,620),h=Math.max(260,innerHeight-hb-db-16);return{l:Math.round((innerWidth-w)/2),t:Math.round(hb+8),w:w,h:h}}
+var FB=null;
+function mapBox(keep){var f=FB&&keep?FB:(FB=frameBox()),p=F.p,S=256*Math.pow(2,M.z),
+  ox=M.x-(M.l+M.w/2)/S,oy=M.y-(M.t+M.h/2)/S,
+  l=f.l*(1-p),t=f.t*(1-p),w=f.w+(innerWidth-f.w)*p,h=f.h+(innerHeight-f.h)*p;
+  mf.style.left=l.toFixed(1)+'px';mf.style.top=t.toFixed(1)+'px';mf.style.width=w.toFixed(1)+'px';mf.style.height=h.toFixed(1)+'px';
+  mf.style.borderRadius=(24*(1-Math.min(1,Math.max(0,p)))).toFixed(1)+'px';mf.style.setProperty('--p',Math.max(0,p).toFixed(3));
+  if(keep&&M.w){M.x=ox+(l+w/2)/S;M.y=oy+(t+h/2)/S}M.l=l;M.t=t;M.w=w;M.h=h}
+/* 커지기·줄어들기: 용수철처럼 살짝 넘쳤다 붙는다 */
+function grow(to,done){cancelAnimationFrame(F.g);var p0=F.p,t0=performance.now(),dur=to?560:400,c=to?.9:.4;
+  if(to)root.classList.add('mapfull');else root.classList.remove('mapfull');
+  function ease(k){return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}
+  (function st(n){var k=Math.min(1,(n-t0)/dur);F.p=p0+(to-p0)*ease(k);mapBox(true);draw();
+    if(k<1)F.g=requestAnimationFrame(st);else{F.p=to;mapBox(true);draw();if(done)done()}})(t0)}
+function mapDay(){var x=deck[cur]||{};return !x.day||x.day==='pre'?'d25':x.day}
+function mapPins(){var L=[];
+  if(mode==='place')deck.forEach(function(d,i){if(d.p&&d.p.lat)L.push({i:i,p:d.p,n:i+1})});
+  else{var day=mapDay(),n=0;deck.forEach(function(d,i){if(d.k==='item'&&d.day===day&&d.p&&d.p.lat){n++;L.push({i:i,p:d.p,n:n,t:d.it.t})}})}
+  L.forEach(function(o){o.x=nx(+o.p.lng);o.y=ny(+o.p.lat)});return L}
+function fit(){var L=M.pins;if(!L.length){M.x=nx(19.05);M.y=ny(47.5);M.z=13;return}
+  var a=1,b=0,c=1,d=0;L.forEach(function(o){a=Math.min(a,o.x);b=Math.max(b,o.x);c=Math.min(c,o.y);d=Math.max(d,o.y)});
+  var zx=Math.log2((M.w-110)/(256*Math.max(b-a,1e-7))),zy=Math.log2((M.h-210)/(256*Math.max(d-c,1e-7)));
+  M.z=Math.max(11,Math.min(16,zx,zy));var S=256*Math.pow(2,M.z);M.x=(a+b)/2;M.y=(c+d)/2+18/S}
+function mapSync(keep){if(!deck.length)return;var key=mode+cat+course+(mode==='plan'?mapDay():'');
+  if(key!==M.key){M.key=key;M.pins=mapPins();mapBox();fit();
+    mP.innerHTML=M.pins.map(function(o,k){return '<button class="m-pin" data-k="'+k+'" style="--c:'+(COL[o.p.cat]||'#ccc')+'" aria-label="'+esc(o.p.ko)+'">'+o.n+'</button>'}).join('');
+    var lab=mode==='place'?(cat==='all'?'장소 ':CAT[cat]+' ')+M.pins.length+'곳':dayOf(mapDay()).short+' · '+M.pins.length+'곳';$('#mLab').textContent=lab;keep=false}
+  var k=-1;M.pins.forEach(function(o,j){if(o.i===cur&&k<0)k=j});
+  if(k>=0)select(k,!!keep);else if(!M.pins[M.sel]||!keep)select(0,false);else draw()}
+function mapPx(){var S=256*Math.pow(2,M.z);return{S:S,x0:M.x*S-M.w/2,y0:M.y*S-M.h/2}}
+function draw(){var q=mapPx(),S=q.S,x0=q.x0,y0=q.y0,tz=Math.max(0,Math.min(19,Math.round(M.z))),N=Math.pow(2,tz),ts=S/N,need={},all=true;
+  for(var ty=Math.floor(y0/ts);ty<=Math.floor((y0+M.h)/ts);ty++){if(ty<0||ty>=N)continue;
+    for(var tx=Math.floor(x0/ts);tx<=Math.floor((x0+M.w)/ts);tx++){var wx=((tx%N)+N)%N,k=tz+'/'+wx+'/'+ty,im=TILE[k];
+      if(!im){im=new Image();im.alt='';im.draggable=false;im.decoding='async';im.dataset.k=k;im.onload=function(){this.classList.add('on');mreq()};
+        im.src='https://tile.openstreetmap.org/'+k+'.png';TILE[k]=im}
+      need[k]=1;if(!im.classList.contains('on'))all=false;if(im.parentNode!==mT)mT.appendChild(im);
+      im.style.zIndex='1';im.style.width=im.style.height=(ts+.6).toFixed(1)+'px';im.style.transform='translate3d('+(tx*ts-x0).toFixed(1)+'px,'+(ty*ts-y0).toFixed(1)+'px,0)'}}
+  /* 다른 배율의 옛 타일은 새 타일이 다 올 때까지 밑에 깔아 둔다 */
+  [].slice.call(mT.children).forEach(function(im){var k=im.dataset.k;if(need[k])return;var s=k.split('/'),L=+s[0];
+    if(L===tz||all||Math.abs(L-tz)>2){mT.removeChild(im);return}
+    var t=S/Math.pow(2,L);im.style.zIndex='0';im.style.width=im.style.height=(t+.6).toFixed(1)+'px';im.style.transform='translate3d('+(s[1]*t-x0).toFixed(1)+'px,'+(s[2]*t-y0).toFixed(1)+'px,0)'});
+  [].forEach.call(mP.children,function(b,k){var o=M.pins[k];b.classList.toggle('sel',k===M.sel);
+    b.style.transform='translate3d('+(o.x*S-x0).toFixed(1)+'px,'+(o.y*S-y0).toFixed(1)+'px,0)'+(k===M.sel?' scale(1.2)':'')});
+  mR.setAttribute('viewBox','0 0 '+M.w+' '+M.h);
+  mR.innerHTML=mode==='plan'&&M.pins.length>1?'<polyline points="'+M.pins.map(function(o){return (o.x*S-x0).toFixed(1)+','+(o.y*S-y0).toFixed(1)}).join(' ')+'"/>':''}
+var mraf=0;function mreq(){if(!mraf)mraf=requestAnimationFrame(function(){mraf=0;draw()})}
+function select(k,anim){var o=M.pins[k];
+  if(!o){M.sel=-1;mS.innerHTML='<span class="m-empty">이 날은 지도에 찍을 곳이 없습니다</span>';draw();return}
+  M.sel=k;var p=o.p;
+  mS.innerHTML='<span class="m-n" style="--c:'+(COL[p.cat]||'#ccc')+'">'+o.n+'</span><span class="m-t"><b>'+esc(p.ko)+'</b><small>'+(o.t?esc(o.t)+' · ':'')+esc(p.name)+'</small></span>'+
+    '<button class="m-go" id="mCard">카드</button>'+(p.gm?'<a class="m-go pri" href="'+esc(p.gm)+'" target="_blank" rel="noopener">길찾기</a>':'');
+  $('#mCard').onclick=function(){go(o.i,false);setTimeout(function(){flipTo(0)},30)};
+  if(anim)panTo(o.x,o.y+18/(256*Math.pow(2,M.z)));else draw()}
+function anim(dur,fn,done){cancelAnimationFrame(M.pan);var t0=performance.now();
+  (function st(n){var k=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-k,3);fn(e);draw();if(k<1)M.pan=requestAnimationFrame(st);else if(done)done()})(t0)}
+function panTo(x,y){var x0=M.x,y0=M.y;anim(480,function(e){M.x=x0+(x-x0)*e;M.y=y0+(y-y0)*e})}
+function zoomAt(nz,px,py){nz=Math.max(11,Math.min(18,nz));var S0=256*Math.pow(2,M.z),S1=256*Math.pow(2,nz),wx=M.x+(px-M.w/2)/S0,wy=M.y+(py-M.h/2)/S0;
+  M.z=nz;M.x=wx-(px-M.w/2)/S1;M.y=wy-(py-M.h/2)/S1}
+function zoomBy(d){var z0=M.z,t=Math.max(11,Math.min(18,Math.round(z0+d)));anim(380,function(e){zoomAt(z0+(t-z0)*e,M.w/2,M.h/2)})}
+$('#mIn').onclick=function(){zoomBy(1)};$('#mOut').onclick=function(){zoomBy(-1)};
+$('#mBack').onclick=function(){flipTo(0)};
+/* 지도 끌기·두 손가락 확대·바퀴. 세 손가락으로 오므리면 지도가 손을 따라 줄고, 놓으면 카드로 돌아간다 */
+(function(){var PT={},pd=null;
+  function spread(){var k=Object.keys(PT),cx=0,cy=0,d=0;k.forEach(function(i){cx+=PT[i].x;cy+=PT[i].y});cx/=k.length;cy/=k.length;
+    k.forEach(function(i){d+=Math.hypot(PT[i].x-cx,PT[i].y-cy)});return d/k.length}
+  mf.addEventListener('pointerdown',function(e){if(e.target.closest('.m-top,.m-zoom,.m-strip,.m-attr'))return;
+    try{mf.setPointerCapture(e.pointerId)}catch(_){}PT[e.pointerId]={x:e.clientX,y:e.clientY};cancelAnimationFrame(M.pan);
+    var n=Object.keys(PT).length;
+    if(n===1)pd={pin:e.target.closest('.m-pin'),mv:0};else if(pd){pd.mv=99;if(n===3&&!pd.done){pd.tri=spread();cancelAnimationFrame(F.g);cancelAnimationFrame(M.pan)}}});
+  mf.addEventListener('pointermove',function(e){var q=PT[e.pointerId];if(!q)return;
+    if(pd&&(pd.tri||pd.done)){q.x=e.clientX;q.y=e.clientY;
+      if(pd.tri&&Object.keys(PT).length>=3){var r=spread()/pd.tri;F.p=Math.max(0,Math.min(1,1-(1-r)/.5));mapBox(true);mreq()}return}
+    var ids=Object.keys(PT),S=256*Math.pow(2,M.z),dx=e.clientX-q.x,dy=e.clientY-q.y;
+    if(ids.length===1){M.x-=dx/S;M.y-=dy/S;if(pd)pd.mv+=Math.abs(dx)+Math.abs(dy)}
+    else{var o=PT[ids[0]==String(e.pointerId)?ids[1]:ids[0]],d0=Math.hypot(q.x-o.x,q.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y),r=mf.getBoundingClientRect();
+      M.x-=dx/2/S;M.y-=dy/2/S;if(d0>0)zoomAt(M.z+Math.log2(d1/d0),(e.clientX+o.x)/2-r.left,(e.clientY+o.y)/2-r.top)}
+    q.x=e.clientX;q.y=e.clientY;mreq()});
+  function up(e){if(!PT[e.pointerId])return;
+    if(pd&&pd.tri){pd.tri=0;pd.done=1;if(F.p<.82)flipTo(0);else grow(1)}
+    delete PT[e.pointerId];
+    if(!Object.keys(PT).length&&pd){if(pd.mv<8&&pd.pin)select(+pd.pin.dataset.k,true);pd=null}}
+  mf.addEventListener('pointerup',up);mf.addEventListener('pointercancel',up);
+  mf.addEventListener('wheel',function(e){e.preventDefault();var r=mf.getBoundingClientRect();cancelAnimationFrame(M.pan);
+    zoomAt(M.z-e.deltaY*(e.ctrlKey?.012:.0025),e.clientX-r.left,e.clientY-r.top);mreq()},{passive:false})})();
+
+/* 뒤집기: 90도 전에는 카드 더미가, 넘으면 지도가 보인다. 놓으면 용수철처럼 붙는다 */
+function setFlip(a){F.a=a;var s=F.s,k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);
+  if(a<90){stage.style.visibility='';stage.style.transform=Math.abs(a)>.05?'perspective(1600px) rotateY('+(s*a).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
+  else{stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
+function flipTo(t,v){if(t===0&&(F.p>0||root.classList.contains('mapfull'))){F.on=false;mf.style.pointerEvents='none';grow(0,function(){flipTo(0)});return}
+  cancelAnimationFrame(F.anim);stage.style.transition='none';
+  if(t===180){mapSync(false);sc.style.pointerEvents='none';mf.style.pointerEvents='auto';mf.setAttribute('aria-hidden','false')}
+  else{sc.style.pointerEvents='';mf.style.pointerEvents='none';mf.setAttribute('aria-hidden','true');F.on=false}
+  var a0=F.a,t0=performance.now(),dur=Math.max(380,Math.min(720,Math.abs(t-a0)*3.6)),c=1.25;
+  function ease(k){return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}
+  (function st(n){var k=Math.min(1,(n-t0)/dur);setFlip(a0+(t-a0)*ease(k));
+    if(k<1)F.anim=requestAnimationFrame(st);else{setFlip(t);F.on=t===180;if(!F.on){stage.style.transform='';stage.style.visibility=''}else{mf.style.transform='';grow(1)}}})(t0)}
+/* 더미 위에서 옆으로 끌면 뒤집기가 손가락을 따라온다 */
+(function(){var fd=null;
+  sc.addEventListener('pointerdown',function(e){if(F.on)return;fd={x:e.clientX,y:e.clientY,lock:0,px:e.clientX,pt:performance.now(),v:0}});
+  sc.addEventListener('pointermove',function(e){if(!fd)return;var dx=e.clientX-fd.x,dy=e.clientY-fd.y;
+    if(!fd.lock){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){fd.lock=1;fd.x=e.clientX;F.s=dx<0?-1:1;cancelAnimationFrame(F.anim);stage.style.transition='none';mapSync(false);unpress();down=null}
+      else if(Math.abs(dy)>12)fd=null;return}
+    var n=performance.now();fd.v=(e.clientX-fd.px)/Math.max(1,n-fd.pt);fd.px=e.clientX;fd.pt=n;
+    var d=(e.clientX-fd.x)*F.s;setFlip(Math.max(0,Math.min(180,d/Math.min(innerWidth*.8,420)*180)))});
+  function end(){if(!fd)return;var f=fd;fd=null;if(!f.lock)return;var fl=f.v*F.s;
+    flipTo(fl>.45||(F.a>70&&fl>-.3)?180:0)}
+  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end)})();
+
+/* 큰 화면에서는 마우스를 따라 더미가 살짝 기운다 */
+if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',function(e){var nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;stage.style.perspectiveOrigin=(50+nx*14)+'% '+(50+ny*10)+'%'});
+
+render();
+function boot(){size();var i=nowIndex();sc.scrollTop=i*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day)}
+addEventListener('resize',function(){var c=Math.max(cur,0);size();sc.scrollTop=c*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day);if(F.on||F.p){FB=null;mapBox(true);draw()}});
+boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();layout();setSeg(mode==='place'?'place':deck[cur].day)});
+})();
+</script>
+</body>
+</html>
