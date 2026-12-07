@@ -232,7 +232,6 @@ html.mapfull #mapF{background:var(--bg)}
 </header>
 <div id="stage" aria-hidden="true"></div>
 <div id="scroller" tabindex="0" aria-label="카드 넘기기"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rg" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
 <div id="mapF" aria-hidden="true"><div id="mTiles"></div><svg id="mRoute"></svg><div id="mPins"></div>
   <div class="m-top"><span class="m-lab glass" id="mLab"></span><button class="m-btn glass" id="mBack">카드로</button></div>
   <div class="m-zoom glass"><button id="mIn" aria-label="크게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="mOut" aria-label="작게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
@@ -265,7 +264,7 @@ function dayOf(id){return DAYS.filter(function(d){return d.id===id})[0]}
 
 /* 씨앗 난수 */
 function seed(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return function(){h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return((h^=h>>>16)>>>0)/4294967296}}
-/* 사진 없는 카드의 그림: 직접 그린 부다페스트 모티프, 두 도색 리소 인쇄 꼴(어긋난 판·입자) */
+/* 사진 없는 카드의 그림: 직접 그린 부다페스트 모티프, 두 도색 리소 인쇄 꼴(어긋난 판, 입자 없음) */
 var INK={bath:['#f1e8d6','#8db8e8'],arch:['#2b4fc9','#ea4a22'],design:['#2a1712','#ea4a22'],cafe:['#4b2620','#ea4a22'],food:['#2a1712','#f2c94c'],
   night:['#f2c94c','#aab7ef'],move:['#2b4fc9','#ea4a22'],check:['#2b4fc9','#ea4a22'],flight:['#f1e8d6','#f2c94c']};
 var PLANE='<path d="M30 118l110-24 70-50q22-14 30 0q4 10-14 24l-50 40 10 50-16 6-30-46-58 16 10 22-12 4-24-26z" fill="A"/>';
@@ -300,7 +299,7 @@ function art(id,cat){var r=seed(id),ink=INK[cat]||INK.move,L=MOT[cat]||MOT.move,
   sw=r()<.4&&cat!=='bath'&&cat!=='night'&&cat!=='flight',A=sw?ink[1]:ink[0],B=sw?ink[0]:ink[1],
   dx=(r()*3+1.5).toFixed(1),dy=(-r()*2-1).toFixed(1),fl=r()<.5&&cat!=='move'&&cat!=='flight'&&cat!=='check'?' transform="matrix(-1 0 0 1 300 0)"':'',
   la=src.replace(/="B"/g,'="none"').replace(/="A"/g,'="'+A+'"'),lb=src.replace(/="A"/g,'="none"').replace(/="B"/g,'="'+B+'"');
-  return '<svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g filter="url(#rg)"'+fl+'><g>'+la+'</g><g transform="translate('+dx+' '+dy+')" opacity=".93">'+lb+'</g></g></svg>'}
+  return '<svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g'+fl+'><g>'+la+'</g><g transform="translate('+dx+' '+dy+')" opacity=".93">'+lb+'</g></g></svg>'}
 function quote(){var Q=D.quotes,last=-1,i;try{last=+localStorage.getItem('ph-q-last')}catch(e){}
   do{i=Math.floor(Math.random()*Q.length)}while(Q.length>1&&i===last);try{localStorage.setItem('ph-q-last',String(i))}catch(e){}return Q[i]}
 var QT=quote();
