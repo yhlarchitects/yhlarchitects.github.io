@@ -561,17 +561,25 @@ function zoomAt(nz,px,py){nz=Math.max(11,Math.min(18,nz));var S0=256*Math.pow(2,
 function zoomBy(d){var z0=M.z,t=Math.max(11,Math.min(18,Math.round(z0+d)));anim(380,function(e){zoomAt(z0+(t-z0)*e,M.w/2,M.h/2)})}
 $('#mIn').onclick=function(){zoomBy(1)};$('#mOut').onclick=function(){zoomBy(-1)};
 $('#mBack').onclick=function(){flipTo(0)};
-/* 지도 끌기·두 손가락 확대·바퀴 */
+/* 지도 끌기·두 손가락 확대·바퀴. 세 손가락으로 오므리면 지도가 손을 따라 줄고, 놓으면 카드로 돌아간다 */
 (function(){var PT={},pd=null;
+  function spread(){var k=Object.keys(PT),cx=0,cy=0,d=0;k.forEach(function(i){cx+=PT[i].x;cy+=PT[i].y});cx/=k.length;cy/=k.length;
+    k.forEach(function(i){d+=Math.hypot(PT[i].x-cx,PT[i].y-cy)});return d/k.length}
   mf.addEventListener('pointerdown',function(e){if(e.target.closest('.m-top,.m-zoom,.m-strip,.m-attr'))return;
     try{mf.setPointerCapture(e.pointerId)}catch(_){}PT[e.pointerId]={x:e.clientX,y:e.clientY};cancelAnimationFrame(M.pan);
-    if(Object.keys(PT).length===1)pd={pin:e.target.closest('.m-pin'),mv:0};else if(pd)pd.mv=99});
-  mf.addEventListener('pointermove',function(e){var q=PT[e.pointerId];if(!q)return;var ids=Object.keys(PT),S=256*Math.pow(2,M.z),dx=e.clientX-q.x,dy=e.clientY-q.y;
+    var n=Object.keys(PT).length;
+    if(n===1)pd={pin:e.target.closest('.m-pin'),mv:0};else if(pd){pd.mv=99;if(n===3&&!pd.done){pd.tri=spread();cancelAnimationFrame(F.g);cancelAnimationFrame(M.pan)}}});
+  mf.addEventListener('pointermove',function(e){var q=PT[e.pointerId];if(!q)return;
+    if(pd&&(pd.tri||pd.done)){q.x=e.clientX;q.y=e.clientY;
+      if(pd.tri&&Object.keys(PT).length>=3){var r=spread()/pd.tri;F.p=Math.max(0,Math.min(1,1-(1-r)/.5));mapBox(true);mreq()}return}
+    var ids=Object.keys(PT),S=256*Math.pow(2,M.z),dx=e.clientX-q.x,dy=e.clientY-q.y;
     if(ids.length===1){M.x-=dx/S;M.y-=dy/S;if(pd)pd.mv+=Math.abs(dx)+Math.abs(dy)}
     else{var o=PT[ids[0]==String(e.pointerId)?ids[1]:ids[0]],d0=Math.hypot(q.x-o.x,q.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y),r=mf.getBoundingClientRect();
       M.x-=dx/2/S;M.y-=dy/2/S;if(d0>0)zoomAt(M.z+Math.log2(d1/d0),(e.clientX+o.x)/2-r.left,(e.clientY+o.y)/2-r.top)}
     q.x=e.clientX;q.y=e.clientY;mreq()});
-  function up(e){if(!PT[e.pointerId])return;delete PT[e.pointerId];
+  function up(e){if(!PT[e.pointerId])return;
+    if(pd&&pd.tri){pd.tri=0;pd.done=1;if(F.p<.82)flipTo(0);else grow(1)}
+    delete PT[e.pointerId];
     if(!Object.keys(PT).length&&pd){if(pd.mv<8&&pd.pin)select(+pd.pin.dataset.k,true);pd=null}}
   mf.addEventListener('pointerup',up);mf.addEventListener('pointercancel',up);
   mf.addEventListener('wheel',function(e){e.preventDefault();var r=mf.getBoundingClientRect();cancelAnimationFrame(M.pan);
