@@ -336,6 +336,14 @@ html.mapfull #mapF{background:var(--bg)}
 .fan .acts{display:flex;gap:8px;padding:8px 20px 0;flex-wrap:wrap}
 .fan .acts button{height:42px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:700}
 .fan .acts .pri{background:var(--ink);color:var(--bg)}
+
+/* 꾹 누르기 알약 */
+#pk.hold{opacity:0;transform:translate(-50%,-100%) scale(.7);background:linear-gradient(90deg,var(--ink) var(--fill,0%),color-mix(in srgb,var(--ink) 35%,transparent) var(--fill,0%));color:var(--bg);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
+#pk.hold.arm{background:#2f7a52;color:#fff}
+#pk.hold.out.arm{background:#ea4a22;color:#fff}
+#cal{transform-origin:0 50%;overflow:hidden}
+#scroller{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -468,7 +476,7 @@ function buildDeck(){
     deck.push({k:'flight',cat:'flight',day:'pre',c:'#2b4fc9',dark:1,top:'<b>항공</b> 바젤 · 부다페스트',tag:'EZS1214',big:dd>0?'D-'+dd:'D-day',side:'<em>12.25 14:50 출발</em><span>12.28 21:40 돌아옴</span>'});
     var C=T();
     DAYS.forEach(function(d){var L=C.days[d.id]||[];
-      if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#efe7d5',top:'<b>'+esc(d.short.slice(0,5))+'</b> 빈 날',tag:d.short.slice(6)||'',big:'',side:'<em>아직 담은 곳이 없습니다</em><span>장소 카드를 왼쪽으로 밀어 담고 날을 고르세요</span>',id:'empty'+d.id});
+      if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#efe7d5',top:'<b>'+esc(d.short.slice(0,5))+'</b> 빈 날',tag:d.short.slice(6)||'',big:'',side:'<em>아직 담은 곳이 없습니다</em><span>장소 카드를 꾹 눌러 담고 날을 고르세요</span>',id:'empty'+d.id});
       L.forEach(function(it,j){var p=it.place&&P[it.place],ct=p?p.cat:'move';
       deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h||(p?p.ko:'')),tag:d.short.slice(0,5)+(tm(it.t)>=0?' · '+hm(tm(it.t)+durOf(it)).replace(/^/,'~'):''),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
         side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(it.p||'').slice(0,40))+'</span>',img:p&&p.photo?p.photo.f:'',id:(p?p.id:'x')+d.id+j})})});
@@ -477,7 +485,7 @@ function buildDeck(){
     MINE.forEach(function(id,j){var p=P[id],pd=placeDay(id);
       deck.push({k:'place',cat:p.cat,day:'mine',p:p,c:COL[p.cat]||'#ccc',dark:DARKC[p.cat],top:two(p.ko),tag:pd?dayOf(pd).short.slice(0,5):'날짜 미정',big:String(j+1).padStart(2,'0')+'<small>/'+MINE.length+'</small>',
         side:'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>',img:p.photo?p.photo.f:'',id:p.id})});
-    if(!MINE.length)deck.push({k:'empty',cat:'cafe',day:'mine',c:'#efe7d5',top:'<b>'+esc(T().name)+'</b>',tag:'0곳',big:'',side:'<em>장소 카드를 왼쪽으로 밀면 담깁니다</em><span>담은 뒤 날을 고르면 그날 일정이 됩니다</span>',id:'empty'});
+    if(!MINE.length)deck.push({k:'empty',cat:'cafe',day:'mine',c:'#efe7d5',top:'<b>'+esc(T().name)+'</b>',tag:'0곳',big:'',side:'<em>장소 카드를 꾹 누르면 담깁니다</em><span>담은 뒤 날을 고르면 그날 일정이 됩니다</span>',id:'empty'});
   }else{
     D.places.filter(function(p){return cat==='all'||p.cat===cat}).forEach(function(p,j,arr){
       deck.push({k:'place',cat:p.cat,day:'place',p:p,c:COL[p.cat]||'#ccc',dark:DARKC[p.cat],top:two(p.ko),tag:CAT[p.cat]||'',big:String(j+1).padStart(2,'0')+'<small>/'+arr.length+'</small>',
@@ -512,6 +520,7 @@ function size(){
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
   root.style.setProperty('--slot',SLOT+'px');
   TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;
+  var sp=2*CY-vh;sc.style.scrollPaddingTop=Math.max(0,sp)+'px';sc.style.scrollPaddingBottom=Math.max(0,-sp)+'px';
 }
 
 /* 더미 모양: 가운데에서 멀수록 작고 뒤로 눕고, 윗단·아랫단만 보이게 포갠다 */
@@ -589,15 +598,18 @@ $('#bNow').addEventListener('click',function(){if(F.on)flipTo(0);if(mode!=='plan
 /* 누르기: 판 아래 카드를 찾아, 가운데면 열고 옆이면 가운데로 */
 var down=null,pressed=false;
 function hit(e){var els=document.elementsFromPoint(e.clientX,e.clientY);for(var k=0;k<els.length;k++){var c=els[k].closest&&els[k].closest('.card');if(c)return cards.indexOf(c)}return -1}
-sc.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};if(hit(e)===cur){pressed=true;cards[cur].style.transition='transform .18s';req()}});
-function unpress(){if(pressed){pressed=false;req();var el=cards[cur];setTimeout(function(){if(el)el.style.transition=''},200)}}
+sc.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};LP.done=false;clearTimeout(LP.t);if(hit(e)===cur){pressed=true;cards[cur].style.transition='transform .18s';req();if(canPick(deck[cur]))lpStart()}});
+sc.addEventListener('pointermove',function(e){if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)lpCancel()},{passive:true});
+function unpress(){lpCancel();if(pressed){pressed=false;req();var el=cards[cur];setTimeout(function(){if(el)el.style.transition=''},200)}}
 sc.addEventListener('pointercancel',function(){unpress();down=null});
+sc.addEventListener('contextmenu',function(e){e.preventDefault()});
 sc.addEventListener('scroll',function(){if(pressed){pressed=false;if(cards[cur])cards[cur].style.transition=''}},{passive:true});
-sc.addEventListener('pointerup',function(e){unpress();if(!down)return;var m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m>8)return;
+sc.addEventListener('pointerup',function(e){unpress();if(!down)return;if(LP.done){down=null;LP.done=false;return}var m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m>8)return;
   var c=hit(e);if(c<0)return;if(c===cur)open(c);else go(c)});
 document.addEventListener('keydown',function(e){if(sheet.classList.contains('on')){if(e.key==='Escape')close();return}
-  if(e.key==='ArrowLeft'&&!F.on&&canPick(deck[cur])){e.preventDefault();nudgePick();return}
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!F.on)F.s=e.key==='ArrowLeft'?-1:1;flipTo(F.on?0:180);return}
+  if(e.key==='ArrowRight'&&!F.on){e.preventDefault();calOpen();return}
+  if(e.key==='Enter'&&!F.on&&canPick(deck[cur])){e.preventDefault();longPick();return}
+  if(e.key==='ArrowLeft'||(e.key==='ArrowRight'&&F.on)){e.preventDefault();if(!F.on)F.s=-1;flipTo(F.on?0:180);return}
   if(F.on){if(e.key==='Escape')flipTo(0);return}
   if(e.key==='ArrowDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowUp'){e.preventDefault();go(cur-1)}else if(e.key==='Enter')open(cur)});
 
@@ -695,7 +707,7 @@ function open(i){var x=deck[i];if(!x)return;var h='';
   if(x.k==='item'){var p=x.p,d=dayOf(x.day);
     h=heroHTML(x)+credit(p)+'<h2>'+esc(x.it.h||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(x.it.p)+'</p>':'')+placeBlock(p)}
   else if(x.k==='place'){var p2=x.p;h=heroHTML(x)+credit(p2)+'<h2>'+esc(p2.ko)+'</h2><p class="hu">'+esc(p2.name)+' · '+esc(CAT[p2.cat]||'')+'</p>'+placeBlock(p2)}
-  else if(x.k==='empty'){h='<h2>'+(x.day==='mine'?esc(T().name)+'에 담은 곳이 없습니다':esc(dayOf(x.day).title)+' · 빈 날')+'</h2><p class="hu">장소에서 카드를 왼쪽으로 밀면 이 여행에 담깁니다. 담은 뒤 날짜를 누르면 그날 카드가 됩니다.</p><div class="acts"><button class="pri" id="goPl">장소 보기</button><button class="glass" id="goTr">여행 바꾸기</button></div>'}
+  else if(x.k==='empty'){h='<h2>'+(x.day==='mine'?esc(T().name)+'에 담은 곳이 없습니다':esc(dayOf(x.day).title)+' · 빈 날')+'</h2><p class="hu">장소에서 카드를 꾹 누르면 이 여행에 담깁니다. 담은 뒤 날짜를 누르면 그날 카드가 됩니다.</p><div class="acts"><button class="pri" id="goPl">장소 보기</button><button class="glass" id="goTr">여행 바꾸기</button></div>'}
   else if(x.k==='quote'){h=quoteHTML()+'<div class="acts" style="justify-content:center;margin-top:18px"><button class="glass" id="qNext">다른 문장</button></div>'}
   else if(x.k==='check'){h='<h2>예약 준비</h2><p class="hu">누르면 표시됩니다. 이 기기에만 남습니다.</p>'+D.checklist.map(function(c,j){return '<button class="ck" role="checkbox" aria-checked="'+(!!CK[j])+'" data-j="'+j+'"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>'+esc(c.h)+'</b><span class="p">'+esc(c.p)+'</span></span></button>'}).join('')}
   else if(x.k==='flight'){h='<h2>항공</h2><p class="hu">작은 가방 하나씩, 좌석 밑에 들어가는 크기만 됩니다.</p>'+
@@ -716,7 +728,7 @@ function open(i){var x=deck[i];if(!x)return;var h='';
 
 /* 목록 */
 $('#bList').addEventListener('click',function(){if(F.on)flipTo(0);listOpen()});
-function listOpen(){var h='<h2>'+(mode==='place'?'장소':esc(T().name))+'</h2>'+(mode!=='place'?'<p class="hu">이 기기에만 남습니다. 카드를 왼쪽으로 밀거나 ×를 누르면 뺍니다.</p>':''),g='';
+function listOpen(){var h='<h2>'+(mode==='place'?'장소':esc(T().name))+'</h2>'+(mode!=='place'?'<p class="hu">이 기기에만 남습니다. 카드를 꾹 누르거나 ×를 누르면 뺍니다.</p>':''),g='';
   deck.forEach(function(x,i){var gr=(x.k==='item'||(x.k==='empty'&&dayOf(x.day)))?dayOf(x.day).title:(x.k==='place'||x.k==='empty'?'':'준비');
     if(gr&&gr!==g){h+='<div class="grp">'+esc(gr)+'</div>';g=gr}
     var t=x.k==='item'?esc(x.it.t):(x.k==='place'?String(i+1).padStart(2,'0'):'');
@@ -872,14 +884,14 @@ function flipTo(t,v){if(t===0&&(F.p>0||root.classList.contains('mapfull'))){F.on
   sc.addEventListener('pointerdown',function(e){if(F.on)return;fd={x:e.clientX,y:e.clientY,lock:0,px:e.clientX,pt:performance.now(),v:0}});
   sc.addEventListener('pointermove',function(e){if(!fd)return;var dx=e.clientX-fd.x,dy=e.clientY-fd.y;
     if(!fd.lock){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){fd.x=e.clientX;unpress();down=null;
-        if(dx<0&&canPick(deck[cur])){fd.lock=2;pickStart()}
-        else{fd.lock=1;F.s=dx<0?-1:1;cancelAnimationFrame(F.anim);stage.style.transition='none';mapSync(false)}}
+        if(dx>0){fd.lock=3;calDragStart()}
+        else{fd.lock=1;F.s=-1;cancelAnimationFrame(F.anim);stage.style.transition='none';mapSync(false)}}
       else if(Math.abs(dy)>12)fd=null;return}
     var n=performance.now();fd.v=(e.clientX-fd.px)/Math.max(1,n-fd.pt);fd.px=e.clientX;fd.pt=n;
-    if(fd.lock===2){pickMove(fd.x-e.clientX);return}
+    if(fd.lock===3){calDragMove(e.clientX-fd.x);return}
     var d=(e.clientX-fd.x)*F.s;setFlip(Math.max(0,Math.min(180,d/Math.min(innerWidth*.8,420)*180)))});
   function end(){if(!fd)return;var f=fd;fd=null;if(!f.lock)return;
-    if(f.lock===2){pickEnd(f.v<-.7);return}
+    if(f.lock===3){calDragEnd(f.v);return}
     var fl=f.v*F.s;flipTo(fl>.45||(F.a>70&&fl>-.3)?180:0)}
   sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end)})();
 
@@ -952,10 +964,11 @@ function calDraw(){var t=T(),tod=new Date(),todS=tod.getFullYear()+'-'+String(to
     if(DATE[d.id]===todS){var nm=tod.getHours()*60+tod.getMinutes();if(nm>=H0*60)g+='<div class="nowl" style="top:'+yOf(nm)+'px"></div>'}
     g+='</div>'});
   cG.innerHTML=g+'</div>';CAL.ghost=null}
-function calOpen(){if(F.on)flipTo(0);close();sortAll();saveTR();calDraw();calEl.classList.add('on');
+function calPrep(){close();sortAll();saveTR();calDraw();
   var first=99*60;DAYS.forEach(function(d){T().days[d.id].forEach(function(it){var m=tm(it.t);if(m>=0&&m<first)first=m})});
   cS.scrollTop=Math.max(0,yOf(first<99*60?first-60:9*60))}
-function calClose(){fanClose();calEl.classList.remove('on');sortAll();saveTR();refresh()}
+function calOpen(){if(F.on)flipTo(0);calPrep();calSet(null);tilt(1,true);calEl.classList.add('on');CAL.on=true}
+function calClose(){fanClose();calSet(null);calEl.classList.remove('on');CAL.on=false;sortAll();saveTR();refresh();void stage.offsetWidth;tilt(0,true)}
 $('#bCal').addEventListener('click',calOpen);$('#calX').addEventListener('click',calClose);
 function colAt(x){var cs=cG.querySelectorAll('.cal-col'),best=null;cs.forEach(function(c){var r=c.getBoundingClientRect();if(x>=r.left&&x<r.right)best=c});
   if(!best){var r0=cs[0].getBoundingClientRect();best=x<r0.left?cs[0]:cs[cs.length-1]}return best}
@@ -1033,6 +1046,54 @@ function evPop(d,j){var it=T().days[d][j];if(!it)return;var m=tm(it.t),du=durOf(
   var fr=$('#epFree');if(fr)fr.onclick=function(){delete it.t;sortAll();saveTR();fanClose();calDraw()};
   $('#epGo').onclick=function(){fanClose();var k=sortDay(T().days[d]).indexOf(it);calClose();
     setTimeout(function(){if(mode!=='plan'){mode='plan';$('#chips').classList.remove('on');render();size()}var i=deck.findIndex(function(x){return x.k==='item'&&x.it===it});if(i>=0)go(i)},260)}}
+
+/* 손짓 v2 */
+/* 카드 더미가 오른쪽으로 젖히고, 달력이 왼쪽에서 커진다 */
+function tilt(k,anim){stage.style.transition=anim?'transform .6s var(--spring),opacity .4s var(--ease)':'none';
+  stage.style.transformOrigin='100% 50%';stage.style.transform=k>0?'perspective(1400px) translateX('+(k*16).toFixed(1)+'%) rotateY('+(-k*34).toFixed(2)+'deg) scale('+(1-k*.14).toFixed(3)+')':'';
+  stage.style.opacity=k>0?String((1-k*.75).toFixed(3)):'';
+  if(!anim&&k===0)stage.style.transition=''}
+function calSet(k){if(k===null){calEl.style.transition='';calEl.style.transform='';calEl.style.opacity='';calEl.style.borderRadius='';calEl.style.pointerEvents='';return}
+  calEl.style.transition='none';calEl.style.pointerEvents='none';
+  calEl.style.transform='translateX('+((k-1)*28).toFixed(1)+'%) scale('+(.55+.45*k).toFixed(3)+')';
+  calEl.style.opacity=Math.min(1,k*1.6).toFixed(3);calEl.style.borderRadius=((1-k)*34).toFixed(1)+'px'}
+var CD={k:0};
+function calDragStart(){unpress();down=null;calPrep();CD.k=0;calSet(0);tilt(0,false)}
+function calDragMove(dx){var k=Math.max(0,Math.min(1,dx/Math.min(innerWidth*.72,520)));CD.k=k;calSet(k);tilt(k,false)}
+function calDragEnd(v){var open=CD.k>.38||v>.45;
+  calEl.style.transition='transform .62s var(--spring),opacity .3s var(--ease),border-radius .5s var(--ease)';calEl.style.pointerEvents='';
+  if(open){calEl.classList.add('on');CAL.on=true;calEl.style.transform='';calEl.style.opacity='';calEl.style.borderRadius='';tilt(1,true);haptic()}
+  else{calEl.style.transform='translateX(-28%) scale(.55)';calEl.style.opacity='0';tilt(0,true);setTimeout(function(){calSet(null)},620)}}
+/* 세 손가락 이상으로 오므리면 달력·지도를 닫는다 */
+(function(){var P3=null;
+  function spread(t){var x=0,y=0,n=t.length,i;for(i=0;i<n;i++){x+=t[i].clientX;y+=t[i].clientY}x/=n;y/=n;var d=0;for(i=0;i<n;i++)d+=Math.hypot(t[i].clientX-x,t[i].clientY-y);return d/n}
+  function target(){return CAL.on?'cal':(F.on?'map':'')}
+  document.addEventListener('touchstart',function(e){if(e.touches.length>=3&&target()){P3={d0:spread(e.touches),k:1,w:target()};DR=null;e.preventDefault()}},{passive:false});
+  document.addEventListener('touchmove',function(e){if(!P3)return;e.preventDefault();if(e.touches.length<3)return;var k=Math.max(.45,Math.min(1.08,spread(e.touches)/P3.d0));P3.k=k;
+    var el=P3.w==='cal'?calEl:mf;el.style.transition='none';el.style.transform='scale('+k.toFixed(3)+')';el.style.borderRadius=((1-Math.min(1,k))*60).toFixed(1)+'px'},{passive:false});
+  function end(e){if(!P3||(e.touches&&e.touches.length>=3))return;var w=P3.w,k=P3.k;P3=null;var el=w==='cal'?calEl:mf;
+    if(k<.82){haptic();if(w==='cal'){el.style.transition='';el.style.transform='';el.style.borderRadius='';calClose()}else{el.style.transition='';el.style.borderRadius='';flipTo(0)}}
+    else{el.style.transition='transform .5s var(--spring),border-radius .4s';el.style.transform=w==='cal'?'':'';el.style.borderRadius='';setTimeout(function(){el.style.transition=''},520)}}
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  document.addEventListener('gesturestart',function(e){if(target())e.preventDefault()})})();
+/* 진동: 안드로이드는 vibrate, 아이폰 사파리(18 이상)는 스위치 체크박스를 눌러 햅틱을 낸다 */
+var HP=document.createElement('label');HP.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';HP.setAttribute('aria-hidden','true');
+HP.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(HP);
+function haptic(p){if(navigator.vibrate){navigator.vibrate(p||12);return}try{HP.click()}catch(e){}}
+/* 꾹 누르기: 0.45초 동안 카드 위 알약이 차오르고, 다 차면 진동과 함께 담기·빼기 */
+var LP={t:0,done:false,a:0};
+function lpStart(){var x=deck[cur],el=cards[cur];if(!el)return;var out=x.k==='item'||isMine(x.p.id),R=el.getBoundingClientRect();
+  pkEl.className='hold'+(out?' out':'');pkEl.textContent=x.k==='item'?'이 날에서 빼기':(out?'빼기':'담기 +');
+  pkEl.style.left=(R.left+R.width/2)+'px';pkEl.style.top=(R.top-4)+'px';pkEl.style.transition='opacity .25s,transform .45s var(--spring)';
+  LP.t=setTimeout(function(){pkEl.style.opacity='1';pkEl.style.transform='translate(-50%,-100%) scale(1)';pkEl.style.setProperty('--fill','0%');
+    var t0=performance.now();(function st(n){var k=Math.min(1,(n-t0)/330);pkEl.style.setProperty('--fill',(k*100).toFixed(1)+'%');if(k<1)LP.a=requestAnimationFrame(st)})(t0)},140);LP.t2=setTimeout(longPick,480)}
+function lpCancel(){clearTimeout(LP.t);clearTimeout(LP.t2);cancelAnimationFrame(LP.a);if(!LP.done&&pkEl.classList.contains('hold')){pkEl.style.opacity='0';pkEl.style.transform='translate(-50%,-100%) scale(.7)'}}
+function longPick(){var x=deck[cur],el=cards[cur];if(!canPick(x)||LP.done)return;LP.done=true;cancelAnimationFrame(LP.a);pkEl.style.setProperty('--fill','100%');haptic([10,40,14]);
+  pkEl.classList.add('arm');pkEl.style.transform='translate(-50%,-100%) scale(1.12)';
+  if(el){el.style.transition='transform .5s var(--spring)';el.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:420,easing:'cubic-bezier(.22,1.28,.36,1)'})}
+  setTimeout(function(){pkEl.style.opacity='0';pkEl.style.transform='translate(-50%,-100%) scale(.8)'},520);
+  if(x.k==='item'){removeItem(x.day,x.j);toast(dayOf(x.day).short.slice(0,5)+'에서 뺐습니다'+(x.p?' · 담음에 남습니다':''));setTimeout(refresh,450)}
+  else{togglePick(x.p.id,false);if(mode==='mine')setTimeout(refresh,450)}}
 render();
 function boot(){size();var i=nowIndex();sc.scrollTop=i*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day)}
 addEventListener('resize',function(){var c=Math.max(cur,0);size();sc.scrollTop=c*SLOT;layout();setSeg(mode==='place'?'place':deck[cur].day);if(F.on||F.p){FB=null;mapBox(true);draw()}});
