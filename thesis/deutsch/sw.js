@@ -1,29 +1,13 @@
 // 서비스 워커: 앱 셸은 미리 받아 두고(보이면서 뒤에서 갱신), 콘텐츠는 네트워크 먼저·안 되면 저장본.
 // 앱 파일을 고치면 VERSION 을 올린다.
-const VERSION = "notebook-v33-lesson1-20261207";
+const VERSION = "notebook-v33-review1-20261207";
 const CACHE_PREFIX = "deutsch-" + new URL(self.registration.scope).pathname.replace(/[^a-z0-9]/gi,"-") + "-";
 const SHELL = CACHE_PREFIX + "shell-" + VERSION;
 const CONTENT = CACHE_PREFIX + "content-v1";
+// 지금 앱은 index.html 한 파일에 글꼴·교재가 들어 있다. 옛 판(v1·previous-*)과 옛 js·css·글꼴은 미리 받지 않는다(첫 방문 약 10MB 절약).
 const SHELL_FILES = [
-  "./",
   "index.html",
-  "v1.html",
-  "previous-20261029.html",
   "manifest.webmanifest",
-  "fonts/pretendard-variable.woff2",
-  "css/forma-web.css",
-  "css/app.css",
-  "js/theme.js",
-  "js/app.js",
-  "js/store.js",
-  "js/content.js",
-  "js/srs.js",
-  "js/speech.js",
-  "js/rec.js",
-  "js/diag.js",
-  "js/sync.js",
-  "js/pilot.js",
-  "vendor/ts-fsrs.js",
   "icons/icon.svg",
   "icons/icon-180.png",
   "icons/icon-192.png",
