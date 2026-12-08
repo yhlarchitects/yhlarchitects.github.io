@@ -568,11 +568,14 @@ html:is([data-theme=dark],[data-theme=cobalt]) :is(#seg.st-apple .dw-box,html[da
 .dw-b svg{width:20px;height:20px}
 .dw-k{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22))!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.85),inset 0 -1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.08)!important}
 html:is([data-theme=dark],[data-theme=cobalt]) .dw-k{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),0 2px 10px rgba(0,0,0,.18)!important}
-/* 위 가장자리: 모든 테마에서 검은 그늘 대신 바탕색(= Safari 상태 표시줄 색) 흐림 */
-html #fadeT{background:var(--bg);height:calc(env(safe-area-inset-top,0px) + 64px);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+/* 위 가장자리: 라이트·핑크는 바탕색 흐림. 코발트·다크는 늘 검정(상태 표시줄 색도 검정으로 맞춤) */
+html:is([data-theme=light],[data-theme=pink]) #fadeT{background:var(--bg);height:calc(env(safe-area-inset-top,0px) + 64px);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent);
   mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent)}
 html[data-theme=pink] #glow{display:none}
+/* 책장(리딩)에서는 위 흐림이 제목을 덮지 않게 상태 표시줄 높이만 */
+body:has(#rflow.on) #fadeT{height:calc(env(safe-area-inset-top,0px) + 6px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important;mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important}
 /* 카테고리 칩: 바깥은 하단 바 유리, 고른 칩은 스위치 원과 같은 흰 유리 */
 .chips{padding-bottom:12px;margin-bottom:-8px}
 .chips.on{max-height:52px}
@@ -1682,7 +1685,7 @@ function slider(el,o){if(!el)return;var v=o.v;
 function fsMount(el){slider(el,{min:.8,max:1.5,step:.02,v:RS.fs||1,on:function(v){RS.fs=+v.toFixed(2);document.querySelectorAll('.rd').forEach(function(r){r.style.setProperty('--rs',RS.fs)})},done:function(){saveRS()}})}
 
 /* 화면 색 */
-function setTheme(t,quiet){var m=THM.filter(function(x){return x.t===t})[0]||THM[0];root.dataset.theme=m.t;$('#tc').content=m.c;
+function setTheme(t,quiet){var m=THM.filter(function(x){return x.t===t})[0]||THM[0];root.dataset.theme=m.t;$('#tc').content=(m.t==='cobalt'||m.t==='dark')?'#000000':m.c;
   if(!quiet)try{localStorage.setItem('bp2-theme',m.t)}catch(e){}}
 function tswMount(el){if(!el)return;var n=THM.length;
   el.innerHTML='<span class="th"></span>'+THM.map(function(x){return '<button data-t="'+x.t+'" aria-pressed="'+(root.dataset.theme===x.t)+'"><i style="--sw:'+x.c+'"></i>'+x.n+'</button>'}).join('');
