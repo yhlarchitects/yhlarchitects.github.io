@@ -704,9 +704,12 @@ html.disc body:has(#tripB) .dbar>button{width:50px!important;height:50px!importa
 html.disc .dbar>#tripB.dial{flex:none!important;width:216px!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
 html.disc .dial .dl-in,html.disc .dial .dl-tk,html.disc .dial::after,html.disc .dial::before{display:none!important}
 .dk{position:absolute;inset:0;pointer-events:none}
+.dk{transform-origin:50% 100%;will-change:transform}
+html.disc .dbar>#tripB.dial{perspective:420px}
 .dk-face{position:absolute;left:50%;top:6px;width:260px;height:260px;margin-left:-130px;border-radius:50%;will-change:transform;
-  background:radial-gradient(circle at 50% 50%,#f6f6f3 0,#f1f1ed 62%,#e6e6e1 92%,#d9d9d3 100%);
-  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.07),0 -1px 0 rgba(255,255,255,.7),0 10px 26px rgba(0,0,0,.16)}
+  background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.62),rgba(255,255,255,.2) 58%,rgba(255,255,255,.34) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.12)}
 .dk-tk,.dk-tm{position:absolute;inset:0;border-radius:50%}
 .dk-tk{background:repeating-conic-gradient(from -.25deg,rgba(0,0,0,.34) 0 .5deg,transparent .5deg 5deg);
   -webkit-mask:radial-gradient(circle,transparent 118px,#000 118.5px,#000 125px,transparent 125.5px);mask:radial-gradient(circle,transparent 118px,#000 118.5px,#000 125px,transparent 125.5px)}
@@ -714,9 +717,9 @@ html.disc .dial .dl-in,html.disc .dial .dl-tk,html.disc .dial::after,html.disc .
   -webkit-mask:radial-gradient(circle,transparent 112px,#000 112.5px,#000 125px,transparent 125.5px);mask:radial-gradient(circle,transparent 112px,#000 112.5px,#000 125px,transparent 125.5px)}
 .dk-lb{position:absolute;left:50%;top:50%;white-space:nowrap;font-family:"Helvetica Neue",Helvetica,Arial,var(--font);font-size:12px;font-weight:500;letter-spacing:.04em;color:#2a2a28;transition:color .2s}
 .dk-lb.on{font-weight:700;color:#111}
-.dk-pt{position:absolute;left:50%;top:0;width:2.5px;height:15px;margin-left:-1.25px;border-radius:2px;background:#f25a1d;box-shadow:0 1px 3px rgba(242,90,29,.45)}
-html:is([data-theme=dark],[data-theme=cobalt]) .dk-face{background:radial-gradient(circle at 50% 50%,#2e2e2c 0,#2a2a28 62%,#232321 92%,#1b1b1a 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 26px rgba(0,0,0,.4)}
+.dk-pt{position:absolute;left:50%;top:9px;width:2.5px;height:13px;margin-left:-1.25px;border-radius:2px;background:#f25a1d}
+html:is([data-theme=dark],[data-theme=cobalt]) .dk-face{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.2),rgba(255,255,255,.05) 58%,rgba(255,255,255,.1) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35)}
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-tk{background:repeating-conic-gradient(from -.25deg,rgba(255,255,255,.32) 0 .5deg,transparent .5deg 5deg)}
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-tm{background:repeating-conic-gradient(from -.5deg,rgba(255,255,255,.75) 0 1deg,transparent 1deg 40deg)}
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb{color:#d9d7cf}html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb.on{color:#fff}
@@ -1053,7 +1056,7 @@ $('#bRead').addEventListener('click',openRead);
 $('#bNote').addEventListener('click',function(){openNotes()});
 var SHTOP=0;function show(html,fromCard){if(!sheet.classList.contains('on')){sheet.classList.add('drag');sheet.classList.toggle('top',!!SHTOP);sheet.offsetWidth;sheet.classList.remove('drag')}SHTOP=0;sin.innerHTML=html;sin.scrollTop=0;scrim.classList.add('on');sheet.classList.add('on');
   if(fromCard!=null){var hero=sin.querySelector('.hero');if(hero)fly(cards[fromCard],hero)}}
-function close(){if(dialBack())return;flyBack();if(CAL.on&&sheet.classList.contains('on'))setTimeout(calDraw,0);sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
+function close(){if(dialBack())return;dkTilt(0);flyBack();if(CAL.on&&sheet.classList.contains('on'))setTimeout(calDraw,0);sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
 scrim.addEventListener('click',close);
 function flyBack(){var card=FL.card;FL.card=null;if(!card||!sheet.classList.contains('on')||!card.isConnected||card!==cards[cur])return;var hero=sin.querySelector('.hero'),cb=card.querySelector('.c-body');if(!hero||!cb)return;
   var a=hero.getBoundingClientRect(),b=cb.getBoundingClientRect();if(a.bottom<0||a.top>innerHeight)return;var f=document.createElement('div'),src=hero.querySelector('img,svg');f.className='fly2';
@@ -1225,15 +1228,18 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
 
 /* 다이얼을 누르면 설정 시트가 위쪽에 붙은 채 위에서 아래로 훑어 내려오고, 빈 곳을 누르면 위로 걷혀 올라간다 */
 var DM={open:0,closing:0};
+function dkTilt(on){if(!DISC)return;var w=document.querySelector('#tripB .dk');if(!w||!w.animate)return;on=on?1:0;if((w._t||0)===on)return;w._t=on;if(w._a)w._a.cancel();
+  var up='rotateX(0deg)',back='rotateX(72deg) translateY(4px)';
+  w._a=w.animate([{transform:on?up:back,opacity:on?1:.3},{transform:on?back:up,opacity:on?.3:1}],{duration:on?560:460,easing:on?'cubic-bezier(.3,0,.2,1)':'cubic-bezier(.22,1.2,.36,1)',fill:'forwards'})}
 function dialMorph(){var d=document.getElementById('tripB');if(!sheet.animate)return;
   DM.open=1;sheet.classList.add('drag');sheet.offsetWidth;
   var an=sheet.animate([{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-10px)'},{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'});
   an.onfinish=an.oncancel=function(){sheet.classList.remove('drag')};
-  if(d)d.animate([{transform:'scale(1)'},{transform:'scale(.92)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(DISC)dkTilt(1);else if(d)d.animate([{transform:'scale(1)'},{transform:'scale(.92)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
   [].slice.call(sin.children).forEach(function(e,i){e.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:420,delay:60+Math.min(i,12)*30,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}
 function dialBack(){if(!DM.open||DM.closing)return false;
   if(!sheet.classList.contains('on')||sheet.style.transform||!sheet.animate){DM.open=0;return false}
-  DM.closing=1;scrim.classList.remove('on');
+  DM.closing=1;scrim.classList.remove('on');dkTilt(0);
   var an=sheet.animate([{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'},{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-8px)'}],{duration:280,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
   an.onfinish=function(){DM.open=0;sheet.classList.add('drag');close();sheet.offsetWidth;an.cancel();requestAnimationFrame(function(){sheet.classList.remove('drag');DM.closing=0})};
   return true}
