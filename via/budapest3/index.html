@@ -612,12 +612,21 @@ html[data-dw=apple] .dial::after{bottom:4px;height:12px;width:2.5px;margin-left:
 #seg.st-apple .dw-box.off{opacity:.55}
 
 /* 날짜 창 */
-#seg.dw{width:auto;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px}
+#seg.dw{width:auto;align-self:stretch;max-width:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.dw-l,.dw-sw{position:relative;display:flex;align-items:center;padding:4px;border-radius:999px;height:42px;box-sizing:border-box}
+.dw-sw{gap:0}
+.dw-k{position:absolute;left:0;top:4px;width:34px;height:34px;border-radius:50%;background:var(--glass-in);box-shadow:0 2px 10px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(255,255,255,.6);pointer-events:none;
+  transition:transform .55s var(--spring),opacity .3s,scale .45s var(--spring)}
+.dw-k.off{opacity:0;scale:.5}
+html:is([data-theme=dark],[data-theme=cobalt]) .dw-k{background:rgba(255,255,255,.18);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 0 0 .5px rgba(255,255,255,.18)}
+#seg.st-rams .dw-l{padding-right:15px}
+#seg.st-apple .dw-l{padding:0}
+#seg.st-apple .dw-box{height:40px;border-radius:999px;padding:0 14px}
+#seg.st-apple .dw-win{height:40px}
 #seg.dw>button:not(.dw-b),#seg.dw>.pip{display:none!important}
-.dw-b{flex:none;width:40px!important;height:34px;padding:0!important;display:grid;place-items:center;position:relative;color:var(--soft)}
+.dw-b{flex:none;width:38px!important;height:34px;z-index:1;transition:color .3s;padding:0!important;display:grid;place-items:center;position:relative;color:var(--soft)}
 .dw-b svg{width:19px;height:19px}
-.dw-b[aria-pressed=true]{color:var(--ink);background:var(--glass-in);box-shadow:0 2px 10px rgba(0,0,0,.1)}
-html:is([data-theme=dark],[data-theme=cobalt]) .dw-b[aria-pressed=true]{background:rgba(255,255,255,.16)}
+.dw-b[aria-pressed=true]{color:var(--ink)}
 .dw-n{position:absolute;top:2px;right:3px;min-width:15px;height:15px;padding:0 4px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:9.5px;font-weight:750;line-height:15px;text-align:center;box-sizing:border-box}
 .dw-box{display:flex;align-items:center;gap:5px;margin:0 auto;cursor:pointer;-webkit-user-select:none;user-select:none;outline:none;transition:opacity .3s}
 .dw-box.off{opacity:.42}
@@ -1086,7 +1095,9 @@ function rpStage(){requestAnimationFrame(function(){var d=stage.style.display;st
 /* 날짜 창: 손목시계처럼 숫자 · 요일 · 달이 각자 세로 바퀴에 감겨 가운데 창에 고정되어 있고, 카드 더미를 넘기는 만큼 굴러 바뀐다 */
 var DW=null;
 function dwDate(id){var t=DATE[id];if(!t)return null;var d=new Date(t+'T12:00:00');return {n:String(d.getDate()),w:['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()],m:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}}
-function dwSet(id){if(!DW)return;DW.bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===id))});
+function dwKnob(){var k=DW.knob,b=DW.bs.filter(function(x){return x.getAttribute('aria-pressed')==='true'})[0];if(!b){k.classList.add('off');return}
+  k.style.transform='translateX('+(b.offsetLeft+(b.offsetWidth-34)/2)+'px)';k.classList.remove('off')}
+function dwSet(id){if(!DW)return;DW.bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===id))});dwKnob();
   var i=DAYS.findIndex(function(d){return d.id===id});if(mode==='plan'&&!DW.anim)return;DW.on=i>=0;if(i>=0)dwTo(i);else dwPaint()}
 function dwBadge(){var sv=seg.querySelector('button[data-s=mine]:not(.dw-b)'),m=sv&&sv.textContent.match(/\d+/);DW.badge.textContent=m?m[0]:'';DW.badge.style.display=m?'':'none'}
 function dwTo(i){cancelAnimationFrame(DW.raf);var o0=DW.o,d=i-o0,t0=performance.now(),e=spr(.5);if(Math.abs(d)<.001){DW.o=i;dwPaint();return}DW.anim=1;
@@ -1111,9 +1122,10 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     return {cls:cls,runs:runs,ri:ri}}
   var W=[wheel('n','n'),wheel('w','w'),wheel('m','m')];
   seg.classList.add('dw');
-  seg.insertAdjacentHTML('beforeend',ib('pre')+'<div class="dw-box" role="slider" tabindex="0" aria-label="Day">'+W.map(function(w){return '<div class="dw-win '+w.cls+'">'+w.runs.map(function(r){return '<span class="dw-it">'+esc(r)+'</span>'}).join('')+'<i class="dw-gl"></i></div>'}).join('')+'</div>'+ib('place')+ib('mine'));
+  seg.classList.remove('glass');
+  seg.insertAdjacentHTML('beforeend','<div class="dw-l glass"><div class="dw-box" role="slider" tabindex="0" aria-label="Day">'+W.map(function(w){return '<div class="dw-win '+w.cls+'">'+w.runs.map(function(r){return '<span class="dw-it">'+esc(r)+'</span>'}).join('')+'<i class="dw-gl"></i></div>'}).join('')+'</div></div><div class="dw-sw glass"><i class="dw-k off"></i>'+ib('pre')+ib('place')+ib('mine')+'</div>');
   var box=seg.querySelector('.dw-box'),wins=[].slice.call(box.querySelectorAll('.dw-win'));
-  DW={o:0,on:false,raf:0,anim:0,box:box,bs:[].slice.call(seg.querySelectorAll('.dw-b')),badge:seg.querySelector('.dw-n'),
+  DW={o:0,on:false,raf:0,anim:0,box:box,bs:[].slice.call(seg.querySelectorAll('.dw-b')),knob:seg.querySelector('.dw-k'),badge:seg.querySelector('.dw-n'),
     wh:W.map(function(w,k){return {ri:w.ri,its:[].slice.call(wins[k].querySelectorAll('.dw-it')),Rd:0}}),hub:46,gap:30,up:0};
   function orig(id){return seg.querySelector('button[data-s="'+id+'"]:not(.dw-b)')}
   DW.bs.forEach(function(b){b.addEventListener('click',function(){haptic(6);var o=orig(b.dataset.s);if(o)o.click()})});
@@ -1133,6 +1145,7 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     sin.querySelectorAll('#dws button').forEach(function(b){b.onclick=function(){stSet(b.dataset.v);haptic(6);sin.querySelectorAll('#dws button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
       var o=DW.o;DW.o=o+.5;dwTo(Math.round(o))}})}
   if(window.MutationObserver)new MutationObserver(addRow).observe(sin,{childList:true});
+  requestAnimationFrame(function(){DW.bs.forEach(function(b){var o=orig(b.dataset.s);b.setAttribute('aria-pressed',o&&o.getAttribute('aria-pressed')==='true'?'true':'false')});dwKnob()});
   window.__dwAt=function(o){cancelAnimationFrame(DW.raf);DW.anim=1;DW.on=true;DW.o=o;dwPaint()};
   requestAnimationFrame(dwPaint)})();
 /* 설정 */
