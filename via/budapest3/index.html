@@ -737,7 +737,7 @@ function size(){
   var hb=$('header').getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top;
   W=Math.min(vw*.84,400);H=Math.round(W*.76);
   var avail=vh-hb-db;CY=hb+avail/2;
-  if(H>avail*.46){H=Math.round(avail*.46);W=Math.min(W,Math.round(H/.76))}
+  if(H>avail*.56){H=Math.round(avail*.56);W=Math.min(W,Math.round(H/.76))}
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
   root.style.setProperty('--slot',SLOT+'px');
   TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;
@@ -745,7 +745,7 @@ function size(){
 }
 
 /* 더미 모양: 가운데에서 멀수록 작고 뒤로 눕고, 윗단·아랫단만 보이게 포갠다 */
-function ofs(a,room){var k1=Math.min(84,room*.46),st=Math.min(64,room*.34),r=.78;
+function ofs(a,room){var k1=Math.min(48,room*.26),st=Math.min(38,room*.2),r=.84;
   if(a<=1)return a*k1;var x=a-1;return k1+st*(1-Math.pow(r,x))/(-Math.log(r))}
 function layout(){
   var p=sc.scrollTop/SLOT;
@@ -758,7 +758,7 @@ function layout(){
     el.style.transformOrigin=sg<0?'50% 0':'50% 100%';
     var pre='';if(SPIN.on){var rk=Math.min(a,6),kk=SPIN.ph?Math.max(0,Math.min(1,(SPIN.k-rk*.065)/.56)):Math.max(0,Math.min(1,(SPIN.k-rk*.05)/.62)),th=SPIN.ph?SPIN.dir*SPIN.TH*(1-SPIN.e(kk)):-SPIN.dir*SPIN.TH*kk*kk*(3-2*kk),R=Math.max(innerHeight*1.05,700),dy=R+(sg<0?H/2:-H/2);if(Math.abs(th)>.01)pre='translateY('+dy.toFixed(1)+'px) rotate('+th.toFixed(2)+'deg) translateY('+(-dy).toFixed(1)+'px) '}
     el.style.transform=pre+'translateY('+(sg*o).toFixed(1)+'px) translateZ('+tz.toFixed(1)+'px) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+s.toFixed(4)+')';
-    el.style.zIndex=String(1000-Math.round(a*20));
+    el.style.zIndex=String(1000-Math.round(a*20));var bq=a<.35?0:Math.min(4,Math.round((a-.35)*1.9*4)/4),bf=bq?'blur('+bq+'px)':'';if(el._bf!==bf){el.style.filter=bf;el._bf=bf}
     el.style.opacity=a>5?String(Math.max(0,(6.2-a)/1.2).toFixed(3)):'';
   }
   var c=Math.round(p);if(c<0)c=0;if(c>cards.length-1)c=cards.length-1;
@@ -974,19 +974,19 @@ function listOpen(){var h='<h2>'+(mode==='place'?'Places':esc(T().name))+'</h2>'
 
 
 /* 덱을 두 손가락으로 오므리면 목록 시트가 손가락을 따라 올라온다. 트랙패드는 Ctrl 휠 */
-(function(){var Q=null,TH=.32;
+(function(){var Q=null,TH=.62;
   function busy(){return sheet.classList.contains('on')||F.on||F.a||CAL.on||$('#rflow').classList.contains('on')}
   function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
   function begin(){if(F.on)flipTo(0);listOpen();sheet.classList.add('drag');scrim.style.transition='none';stage.style.transition='none';
     Q.h=sheet.getBoundingClientRect().height+60;paint(0)}
   function paint(p){Q.p=p;var e=p<0?0:p;sheet.style.transform='translateY('+((1-Math.min(1,e))*Q.h).toFixed(1)+'px)';scrim.style.opacity=Math.min(1,e).toFixed(3);
     stage.style.transform='scale('+(1-.14*Math.min(1,e)).toFixed(4)+')';stage.style.opacity=(1-.35*Math.min(1,e)).toFixed(3)}
-  function end(){if(!Q)return;var q=Q;Q=null;var go=q.p>TH||(q.p>.12&&q.v<-.004);
+  function end(){if(!Q)return;var q=Q;Q=null;var go=q.p>TH||(q.p>.4&&q.v<-.006);
     sheet.style.transform='';scrim.style.opacity='';scrim.style.transition='';stage.style.transition='transform .55s var(--spring),opacity .4s var(--ease)';stage.style.transform='';stage.style.opacity='';
     sheet.offsetWidth;sheet.classList.remove('drag');if(go)haptic(10);else close()}
   sc.addEventListener('touchstart',function(e){if(e.touches.length===2&&!busy()){Q={d0:dist(e.touches),p:0,v:0,t:performance.now(),started:false};e.preventDefault()}},{passive:false});
-  sc.addEventListener('touchmove',function(e){if(!Q)return;if(e.touches.length!==2)return;e.preventDefault();var d=dist(e.touches),p=(1-d/Q.d0)/.42,t=performance.now();
-    if(!Q.started){if(p<.04)return;Q.started=true;begin()}Q.v=(d-(Q.ld||d))/Math.max(1,t-Q.t)/Q.d0;Q.ld=d;Q.t=t;paint(Math.min(1.08,p))},{passive:false});
+  sc.addEventListener('touchmove',function(e){if(!Q)return;if(e.touches.length!==2)return;e.preventDefault();var d=dist(e.touches),p=(1-d/Q.d0)/.6,t=performance.now();
+    if(!Q.started){if(p<.06)return;Q.started=true;begin()}Q.v=(d-(Q.ld||d))/Math.max(1,t-Q.t)/Q.d0;Q.ld=d;Q.t=t;paint(Math.min(1.08,p))},{passive:false});
   function te(e){if(Q&&e.touches.length<2){if(Q.started)end();else Q=null}}
   sc.addEventListener('touchend',te);sc.addEventListener('touchcancel',te);
   var W=null,wt=0;sc.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();if(busy()&&!Q)return;
