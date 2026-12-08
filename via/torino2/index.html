@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f2f2f7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Torino">
 <title>Torino · 10.16-10.18</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -597,6 +597,11 @@ html:is([data-theme=dark],[data-theme=cobalt]) #mapF{background:linear-gradient(
 html.mapfull #mapF{background:linear-gradient(var(--bg),var(--bg))!important}
 /* 지도 전체화면: 가장자리 흐림 없이 지도가 화면 끝까지 꽉 */
 html.mapfull #fadeT,html.mapfull #edgeT,html.mapfull #edgeB{opacity:0!important}
+/* 홈 화면 앱(pwa): 상태 표시줄이 투명해 화면이 시계 뒤까지 깔린다. 시계 글자가 흰색이므로
+   밝은 화면과 지도 전체화면에서는 맨 위에 옅은 그늘을 깔아 글자를 읽히게 한다 */
+html.pwa:is([data-theme=light],[data-theme=pink]) #edgeT,html.pwa.mapfull #edgeT{opacity:1!important;z-index:80;
+  height:calc(env(safe-area-inset-top,0px) + 18px);background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.12) env(safe-area-inset-top,0px),rgba(0,0,0,0))!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none}
 /* iOS 26 Safari는 theme-color를 쓰지 않고 페이지 뿌리(html) 바탕색으로 상태 표시줄을 칠한다.
    코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
 html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
@@ -2072,5 +2077,5 @@ boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(functio
     A.onfinish=function(){location.href='/via/?from=torino2'}});
   addEventListener('pageshow',function(){if(A){A.cancel();A=null;document.documentElement.style.background=''}})})();
 </script>
-</body>
+<script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('pwa')</script></body>
 </html>
