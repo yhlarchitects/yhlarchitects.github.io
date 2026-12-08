@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-page="via-budapest2">
+<html class="disc" lang="ko" data-page="via-budapest2">
 <!-- forma-web: skip 마스터가 준 지갑 카드 더미 참고 화면으로 다시 짜는 여행 앱. 색 카드·유리·그림자는 참고 화면을 따른다 -->
 <head>
 <meta charset="utf-8">
@@ -695,6 +695,61 @@ html:is([data-theme=dark],[data-theme=cobalt]) .dw-gl{background:radial-gradient
 .fly2{position:fixed;z-index:62;overflow:hidden;pointer-events:none;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);will-change:left,top,width,height}
 .fly2>img,.fly2>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fly2>img.v7{object-fit:fill}
+
+/* 람스 원판 다이얼 + 따로 떨어진 좌우 버튼 */
+html.disc body:has(#tripB) .dock>.dbar{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;gap:16px!important;margin-bottom:4px!important;align-items:flex-end!important}
+html.disc body:has(#tripB) .dbar>button{width:50px!important;height:50px!important;border-radius:50%!important;margin-bottom:4px;background:linear-gradient(180deg,var(--lg-f1,rgba(255,255,255,.2)),var(--lg-f2,rgba(255,255,255,.06)))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.9);backdrop-filter:blur(18px) saturate(1.9);border:1px solid var(--lg-b,rgba(255,255,255,.2))!important;
+  box-shadow:inset 0 1px 0 var(--lg-hi,rgba(255,255,255,.3)),0 0 0 .5px var(--lg-ln,rgba(0,0,0,.1)),0 8px 24px -6px var(--lg-sh,rgba(0,0,0,.3))!important}
+html.disc .dbar>#tripB.dial{flex:none!important;width:216px!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
+html.disc .dial .dl-in,html.disc .dial .dl-tk,html.disc .dial::after,html.disc .dial::before{display:none!important}
+.dk{position:absolute;inset:0;pointer-events:none}
+.dk{transform-origin:50% 100%;will-change:transform}
+html.disc .dbar>#tripB.dial{perspective:420px}
+.dk-face{position:absolute;left:50%;top:6px;width:260px;height:260px;margin-left:-130px;border-radius:50%;will-change:transform;
+  background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.62),rgba(255,255,255,.2) 58%,rgba(255,255,255,.34) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.12)}
+.dk-tk,.dk-tm{position:absolute;inset:0;border-radius:50%}
+.dk-tk{background:repeating-conic-gradient(from -.25deg,rgba(0,0,0,.34) 0 .5deg,transparent .5deg 5deg);
+  -webkit-mask:radial-gradient(circle,transparent 118px,#000 118.5px,#000 125px,transparent 125.5px);mask:radial-gradient(circle,transparent 118px,#000 118.5px,#000 125px,transparent 125.5px)}
+.dk-tm{background:repeating-conic-gradient(from -.5deg,rgba(0,0,0,.7) 0 1deg,transparent 1deg 40deg);
+  -webkit-mask:radial-gradient(circle,transparent 112px,#000 112.5px,#000 125px,transparent 125.5px);mask:radial-gradient(circle,transparent 112px,#000 112.5px,#000 125px,transparent 125.5px)}
+.dk-lb{position:absolute;left:50%;top:50%;white-space:nowrap;font-family:"Helvetica Neue",Helvetica,Arial,var(--font);font-size:12px;font-weight:500;letter-spacing:.04em;color:#2a2a28;transition:color .2s}
+.dk-lb.on{font-weight:700;color:#111}
+.dk-pt{position:absolute;left:50%;top:9px;width:2.5px;height:13px;margin-left:-1.25px;border-radius:2px;background:#f25a1d}
+html:is([data-theme=dark],[data-theme=cobalt]) .dk-face{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.2),rgba(255,255,255,.05) 58%,rgba(255,255,255,.1) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35)}
+html:is([data-theme=dark],[data-theme=cobalt]) .dk-tk{background:repeating-conic-gradient(from -.25deg,rgba(255,255,255,.32) 0 .5deg,transparent .5deg 5deg)}
+html:is([data-theme=dark],[data-theme=cobalt]) .dk-tm{background:repeating-conic-gradient(from -.5deg,rgba(255,255,255,.75) 0 1deg,transparent 1deg 40deg)}
+html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb{color:#d9d7cf}html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb.on{color:#fff}
+/* 준비·장소·담음: 제목 줄 오른쪽, 카메라 앱 배율 버튼처럼 — 작은 원 셋, 고른 것만 크게 떠오르고 주황 */
+html.disc .hd{align-items:center}
+html.disc #seg.dw{justify-content:flex-start}
+html.disc .hd-r .dw-sw{pointer-events:auto;height:44px;padding:4px;gap:2px}
+html.disc .dw-sw .dw-b{width:36px!important;height:36px;border-radius:50%;opacity:1!important}
+html.disc .dw-sw .dw-b::before{content:'';position:absolute;inset:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .45s var(--spring),opacity .3s}
+html.disc .dw-sw .dw-b svg{transform:scale(.7);color:var(--soft);transition:transform .45s var(--spring),color .3s}
+html.disc .dw-sw .dw-b[aria-pressed=true]::before{opacity:0;transform:scale(1.4)}
+html.disc .dw-sw .dw-b[aria-pressed=true] svg{transform:scale(.95);color:var(--aw-o)}
+html.disc .dw-sw .dw-k{top:5px}
+html.disc .dw-sw .dw-n{top:0;right:0}
+/* 부제목 원판 줄 */
+html.disc #seg.dw .dw-l{display:none!important}
+html.disc #seg.dw{margin-top:0;height:0;overflow:visible}
+html.disc h1 .dsub{display:block;height:0;opacity:0;overflow:hidden;transition:opacity .3s,height .3s}
+html.disc h1.dwon .dsub{height:26px;opacity:1;margin-top:4px}
+html.disc h1.dwon .sub{height:0;margin:0;opacity:0}
+html.disc h1 .sub{transition:opacity .25s,transform .35s var(--ease),height .3s}
+html.disc .dsub .dw-box{gap:7px!important;padding:0!important;height:26px!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;justify-content:flex-start;opacity:1!important}
+html.disc .dsub .dw-win{height:26px!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:hidden}
+html.disc .dsub .dw-win.n{width:22px!important}html.disc .dsub .dw-win.w{width:36px!important}html.disc .dsub .dw-win.m{width:34px!important}
+html.disc .dsub .dw-it{font-family:var(--font)!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.2px!important;line-height:1!important;color:var(--mute)!important}
+html.disc .dsub .dw-win.t .dw-it{width:100%;text-align:left}
+html.disc .dsub .dw-win.n .dw-it{color:var(--ink)!important}
+html.disc .dsub .dw-win.w .dw-it{color:var(--aw-o)!important}
+html.disc .dsub .dw-gl{display:none}
 </style>
 </head>
 <body>
@@ -1683,7 +1738,7 @@ function dialPaint(){if(!DL)return;if(DISC){discPaint();dialDeck();return}var it
 (function(){var el=$('#tripB'),P0=null;
   el.addEventListener('pointerdown',function(e){if(DL.anim)DL.anim.stop();el.setPointerCapture(e.pointerId);P0={x:e.clientX,y:e.clientY,o:DL.o,ax:0,moved:false,lv:0,lx:e.clientX,ly:e.clientY,lt:performance.now(),last:Math.round(DL.o)};DL.drag=true;el.classList.add('drag')});
   el.addEventListener('pointermove',function(e){if(!P0)return;var dx=e.clientX-P0.x,dy=e.clientY-P0.y;if(!P0.moved){if(Math.hypot(dx,dy)<6)return;P0.moved=true;P0.ax=Math.abs(dx)>=Math.abs(dy)?1:2}
-    var d=P0.ax===1?dx:dy,n=dialList().length,o=P0.o-d/40;if(o<0)o=o*.3;if(o>n-1)o=n-1+(o-n+1)*.3;var b=Math.floor(o),t=o-b;DL.o=b+(t<.5?4*t*t*t:1-4*Math.pow(1-t,3));
+    var d=P0.ax===1?dx:dy,n=dialList().length,o=P0.o-d/(DISC?DK.R*DK.st*Math.PI/180:40);if(o<0)o=o*.3;if(o>n-1)o=n-1+(o-n+1)*.3;var b=Math.floor(o),t=o-b;DL.o=b+(t<.5?4*t*t*t:1-4*Math.pow(1-t,3));
     var t=performance.now(),dd=P0.ax===1?e.clientX-P0.lx:e.clientY-P0.ly;P0.lv=dd/Math.max(1,t-P0.lt);P0.lx=e.clientX;P0.ly=e.clientY;P0.lt=t;
     var r=Math.round(o);if(r!==P0.last){P0.last=r;haptic(7)}dialPaint()});
   function up(e){if(!P0)return;var p0=P0;P0=null;el.classList.remove('drag');
