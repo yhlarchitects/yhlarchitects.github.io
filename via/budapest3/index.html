@@ -730,10 +730,13 @@ html.disc .dbar>#tripB.dial{flex:none!important;width:216px!important;max-width:
 html.disc .dial .dl-in,html.disc .dial .dl-tk,html.disc .dial::after,html.disc .dial::before{display:none!important}
 /* Safari는 주소창 아래로 페이지를 그리지 않는다 → 원판은 화면 끝(--dkh)에 닿기 전에 흐려지며 사라진다 */
 .dk{--dkh:64px;position:absolute;left:-40px;right:-40px;top:0;height:var(--dkh);pointer-events:none;transform-origin:50% 64px;will-change:transform,opacity;
-  -webkit-mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.4),rgba(0,0,0,.55) calc(var(--dkh)*.68),rgba(0,0,0,.16) calc(var(--dkh)*.88),transparent var(--dkh));
-  mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.4),rgba(0,0,0,.55) calc(var(--dkh)*.68),rgba(0,0,0,.16) calc(var(--dkh)*.88),transparent var(--dkh))}
-.dk-bl{position:absolute;left:0;right:0;top:calc(var(--dkh)*.3);bottom:0;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-  -webkit-mask:linear-gradient(180deg,transparent 0,#000 70%);mask:linear-gradient(180deg,transparent 0,#000 70%)}
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.55),rgba(0,0,0,.72) calc(var(--dkh)*.74),rgba(0,0,0,.4) calc(var(--dkh)*.88),rgba(0,0,0,.14) calc(var(--dkh)*.97),transparent var(--dkh));
+  mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.55),rgba(0,0,0,.72) calc(var(--dkh)*.74),rgba(0,0,0,.4) calc(var(--dkh)*.88),rgba(0,0,0,.14) calc(var(--dkh)*.97),transparent var(--dkh))}
+/* 원판 아래쪽은 주소창 유리 뒤로 이어지며 점점 더 흐려진다(흐림 두 겹) */
+.dk-bl{position:absolute;left:0;right:0;top:calc(var(--dkh)*.42);bottom:0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 45%);mask:linear-gradient(180deg,transparent 0,#000 45%)}
+.dk-bl2{position:absolute;left:0;right:0;top:calc(var(--dkh)*.66);bottom:0;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 55%);mask:linear-gradient(180deg,transparent 0,#000 55%)}
 html.disc #tripB.dial{touch-action:none}
 html.disc .dbar>#tripB.dial{perspective:420px}
 .dk-face{position:absolute;left:50%;top:6px;width:260px;height:260px;margin-left:-130px;border-radius:50%;will-change:transform;
@@ -1750,7 +1753,7 @@ var DK={st:40,R:130,rl:100};
 addEventListener('resize',function(){if(DISC&&typeof DL!=='undefined'&&DL)discPaint()});
 function discPaint(){var el=document.getElementById('tripB');if(!el)return;var L=dialList(),key=L.map(function(t){return t.name}).join('|');
   if(!el._f||el._k!==key){el._k=key;var old=el.querySelector('.dk');if(old)old.remove();var w=document.createElement('div');w.className='dk';
-    w.innerHTML='<div class="dk-face"><i class="dk-tk"></i><i class="dk-tm"></i>'+L.map(function(t,i){return '<span class="dk-lb" style="transform:translate(-50%,-50%) rotate('+(i*DK.st)+'deg) translateY(-'+DK.rl+'px)">'+esc(t.name)+'</span>'}).join('')+'</div><i class="dk-bl"></i><i class="dk-pt"></i>';
+    w.innerHTML='<div class="dk-face"><i class="dk-tk"></i><i class="dk-tm"></i>'+L.map(function(t,i){return '<span class="dk-lb" style="transform:translate(-50%,-50%) rotate('+(i*DK.st)+'deg) translateY(-'+DK.rl+'px)">'+esc(t.name)+'</span>'}).join('')+'</div><i class="dk-bl"></i><i class="dk-bl2"></i><i class="dk-pt"></i>';
     el.appendChild(w);el._f=w.querySelector('.dk-face');el._lb=[].slice.call(w.querySelectorAll('.dk-lb'))}
   el._f.style.transform='rotate('+(-DL.o*DK.st).toFixed(2)+'deg)';
   /* 원판이 화면 아래 끝(주소창 바로 위)에서 다 흐려져 사라지도록, 다이얼 위 끝부터 화면 끝까지의 길이를 잰다 */
