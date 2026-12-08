@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#ece4d3" id="tc">
+<meta name="theme-color" content="#f2f2f7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Budapest">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>(function(){var t=localStorage.getItem('bp3-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <style>
-:root{--bg:#ece4d3;--ink:#22160f;--mute:#ab9f8a;--soft:#6f6252;--glass:rgba(255,255,255,.46);--glass-b:rgba(255,255,255,.75);--glass-in:rgba(255,255,255,.9);
+:root{--bg:#f2f2f7;--ink:#1c1c1e;--mute:#a1a1a6;--soft:#6c6c70;--glass:rgba(255,255,255,.62);--glass-b:rgba(255,255,255,.85);--glass-in:#fff;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;--spring:cubic-bezier(.22,1.28,.36,1);--ease:cubic-bezier(.2,.9,.2,1)}
 html[data-theme=dark]{--bg:#1d1613;--ink:#f1e8d6;--mute:#6e5f52;--soft:#b3a593;--glass:rgba(52,40,34,.5);--glass-b:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -196,7 +196,7 @@ html:is([data-theme=dark],[data-theme=cobalt]) .seg .pip{background:rgba(255,255
 @media (prefers-reduced-transparency:reduce){.fb{-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* 지도: 더미를 좌우로 넘기면 뒤집혀 나오는 뒷면 */
-#mapF{position:fixed;z-index:35;border-radius:24px;overflow:hidden;visibility:hidden;pointer-events:none;background:#e6e4df;touch-action:none;user-select:none;-webkit-user-select:none;
+#mapF{position:fixed;z-index:35;border-radius:24px;overflow:hidden;visibility:hidden;pointer-events:none;background:#e5e5ea;touch-action:none;user-select:none;-webkit-user-select:none;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 24px 60px -24px rgba(0,0,0,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
 html:is([data-theme=dark],[data-theme=cobalt]) #mapF{background:#1b1b1d}
 #mTiles{position:absolute;inset:0;overflow:hidden;z-index:0}
@@ -773,12 +773,12 @@ function buildDeck(){
   deck=[];
   if(mode==='plan'){
     var dd=dday();
-    deck.push({k:'quote',day:'pre',c:'#efe7d5',top:'<b>Today’s</b> line',tag:'Budapest',big:'',side:'<em>'+esc(QT.w)+'</em><span>'+esc(QT.a)+'</span>'});
+    deck.push({k:'quote',day:'pre',c:'#e5e5ea',top:'<b>Today’s</b> line',tag:'Budapest',big:'',side:'<em>'+esc(QT.w)+'</em><span>'+esc(QT.a)+'</span>'});
     deck.push({k:'check',cat:'check',day:'pre',c:'#8db8e8',top:'<b>Bookings</b> to do',tag:'Check',big:ckN()+'<small>/'+D.checklist.length+'</small>',side:'<span>Stay · Dinners · Opera</span>'});
     deck.push({k:'flight',cat:'flight',day:'pre',c:'#2b4fc9',dark:1,top:'<b>Flights</b> Basel · Budapest',tag:'EZS1214',big:dd>0?'D-'+dd:'D-day',side:'<em>12.25 14:50 out</em><span>12.28 21:40 back</span>'});
     var C=T();
     DAYS.forEach(function(d){var L=C.days[d.id]||[];
-      if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#efe7d5',top:'<b>'+esc(d.short.slice(0,5))+'</b> Free day',tag:d.short.slice(6)||'',big:'',side:'<em>Nothing saved yet</em><span>Press and hold a place card to save it, then pick a day</span>',id:'empty'+d.id});
+      if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#e5e5ea',top:'<b>'+esc(d.short.slice(0,5))+'</b> Free day',tag:d.short.slice(6)||'',big:'',side:'<em>Nothing saved yet</em><span>Press and hold a place card to save it, then pick a day</span>',id:'empty'+d.id});
       L.forEach(function(it,j){var p=it.place&&P[it.place],ct=p?p.cat:'move';
       deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h||(p?p.ko:'')),tag:d.short.slice(0,5)+(tm(it.t)>=0?' · '+hm(tm(it.t)+durOf(it)).replace(/^/,'~'):''),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
         side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(it.p||'').slice(0,40))+'</span>',img:p&&p.photo?p.photo.f:'',id:(p?p.id:'x')+d.id+j})})});
@@ -787,7 +787,7 @@ function buildDeck(){
     MINE.forEach(function(id,j){var p=P[id],pd=placeDay(id);
       deck.push({k:'place',cat:p.cat,day:'mine',p:p,c:COL[p.cat]||'#ccc',dark:DARKC[p.cat],top:two(p.ko),tag:pd?dayOf(pd).short.slice(0,5):'No date',big:String(j+1).padStart(2,'0')+'<small>/'+MINE.length+'</small>',
         side:'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>',img:p.photo?p.photo.f:'',id:p.id})});
-    if(!MINE.length)deck.push({k:'empty',cat:'cafe',day:'mine',c:'#efe7d5',top:'<b>'+esc(T().name)+'</b>',tag:'0 places',big:'',side:'<em>Press and hold a place card to save it</em><span>Pick a day after saving and it joins that day’s plan</span>',id:'empty'});
+    if(!MINE.length)deck.push({k:'empty',cat:'cafe',day:'mine',c:'#e5e5ea',top:'<b>'+esc(T().name)+'</b>',tag:'0 places',big:'',side:'<em>Press and hold a place card to save it</em><span>Pick a day after saving and it joins that day’s plan</span>',id:'empty'});
   }else{
     D.places.filter(function(p){return cat==='all'||p.cat===cat}).forEach(function(p,j,arr){
       deck.push({k:'place',cat:p.cat,day:'place',p:p,c:COL[p.cat]||'#ccc',dark:DARKC[p.cat],top:two(p.ko),tag:CAT[p.cat]||'',big:String(j+1).padStart(2,'0')+'<small>/'+arr.length+'</small>',
@@ -1176,7 +1176,7 @@ function openTrips(){$('#menuB').setAttribute('aria-expanded','true');
     if(c){DAYS.forEach(function(d){t.days[d.id]=JSON.parse(JSON.stringify(c.days[d.id]||[]))});t.name+=' · '+c.label}
     TR.list.push(t);toast('Created '+t.name);switchTrip(t.id)}});
   tswMount($('#th'));fsMount($('#fsl2'))}
-var THM=[{t:'light',n:'Light',c:'#ece4d3'},{t:'dark',n:'Dark',c:'#1d1613'},{t:'cobalt',n:'Cobalt',c:'#16246e'},{t:'pink',n:'Pink',c:'#f3c6d3'}];
+var THM=[{t:'light',n:'Light',c:'#f2f2f7'},{t:'dark',n:'Dark',c:'#1d1613'},{t:'cobalt',n:'Cobalt',c:'#16246e'},{t:'pink',n:'Pink',c:'#f3c6d3'}];
 setTheme(root.dataset.theme,true);
 
 /* 지도: 더미를 좌우로 넘기면 손가락을 따라 뒤집히고, 뒷면에 그날 갈 곳이 찍힌 지도가 나온다 */
