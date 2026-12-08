@@ -573,6 +573,19 @@ html:is([data-theme=light],[data-theme=pink]) #fadeT{background:var(--bg);height
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent);
   mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent)}
 html[data-theme=pink] #glow{display:none}
+/* 화면 맨 위·맨 아래 가장자리: Safari는 상태 표시줄과 주소창 자리를 페이지 뿌리 색으로 칠한다.
+   어떤 화면이든(지도·설정 시트·원판) 그 색으로 흐려지며 닿게 해서 경계 줄이 생기지 않게 */
+html{--edge:var(--bg)}
+html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
+#edgeT,#edgeB{position:fixed;left:0;right:0;pointer-events:none;background:var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#edgeT{top:0;z-index:80;height:calc(env(safe-area-inset-top,0px) + 26px);
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-top,0px) + 6px),rgba(0,0,0,.22) calc(env(safe-area-inset-top,0px) + 14px),transparent);
+  mask:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-top,0px) + 6px),rgba(0,0,0,.22) calc(env(safe-area-inset-top,0px) + 14px),transparent)}
+#edgeB{bottom:0;z-index:39;height:calc(env(safe-area-inset-bottom,0px) + 34px);
+  -webkit-mask:linear-gradient(0deg,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-bottom,0px) + 7px),rgba(0,0,0,.22) calc(env(safe-area-inset-bottom,0px) + 18px),transparent);
+  mask:linear-gradient(0deg,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-bottom,0px) + 7px),rgba(0,0,0,.22) calc(env(safe-area-inset-bottom,0px) + 18px),transparent)}
+body:has(.scrim.on) #edgeB,body:has(#rflow.on) #edgeB{z-index:80}
+body:has(#rflow.on) #edgeT{height:calc(env(safe-area-inset-top,0px) + 8px)}
 /* iOS 26 Safari는 theme-color를 쓰지 않고 페이지 뿌리(html) 바탕색으로 상태 표시줄을 칠한다.
    코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
 html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
@@ -704,11 +717,13 @@ html.disc body:has(#tripB) .dbar>button{width:50px!important;height:50px!importa
   box-shadow:inset 0 1px 0 var(--lg-hi,rgba(255,255,255,.3)),0 0 0 .5px var(--lg-ln,rgba(0,0,0,.1)),0 8px 24px -6px var(--lg-sh,rgba(0,0,0,.3))!important}
 html.disc .dbar>#tripB.dial{flex:none!important;width:216px!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:0!important;overflow:visible!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
 html.disc .dial .dl-in,html.disc .dial .dl-tk,html.disc .dial::after,html.disc .dial::before{display:none!important}
-.dk{position:absolute;left:-40px;right:-40px;top:0;height:calc(64px + 18px + env(safe-area-inset-bottom,0px) + 90px);pointer-events:none;transform-origin:50% 64px;will-change:transform;
-  -webkit-mask:linear-gradient(180deg,#000 0,#000 50px,rgba(0,0,0,.6) 82px,rgba(0,0,0,.18) 118px,transparent 150px);mask:linear-gradient(180deg,#000 0,#000 50px,rgba(0,0,0,.6) 82px,rgba(0,0,0,.18) 118px,transparent 150px)}
-/* 원판 아래쪽은 주소창 쪽으로 이어지며 점점 흐려진다 */
-.dk-bl{position:absolute;left:0;right:0;top:34px;bottom:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
-  -webkit-mask:linear-gradient(180deg,transparent 0,#000 46px);mask:linear-gradient(180deg,transparent 0,#000 46px)}
+/* Safari는 주소창 아래로 페이지를 그리지 않는다 → 원판은 화면 끝(--dkh)에 닿기 전에 흐려지며 사라진다 */
+.dk{--dkh:64px;position:absolute;left:-40px;right:-40px;top:0;height:var(--dkh);pointer-events:none;transform-origin:50% 64px;will-change:transform,opacity;
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.4),rgba(0,0,0,.55) calc(var(--dkh)*.68),rgba(0,0,0,.16) calc(var(--dkh)*.88),transparent var(--dkh));
+  mask:linear-gradient(180deg,#000 0,#000 calc(var(--dkh)*.4),rgba(0,0,0,.55) calc(var(--dkh)*.68),rgba(0,0,0,.16) calc(var(--dkh)*.88),transparent var(--dkh))}
+.dk-bl{position:absolute;left:0;right:0;top:calc(var(--dkh)*.3);bottom:0;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 70%);mask:linear-gradient(180deg,transparent 0,#000 70%)}
+html.disc #tripB.dial{touch-action:none}
 html.disc .dbar>#tripB.dial{perspective:420px}
 .dk-face{position:absolute;left:50%;top:6px;width:260px;height:260px;margin-left:-130px;border-radius:50%;will-change:transform;
   background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.62),rgba(255,255,255,.2) 58%,rgba(255,255,255,.34) 100%);
@@ -774,7 +789,7 @@ html.disc .dsub .dw-gl{display:none}
   <a class="m-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
   <div class="m-strip glass" id="mStrip"></div>
 </div>
-<div id="fadeT" aria-hidden="true"></div><div class="fb fb1" aria-hidden="true"></div><div class="fb fb2" aria-hidden="true"></div><div class="fb fb3" aria-hidden="true"></div>
+<div id="fadeT" aria-hidden="true"></div><div id="edgeT" aria-hidden="true"></div><div id="edgeB" aria-hidden="true"></div><div class="fb fb1" aria-hidden="true"></div><div class="fb fb2" aria-hidden="true"></div><div class="fb fb3" aria-hidden="true"></div>
 <div class="dock">
   <div class="dgrp glass"><button id="bRead" aria-label="Reading Budapest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.3 9 .8v13c-3-2.1-6-2.1-9-.8zM21 5.5c-3-1.3-6-1.3-9 .8v13c3-2.1 6-2.1 9-.8z"/></svg></button><button id="bNote" aria-label="수집"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5l2.2-7.2A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.3L20 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13.5h4.5l1.2 2.2h4.6l1.2-2.2H20"/></svg></button><button id="bList" aria-label="목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
   <div class="dial glass" id="tripB" role="slider" aria-label="여행 바꾸기, 좌우로 돌립니다" tabindex="0"><div class="dl-in" id="dlIn"></div><div class="dl-tk" id="dlTk"></div></div><button id="bCal" hidden></button><button id="bNow" hidden></button>
@@ -1268,9 +1283,19 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
 
 /* 다이얼을 누르면 설정 시트가 위쪽에 붙은 채 위에서 아래로 훑어 내려오고, 빈 곳을 누르면 위로 걷혀 올라간다 */
 var DM={open:0,closing:0};
-function dkTilt(on){if(!DISC)return;var w=document.querySelector('#tripB .dk');if(!w||!w.animate)return;on=on?1:0;if((w._t||0)===on)return;w._t=on;if(w._a)w._a.cancel();
-  var up='rotateX(0deg)',back='rotateX(72deg) translateY(4px)';
-  w._a=w.animate([{transform:on?up:back,opacity:on?1:.3},{transform:on?back:up,opacity:on?.3:1}],{duration:on?560:460,easing:on?'cubic-bezier(.3,0,.2,1)':'cubic-bezier(.22,1.2,.36,1)',fill:'forwards'})}
+/* 원판 젖힘 = 용수철. 누르면 살짝 앞으로 까딱했다가 튕기듯 뒤로 젖혀지고, 손가락으로 끌면 그만큼 따라 젖혀진다 */
+function dkW(){return DISC?document.querySelector('#tripB .dk'):null}
+function dkSet(w,k){w._k=k;w.style.transform='rotateX('+(k*68).toFixed(2)+'deg) translateY('+(Math.max(0,k)*4).toFixed(2)+'px)';w.style.opacity=Math.max(.25,Math.min(1,1-k*.7)).toFixed(3)}
+function dkSpring(w,to,v){cancelAnimationFrame(w._r);var x=w._k||0,lt=performance.now(),K=to?520:430,C=to?19:21;
+  function st(n){var dt=Math.min(.032,(n-lt)/1000);lt=n;var a=-K*(x-to)-C*v;v+=a*dt;x+=v*dt;
+    if(Math.abs(x-to)<.002&&Math.abs(v)<.02){dkSet(w,to);return}dkSet(w,x);w._r=requestAnimationFrame(st)}
+  w._r=requestAnimationFrame(st)}
+function dkTilt(on){var w=dkW();if(!w)return;on=on?1:0;if((w._t||0)===on&&!w._d)return;w._t=on;
+  var v=w._d?w._v||0:(on?-3.2:2.4);w._d=0;dkSpring(w,on,v)}
+function dkDrag(dy){var w=dkW();if(!w)return;cancelAnimationFrame(w._r);var n=performance.now(),k=Math.abs(dy)/80;if(k>1)k=1+(k-1)*.25;
+  w._v=w._n?(k-(w._k||0))/Math.max(.008,(n-w._n)/1000):0;w._n=n;w._d=1;
+  if((w._k||0)<.42&&k>=.42)haptic(8);dkSet(w,k)}
+function dkRelease(){var w=dkW();if(!w)return;w._n=0;if((w._k||0)>.42||(w._v||0)>3){openTrips()}else{w._t=1;dkTilt(0)}}
 function dialMorph(){var d=document.getElementById('tripB');if(!sheet.animate)return;
   DM.open=1;sheet.classList.add('drag');sheet.offsetWidth;
   var an=sheet.animate([{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-10px)'},{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'});
@@ -1711,11 +1736,14 @@ function dialDraw(){if(!DL)return;var L=dialList(),i=Math.max(0,L.findIndex(func
 var DS={s:null,raf:0,lt:0},DISC=document.documentElement.classList.contains('disc');
 /* 람스 원판: 다이얼 자리에 반쯤 드러난 납작한 원판. 손가락으로 밀면 원판이 그만큼 돈다(가장자리 속도 = 손가락 속도) */
 var DK={st:40,R:130,rl:100};
+addEventListener('resize',function(){if(DISC&&typeof DL!=='undefined'&&DL)discPaint()});
 function discPaint(){var el=document.getElementById('tripB');if(!el)return;var L=dialList(),key=L.map(function(t){return t.name}).join('|');
   if(!el._f||el._k!==key){el._k=key;var old=el.querySelector('.dk');if(old)old.remove();var w=document.createElement('div');w.className='dk';
     w.innerHTML='<div class="dk-face"><i class="dk-tk"></i><i class="dk-tm"></i>'+L.map(function(t,i){return '<span class="dk-lb" style="transform:translate(-50%,-50%) rotate('+(i*DK.st)+'deg) translateY(-'+DK.rl+'px)">'+esc(t.name)+'</span>'}).join('')+'</div><i class="dk-bl"></i><i class="dk-pt"></i>';
     el.appendChild(w);el._f=w.querySelector('.dk-face');el._lb=[].slice.call(w.querySelectorAll('.dk-lb'))}
   el._f.style.transform='rotate('+(-DL.o*DK.st).toFixed(2)+'deg)';
+  /* 원판이 화면 아래 끝(주소창 바로 위)에서 다 흐려져 사라지도록, 다이얼 위 끝부터 화면 끝까지의 길이를 잰다 */
+  var dk=el.closest('.dock'),hh=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top);if(hh>20&&hh!==el._h){el._h=hh;el.querySelector('.dk').style.setProperty('--dkh',hh+'px')}
   el._lb.forEach(function(s,k){var d=Math.abs(k-DL.o);s.style.opacity=Math.max(0,1-d*.62).toFixed(3);s.classList.toggle('on',d<.5)})}
 function dialDeck(){if(!DL||mode==='place')return;var L=dialList();if(L.length<2)return;
   if(!DL.drag&&DS.s==null)return;
@@ -1741,10 +1769,12 @@ function dialPaint(){if(!DL)return;if(DISC){discPaint();dialDeck();return}var it
 (function(){var el=$('#tripB'),P0=null;
   el.addEventListener('pointerdown',function(e){if(DL.anim)DL.anim.stop();el.setPointerCapture(e.pointerId);P0={x:e.clientX,y:e.clientY,o:DL.o,ax:0,moved:false,lv:0,lx:e.clientX,ly:e.clientY,lt:performance.now(),last:Math.round(DL.o)};DL.drag=true;el.classList.add('drag')});
   el.addEventListener('pointermove',function(e){if(!P0)return;var dx=e.clientX-P0.x,dy=e.clientY-P0.y;if(!P0.moved){if(Math.hypot(dx,dy)<6)return;P0.moved=true;P0.ax=Math.abs(dx)>=Math.abs(dy)?1:2}
+    if(DISC&&P0.ax===2){dkDrag(dy);return}
     var d=P0.ax===1?dx:dy,n=dialList().length,o=P0.o-d/(DISC?DK.R*DK.st*Math.PI/180:40);if(o<0)o=o*.3;if(o>n-1)o=n-1+(o-n+1)*.3;var b=Math.floor(o),t=o-b;DL.o=b+(t<.5?4*t*t*t:1-4*Math.pow(1-t,3));
     var t=performance.now(),dd=P0.ax===1?e.clientX-P0.lx:e.clientY-P0.ly;P0.lv=dd/Math.max(1,t-P0.lt);P0.lx=e.clientX;P0.ly=e.clientY;P0.lt=t;
     var r=Math.round(o);if(r!==P0.last){P0.last=r;haptic(7)}dialPaint()});
   function up(e){if(!P0)return;var p0=P0;P0=null;el.classList.remove('drag');
+    if(DISC&&p0.moved&&p0.ax===2){DL.drag=false;dkRelease();return}
     if(!p0.moved){DL.drag=false;openTrips();return}
     var L=dialList(),tgt=Math.max(0,Math.min(L.length-1,Math.round(DL.o-p0.lv*5))),o0=DL.o,e2=spr(1.7);haptic(10);
     DL.anim=run(Math.abs(tgt-o0)<.02?60:300,function(k){DL.o=o0+(tgt-o0)*e2(k);dialPaint()},function(){DL.drag=false;DL.o=tgt;dialPaint();var t=L[tgt],ci=L.findIndex(function(q){return q.id===TR.cur});if(t&&t.id!==TR.cur&&mode==='place'){sortAll();saveTR();switchTrip(t.id,tgt>ci?1:-1)}})}
