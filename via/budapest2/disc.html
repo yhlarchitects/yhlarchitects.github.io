@@ -734,6 +734,21 @@ html.disc .dw-sw .dw-b[aria-pressed=true]::before{opacity:0;transform:scale(1.4)
 html.disc .dw-sw .dw-b[aria-pressed=true] svg{transform:scale(.95);color:var(--aw-o)}
 html.disc .dw-sw .dw-k{top:5px}
 html.disc .dw-sw .dw-n{top:0;right:0}
+/* 부제목 원판 줄 */
+html.disc #seg.dw .dw-l{display:none!important}
+html.disc #seg.dw{margin-top:0;height:0;overflow:visible}
+html.disc h1 .dsub{display:block;height:0;opacity:0;overflow:hidden;transition:opacity .3s,height .3s}
+html.disc h1.dwon .dsub{height:26px;opacity:1;margin-top:4px}
+html.disc h1.dwon .sub{height:0;margin:0;opacity:0}
+html.disc h1 .sub{transition:opacity .25s,transform .35s var(--ease),height .3s}
+html.disc .dsub .dw-box{gap:7px!important;padding:0!important;height:26px!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;justify-content:flex-start;opacity:1!important}
+html.disc .dsub .dw-win{height:26px!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:hidden}
+html.disc .dsub .dw-win.n{width:22px!important}html.disc .dsub .dw-win.w{width:36px!important}html.disc .dsub .dw-win.m{width:34px!important}
+html.disc .dsub .dw-it{font-family:var(--font)!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.2px!important;line-height:1!important;color:var(--mute)!important}
+html.disc .dsub .dw-win.t .dw-it{width:100%;text-align:left}
+html.disc .dsub .dw-win.n .dw-it{color:var(--ink)!important}
+html.disc .dsub .dw-win.w .dw-it{color:var(--aw-o)!important}
+html.disc .dsub .dw-gl{display:none}
 </style>
 </head>
 <body>
@@ -1202,14 +1217,15 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     w.its.forEach(function(el,k){var d=k-pos;if(Math.abs(d)>1.2){if(el._v!==0){el.style.opacity='0';el._v=0}return}el._v=1;
       var a=(d*st*180/Math.PI).toFixed(3);el.style.transform='translate(-50%,-50%) translateX('+(-w.Rd)+'px) rotate('+a+'deg) translateX('+w.Rd+'px) rotate('+(-a*DW.up)+'deg)';
       el.style.opacity=Math.max(0,1-Math.max(0,Math.abs(d)-.55)*1.6).toFixed(3);if(el._b!=='none'){el.style.filter='none';el._b='none'}})});
-  DW.box.classList.toggle('off',!DW.on)}
+  DW.box.classList.toggle('off',!DW.on);if(DW.h1)DW.h1.classList.toggle('dwon',!!DW.on)}
 (function(){var I={pre:'<path d="M3.8 6.2l1.6 1.6 2.9-3.1"/><path d="M3.8 12.7l1.6 1.6 2.9-3.1"/><circle cx="5.6" cy="19" r="1.1" fill="currentColor" stroke="none"/><path d="M11.5 6.5h8.7M11.5 13h8.7M11.5 19h8.7"/>',place:'<circle cx="12" cy="8.2" r="4.6"/><path d="M12 12.8v8.4"/>',mine:'<path d="M6.8 3.6h10.4c.4 0 .7.3.7.7v16.1l-5.9-4.2-5.9 4.2V4.3c0-.4.3-.7.7-.7z"/>'};
   var lab={};SEG.forEach(function(x){lab[x.id]=x.t});
   function ib(id){return '<button class="dw-b" data-s="'+id+'" aria-label="'+esc(lab[id].replace(/\s*\d+$/,''))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+I[id]+'</svg>'+(id==='mine'?'<span class="dw-n"></span>':'')+'</button>'}
-  var V=DAYS.map(function(d){return dwDate(d.id)||{n:d.short.slice(3,5),w:'',m:''}});
+  var DSC=document.documentElement.classList.contains('disc');
+  var V=DAYS.map(function(d){var v=dwDate(d.id)||{n:d.short.slice(3,5),w:'',m:''};v.t=(d.title||'').split(' · ').slice(1).join(' · ')||' ';return v});
   function wheel(key,cls){var runs=[],ri=[];V.forEach(function(v,i){if(!runs.length||runs[runs.length-1]!==v[key])runs.push(v[key]);ri.push(runs.length-1)});
     return {cls:cls,runs:runs,ri:ri}}
-  var W=[wheel('n','n'),wheel('w','w'),wheel('m','m')];
+  var W=[wheel('n','n'),wheel('w','w'),wheel('m','m')];if(DSC)W.push(wheel('t','t'));
   seg.classList.add('dw');
   seg.classList.remove('glass');
   seg.insertAdjacentHTML('beforeend','<div class="dw-l glass"><div class="dw-box" role="slider" tabindex="0" aria-label="Day">'+W.map(function(w){return '<div class="dw-win '+w.cls+'">'+w.runs.map(function(r){return '<span class="dw-it">'+esc(r)+'</span>'}).join('')+'<i class="dw-gl"></i></div>'}).join('')+'</div></div><div class="dw-sw glass"><i class="dw-k off"></i>'+ib('pre')+ib('place')+ib('mine')+'</div>');
@@ -1234,7 +1250,11 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     sin.querySelectorAll('#dws button').forEach(function(b){b.onclick=function(){stSet(b.dataset.v);haptic(6);sin.querySelectorAll('#dws button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
       var o=DW.o;DW.o=o+.5;dwTo(Math.round(o))}})}
   requestAnimationFrame(function(){DW.bs.forEach(function(b){var o=orig(b.dataset.s);b.setAttribute('aria-pressed',o&&o.getAttribute('aria-pressed')==='true'?'true':'false')});dwKnob()});
-  if(document.documentElement.classList.contains('disc')){var hr=document.querySelector('.hd-r'),sw=seg.querySelector('.dw-sw');if(hr&&sw){hr.appendChild(sw);requestAnimationFrame(dwKnob)}}
+  if(DSC){var hr=document.querySelector('.hd-r'),sw=seg.querySelector('.dw-sw');if(hr&&sw){hr.appendChild(sw);requestAnimationFrame(dwKnob)}
+    /* 부제목 = 원판 줄: 날짜 · 요일 · 월 · 그날 이름이 각자 원판으로 돈다. 날이 아닌 화면에서는 원래 부제목 글 */
+    var h1=document.querySelector('header h1'),ds=document.createElement('span');ds.className='dsub';h1.appendChild(ds);ds.appendChild(box);DW.h1=h1;DW.gap=24;
+    box.addEventListener('click',function(e){e.stopPropagation()});box.addEventListener('pointerup',function(e){e.stopPropagation()});
+    requestAnimationFrame(function(){var tw=box.querySelector('.dw-win.t');if(tw){var mx=0;tw.querySelectorAll('.dw-it').forEach(function(e){e.style.width='max-content';mx=Math.max(mx,e.offsetWidth);e.style.width=''});tw.style.width=Math.ceil(mx+2)+'px'}DW.wh.forEach(function(w){w.Rd=0});dwPaint()})}
   window.__dwAt=function(o){cancelAnimationFrame(DW.raf);DW.anim=1;DW.on=true;DW.o=o;dwPaint()};
   requestAnimationFrame(dwPaint)})();
 
