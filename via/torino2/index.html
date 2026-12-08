@@ -576,6 +576,9 @@ html[data-theme=pink] #glow{display:none}
 /* 화면 맨 위·맨 아래 가장자리: Safari는 상태 표시줄과 주소창 자리를 페이지 뿌리 색으로 칠한다.
    어떤 화면이든(지도·설정 시트·원판) 그 색으로 흐려지며 닿게 해서 경계 줄이 생기지 않게 */
 html{--edge:var(--bg)}
+/* 뿌리를 화면 높이 100%·넘침 잘라냄으로 묶으면 Safari가 페이지 끝을 주소창 위로 보고 그 아래(주소창·상태 표시줄 자리)를 단색으로 채운다.
+   묶음을 풀어 고정 요소(지도·원판)가 주소창 유리 뒤까지 그려지게. 화면 요소는 모두 고정이라 페이지는 스크롤되지 않는다 */
+html,body{height:auto!important;min-height:0!important;overflow:visible!important}
 html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
 #edgeT,#edgeB{position:fixed;left:0;right:0;pointer-events:none;background:var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #edgeT{top:0;z-index:80;height:calc(env(safe-area-inset-top,0px) + 26px);
