@@ -540,13 +540,14 @@ html:is([data-theme=dark],[data-theme=cobalt]) #glow{opacity:.36}
 /* 아래 단추: 한 장의 가벼운 유리 안에 독서 · 다이얼 · 수집 */
 .dock .glass{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);
   border:1px solid var(--glass-b);box-shadow:0 6px 18px rgba(0,0,0,.07)}
-.dock{display:flex;justify-content:center}
-.dock>.dbar{flex-direction:row;align-items:center;gap:6px;padding:5px;border-radius:999px;margin-bottom:21px}
+.dock{display:flex;justify-content:center;padding-left:0;padding-right:0}
+.dock>.dbar{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:5px;border-radius:999px;margin-bottom:21px;
+  width:calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));max-width:600px;box-sizing:border-box}
 .dbar>button{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;color:var(--ink);transition:transform .35s var(--spring),background .2s}
 .dbar>button svg{width:22px;height:22px}
 .dbar>button:active{transform:scale(.88);background:var(--glass-in)}
 /* 다이얼: 유리 막대 안의 가는 톱니 바퀴. 가운데에서 멀수록 톱니가 좁아지고 옅어진다 */
-.dbar>.dial{position:relative;display:block;flex:none;width:150px;height:52px;margin:0;border-radius:999px;border:0;background:none!important;box-shadow:none!important}
+.dbar>.dial{position:relative;display:block;flex:1;min-width:0;max-width:240px;width:auto;height:52px;margin:0;border-radius:999px;border:0;background:none!important;box-shadow:none!important}
 .dial::before{display:none}
 .dial .dl-in{top:0;bottom:18px;-webkit-mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent);mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent)}
 .dial .dl-it{top:62%;font-size:12px;font-weight:650;letter-spacing:.01em;text-shadow:none;max-width:118px}
@@ -743,7 +744,7 @@ function size(){
 }
 
 /* 더미 모양: 가운데에서 멀수록 작고 뒤로 눕고, 윗단·아랫단만 보이게 포갠다 */
-function ofs(a,room){var k1=Math.min(84,room*.46),st=Math.min(60,room*.32),r=.8;
+function ofs(a,room){var k1=Math.min(118,room*.6),st=Math.min(84,room*.42),r=.78;
   if(a<=1)return a*k1;var x=a-1;return k1+st*(1-Math.pow(r,x))/(-Math.log(r))}
 function layout(){
   var p=sc.scrollTop/SLOT;
