@@ -562,6 +562,9 @@ html:is([data-theme=dark],[data-theme=cobalt]) #glow{opacity:.36}
 #rflow.on{transition:opacity .4s var(--ease),visibility 0s,--sc .5s var(--ease)}
 .fc.p{will-change:transform}
 #stage.nf .card{filter:none!important}
+.fly2{position:fixed;z-index:62;overflow:hidden;pointer-events:none;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);will-change:left,top,width,height}
+.fly2>img,.fly2>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fly2>img.v7{object-fit:fill}
 </style>
 </head>
 <body>
@@ -897,14 +900,19 @@ var SHTOP=0;function show(html,fromCard){if(!sheet.classList.contains('on')){she
   if(fromCard!=null){var hero=sin.querySelector('.hero');if(hero)fly(cards[fromCard],hero)}}
 function close(){if(CAL.on&&sheet.classList.contains('on'))setTimeout(calDraw,0);sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
 scrim.addEventListener('click',close);
-function fly(card,hero){var a=card.getBoundingClientRect(),f=card.cloneNode(true);f.classList.add('fly');
-  f.style.cssText='--c:'+card.style.getPropertyValue('--c')+';left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;margin:0;transform:none';
-  document.body.appendChild(f);hero.style.opacity='0';card.style.visibility='hidden';
+function fly(card,hero){var cb=card.querySelector('.c-body');if(!cb){return}
+  var a=cb.getBoundingClientRect(),f=document.createElement('div'),src=cb.querySelector('img,svg');f.className='fly2';
+  f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;background:'+(card.style.getPropertyValue('--c')||'#ddd');
+  if(src){var c=src.cloneNode(true);c.removeAttribute('style');f.appendChild(c)}document.body.appendChild(f);
+  hero.style.opacity='0';cb.style.visibility='hidden';
+  var kids=[].slice.call(sin.children).filter(function(e){return e!==hero});
+  kids.forEach(function(e,i){e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:520,delay:180+Math.min(i,8)*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
   requestAnimationFrame(function(){var b=hero.getBoundingClientRect(),sh=sheet.getBoundingClientRect();
-    /* 시트가 올라오는 중이라, 도착 자리는 시트가 다 올라온 위치로 잡는다 */
     var y=b.top-(sh.top-(innerHeight-8-sh.height));
-    f.style.transform='translate('+(b.left-a.left)+'px,'+(y-a.top)+'px) scale('+(b.width/a.width)+','+(b.height/a.height)+')';
-    setTimeout(function(){hero.style.transition='opacity .25s';hero.style.opacity='1';f.style.opacity='0';card.style.visibility='';setTimeout(function(){f.remove()},260)},540)})}
+    var an=f.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'12px'},
+      {left:b.left+'px',top:y+'px',width:b.width+'px',height:b.height+'px',borderRadius:'20px'}],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+    an.onfinish=function(){hero.style.transition='none';hero.style.opacity='1';cb.style.visibility='';
+      f.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=function(){f.remove()}}})}
 /* 끌어내려 닫기 */
 (function(){var y0=null,dy=0,g=$('#grab');
   g.addEventListener('pointerdown',function(e){g.setPointerCapture(e.pointerId);y0=e.clientY;dy=0;sheet.classList.add('drag')});
