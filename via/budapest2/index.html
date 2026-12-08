@@ -573,6 +573,10 @@ html:is([data-theme=light],[data-theme=pink]) #fadeT{background:var(--bg);height
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent);
   mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent)}
 html[data-theme=pink] #glow{display:none}
+/* iOS 26 Safari는 theme-color를 쓰지 않고 페이지 뿌리(html) 바탕색으로 상태 표시줄을 칠한다.
+   코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
+html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
+html:is([data-theme=cobalt],[data-theme=dark]) body{background:var(--bg)!important}
 /* 책장(리딩)에서는 위 흐림이 제목을 덮지 않게 상태 표시줄 높이만 */
 body:has(#rflow.on) #fadeT{height:calc(env(safe-area-inset-top,0px) + 6px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important;mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important}
