@@ -723,6 +723,17 @@ html:is([data-theme=dark],[data-theme=cobalt]) .dk-face{background:radial-gradie
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-tk{background:repeating-conic-gradient(from -.25deg,rgba(255,255,255,.32) 0 .5deg,transparent .5deg 5deg)}
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-tm{background:repeating-conic-gradient(from -.5deg,rgba(255,255,255,.75) 0 1deg,transparent 1deg 40deg)}
 html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb{color:#d9d7cf}html:is([data-theme=dark],[data-theme=cobalt]) .dk-lb.on{color:#fff}
+/* 준비·장소·담음: 제목 줄 오른쪽, 카메라 앱 배율 버튼처럼 — 작은 원 셋, 고른 것만 크게 떠오르고 주황 */
+html.disc .hd{align-items:center}
+html.disc #seg.dw{justify-content:flex-start}
+html.disc .hd-r .dw-sw{pointer-events:auto;height:44px;padding:4px;gap:2px}
+html.disc .dw-sw .dw-b{width:36px!important;height:36px;border-radius:50%;opacity:1!important}
+html.disc .dw-sw .dw-b::before{content:'';position:absolute;inset:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .45s var(--spring),opacity .3s}
+html.disc .dw-sw .dw-b svg{transform:scale(.7);color:var(--soft);transition:transform .45s var(--spring),color .3s}
+html.disc .dw-sw .dw-b[aria-pressed=true]::before{opacity:0;transform:scale(1.4)}
+html.disc .dw-sw .dw-b[aria-pressed=true] svg{transform:scale(.95);color:var(--aw-o)}
+html.disc .dw-sw .dw-k{top:5px}
+html.disc .dw-sw .dw-n{top:0;right:0}
 </style>
 </head>
 <body>
@@ -1223,6 +1234,7 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     sin.querySelectorAll('#dws button').forEach(function(b){b.onclick=function(){stSet(b.dataset.v);haptic(6);sin.querySelectorAll('#dws button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
       var o=DW.o;DW.o=o+.5;dwTo(Math.round(o))}})}
   requestAnimationFrame(function(){DW.bs.forEach(function(b){var o=orig(b.dataset.s);b.setAttribute('aria-pressed',o&&o.getAttribute('aria-pressed')==='true'?'true':'false')});dwKnob()});
+  if(document.documentElement.classList.contains('disc')){var hr=document.querySelector('.hd-r'),sw=seg.querySelector('.dw-sw');if(hr&&sw){hr.appendChild(sw);requestAnimationFrame(dwKnob)}}
   window.__dwAt=function(o){cancelAnimationFrame(DW.raf);DW.anim=1;DW.on=true;DW.o=o;dwPaint()};
   requestAnimationFrame(dwPaint)})();
 
