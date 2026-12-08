@@ -659,6 +659,7 @@ html[data-dw=apple] .dial::after{bottom:4px;height:12px;width:2.5px;margin-left:
 #seg.st-apple .dw-win.m .dw-it{font-size:14px;font-weight:600;color:var(--soft)}
 #seg.st-apple .dw-gl{display:none}
 #seg.st-apple .dw-box.off{opacity:.55}
+html #seg .dw-win .dw-it.red,html.disc .dsub .dw-box .dw-win .dw-it.red{color:#ff3b30!important}
 
 /* 날짜 창 */
 #seg.dw{width:auto;align-self:stretch;max-width:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1027,7 +1028,7 @@ $('#bRead').addEventListener('click',openRead);
 $('#bNote').addEventListener('click',function(){openNotes()});
 var SHTOP=0;function show(html,fromCard){if(!sheet.classList.contains('on')){sheet.classList.add('drag');sheet.classList.toggle('top',!!SHTOP);sheet.offsetWidth;sheet.classList.remove('drag')}SHTOP=0;sin.innerHTML=html;sin.scrollTop=0;scrim.classList.add('on');sheet.classList.add('on');
   if(fromCard!=null){var hero=sin.querySelector('.hero');if(hero)fly(cards[fromCard],hero)}}
-function close(){if(dialBack())return;flyBack();if(CAL.on&&sheet.classList.contains('on'))setTimeout(calDraw,0);sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
+function close(){if(dialBack())return;dkTilt(0);flyBack();if(CAL.on&&sheet.classList.contains('on'))setTimeout(calDraw,0);sheet.classList.remove('on');scrim.classList.remove('on');$('#menuB').setAttribute('aria-expanded','false')}
 scrim.addEventListener('click',close);
 function flyBack(){var card=FL.card;FL.card=null;if(!card||!sheet.classList.contains('on')||!card.isConnected||card!==cards[cur])return;var hero=sin.querySelector('.hero'),cb=card.querySelector('.c-body');if(!hero||!cb)return;
   var a=hero.getBoundingClientRect(),b=cb.getBoundingClientRect();if(a.bottom<0||a.top>innerHeight)return;var f=document.createElement('div'),src=hero.querySelector('img,svg');f.className='fly2';
@@ -1143,7 +1144,11 @@ function rpStage(){requestAnimationFrame(function(){var d=stage.style.display;st
 
 /* 날짜 창: 손목시계처럼 숫자 · 요일 · 달이 각자 세로 바퀴에 감겨 가운데 창에 고정되어 있고, 카드 더미를 넘기는 만큼 굴러 바뀐다 */
 var DW=null;
-function dwDate(id){var t=DATE[id];if(!t)return null;var d=new Date(t+'T12:00:00');return {n:String(d.getDate()),w:['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()],m:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}}
+/* 빨간 날: 일요일과 스위스 공휴일(바젤 슈타트 기준: 새해, 성금요일, 부활절 월요일, 5.1, 승천일, 성령강림 월요일, 8.1, 성탄, 성 스테파노) */
+function chHol(d){var y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),k=m*100+dd;if([101,501,801,1225,1226].indexOf(k)>=0)return true;
+  var a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor(b/4),f=b%4,g=Math.floor((b+8)/25),h=Math.floor((b-g+1)/3),i=(19*a+b-e-h+15)%30,j=Math.floor(c/4),l=c%4,q=(32+2*f+2*j-i-l)%7,mm=Math.floor((a+11*i+22*q)/451),
+    em=Math.floor((i+q-7*mm+114)/31),ed=((i+q-7*mm+114)%31)+1,E=new Date(y,em-1,ed,12),off=Math.round((new Date(y,m-1,dd,12)-E)/864e5);return [-2,1,39,50].indexOf(off)>=0}
+function dwDate(id){var t=DATE[id];if(!t)return null;var d=new Date(t+'T12:00:00');return {red:d.getDay()===0||chHol(d),n:String(d.getDate()),w:['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()],m:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}}
 function dwKnob(){var k=DW.knob,b=DW.bs.filter(function(x){return x.getAttribute('aria-pressed')==='true'})[0];if(!b){k.classList.add('off');return}
   k.style.transform='translateX('+(b.offsetLeft+(b.offsetWidth-34)/2)+'px)';k.classList.remove('off')}
 function dwSet(id){if(!DW)return;DW.bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===id))});dwKnob();
@@ -1162,17 +1167,18 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     w.its.forEach(function(el,k){var d=k-pos;if(Math.abs(d)>1.2){if(el._v!==0){el.style.opacity='0';el._v=0}return}el._v=1;
       var a=(d*st*180/Math.PI).toFixed(3);el.style.transform='translate(-50%,-50%) translateX('+(-w.Rd)+'px) rotate('+a+'deg) translateX('+w.Rd+'px) rotate('+(-a*DW.up)+'deg)';
       el.style.opacity=Math.max(0,1-Math.max(0,Math.abs(d)-.55)*1.6).toFixed(3);if(el._b!=='none'){el.style.filter='none';el._b='none'}})});
-  DW.box.classList.toggle('off',!DW.on)}
+  DW.box.classList.toggle('off',!DW.on);if(DW.h1)DW.h1.classList.toggle('dwon',!!DW.on)}
 (function(){var I={pre:'<path d="M3.8 6.2l1.6 1.6 2.9-3.1"/><path d="M3.8 12.7l1.6 1.6 2.9-3.1"/><circle cx="5.6" cy="19" r="1.1" fill="currentColor" stroke="none"/><path d="M11.5 6.5h8.7M11.5 13h8.7M11.5 19h8.7"/>',place:'<circle cx="12" cy="8.2" r="4.6"/><path d="M12 12.8v8.4"/>',mine:'<path d="M6.8 3.6h10.4c.4 0 .7.3.7.7v16.1l-5.9-4.2-5.9 4.2V4.3c0-.4.3-.7.7-.7z"/>'};
   var lab={};SEG.forEach(function(x){lab[x.id]=x.t});
   function ib(id){return '<button class="dw-b" data-s="'+id+'" aria-label="'+esc(lab[id].replace(/\s*\d+$/,''))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+I[id]+'</svg>'+(id==='mine'?'<span class="dw-n"></span>':'')+'</button>'}
-  var V=DAYS.map(function(d){return dwDate(d.id)||{n:d.short.slice(3,5),w:'',m:''}});
-  function wheel(key,cls){var runs=[],ri=[];V.forEach(function(v,i){if(!runs.length||runs[runs.length-1]!==v[key])runs.push(v[key]);ri.push(runs.length-1)});
-    return {cls:cls,runs:runs,ri:ri}}
-  var W=[wheel('n','n'),wheel('w','w'),wheel('m','m')];
+  var DSC=document.documentElement.classList.contains('disc');
+  var V=DAYS.map(function(d){var v=dwDate(d.id)||{n:d.short.slice(3,5),w:'',m:''};v.t=(d.title||'').split(' · ').slice(1).join(' · ')||' ';return v});
+  function wheel(key,cls){var runs=[],ri=[],rr=[];V.forEach(function(v,i){if(!runs.length||runs[runs.length-1]!==v[key]){runs.push(v[key]);rr.push(0)}ri.push(runs.length-1);if((key==='n'||key==='w')&&v.red)rr[runs.length-1]=1});
+    return {cls:cls,runs:runs,ri:ri,rr:rr}}
+  var W=[wheel('n','n'),wheel('w','w'),wheel('m','m')];if(DSC)W.push(wheel('t','t'));
   seg.classList.add('dw');
   seg.classList.remove('glass');
-  seg.insertAdjacentHTML('beforeend','<div class="dw-l glass"><div class="dw-box" role="slider" tabindex="0" aria-label="Day">'+W.map(function(w){return '<div class="dw-win '+w.cls+'">'+w.runs.map(function(r){return '<span class="dw-it">'+esc(r)+'</span>'}).join('')+'<i class="dw-gl"></i></div>'}).join('')+'</div></div><div class="dw-sw glass"><i class="dw-k off"></i>'+ib('pre')+ib('place')+ib('mine')+'</div>');
+  seg.insertAdjacentHTML('beforeend','<div class="dw-l glass"><div class="dw-box" role="slider" tabindex="0" aria-label="Day">'+W.map(function(w){return '<div class="dw-win '+w.cls+'">'+w.runs.map(function(r,j){return '<span class="dw-it'+(w.rr[j]?' red':'')+'">'+esc(r)+'</span>'}).join('')+'<i class="dw-gl"></i></div>'}).join('')+'</div></div><div class="dw-sw glass"><i class="dw-k off"></i>'+ib('pre')+ib('place')+ib('mine')+'</div>');
   var box=seg.querySelector('.dw-box'),wins=[].slice.call(box.querySelectorAll('.dw-win'));
   DW={o:0,on:false,raf:0,anim:0,box:box,bs:[].slice.call(seg.querySelectorAll('.dw-b')),knob:seg.querySelector('.dw-k'),badge:seg.querySelector('.dw-n'),
     wh:W.map(function(w,k){return {ri:w.ri,its:[].slice.call(wins[k].querySelectorAll('.dw-it')),Rd:0}}),hub:46,gap:30,up:0};
@@ -1194,20 +1200,28 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     sin.querySelectorAll('#dws button').forEach(function(b){b.onclick=function(){stSet(b.dataset.v);haptic(6);sin.querySelectorAll('#dws button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
       var o=DW.o;DW.o=o+.5;dwTo(Math.round(o))}})}
   requestAnimationFrame(function(){DW.bs.forEach(function(b){var o=orig(b.dataset.s);b.setAttribute('aria-pressed',o&&o.getAttribute('aria-pressed')==='true'?'true':'false')});dwKnob()});
+  if(DSC){var hr=document.querySelector('.hd-r'),sw=seg.querySelector('.dw-sw');if(hr&&sw){hr.appendChild(sw);requestAnimationFrame(dwKnob)}
+    /* 부제목 = 원판 줄: 날짜 · 요일 · 월 · 그날 이름이 각자 원판으로 돈다. 날이 아닌 화면에서는 원래 부제목 글 */
+    var h1=document.querySelector('header h1'),ds=document.createElement('span');ds.className='dsub';h1.appendChild(ds);ds.appendChild(box);DW.h1=h1;DW.gap=24;
+    box.addEventListener('click',function(e){e.stopPropagation()});box.addEventListener('pointerup',function(e){e.stopPropagation()});
+    requestAnimationFrame(function(){var tw=box.querySelector('.dw-win.t');if(tw){var mx=0;tw.querySelectorAll('.dw-it').forEach(function(e){e.style.width='max-content';mx=Math.max(mx,e.offsetWidth);e.style.width=''});tw.style.width=Math.ceil(mx+2)+'px'}DW.wh.forEach(function(w){w.Rd=0});dwPaint()})}
   window.__dwAt=function(o){cancelAnimationFrame(DW.raf);DW.anim=1;DW.on=true;DW.o=o;dwPaint()};
   requestAnimationFrame(dwPaint)})();
 
 /* 다이얼을 누르면 설정 시트가 위쪽에 붙은 채 위에서 아래로 훑어 내려오고, 빈 곳을 누르면 위로 걷혀 올라간다 */
 var DM={open:0,closing:0};
+function dkTilt(on){if(!DISC)return;var w=document.querySelector('#tripB .dk');if(!w||!w.animate)return;on=on?1:0;if((w._t||0)===on)return;w._t=on;if(w._a)w._a.cancel();
+  var up='rotateX(0deg)',back='rotateX(72deg) translateY(4px)';
+  w._a=w.animate([{transform:on?up:back,opacity:on?1:.3},{transform:on?back:up,opacity:on?.3:1}],{duration:on?560:460,easing:on?'cubic-bezier(.3,0,.2,1)':'cubic-bezier(.22,1.2,.36,1)',fill:'forwards'})}
 function dialMorph(){var d=document.getElementById('tripB');if(!sheet.animate)return;
   DM.open=1;sheet.classList.add('drag');sheet.offsetWidth;
   var an=sheet.animate([{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-10px)'},{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'});
   an.onfinish=an.oncancel=function(){sheet.classList.remove('drag')};
-  if(d)d.animate([{transform:'scale(1)'},{transform:'scale(.92)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(DISC)dkTilt(1);else if(d)d.animate([{transform:'scale(1)'},{transform:'scale(.92)',offset:.3},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
   [].slice.call(sin.children).forEach(function(e,i){e.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:420,delay:60+Math.min(i,12)*30,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}
 function dialBack(){if(!DM.open||DM.closing)return false;
   if(!sheet.classList.contains('on')||sheet.style.transform||!sheet.animate){DM.open=0;return false}
-  DM.closing=1;scrim.classList.remove('on');
+  DM.closing=1;scrim.classList.remove('on');dkTilt(0);
   var an=sheet.animate([{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'},{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-8px)'}],{duration:280,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
   an.onfinish=function(){DM.open=0;sheet.classList.add('drag');close();sheet.offsetWidth;an.cancel();requestAnimationFrame(function(){sheet.classList.remove('drag');DM.closing=0})};
   return true}
@@ -1636,7 +1650,15 @@ var DL={o:0,drag:false,anim:null};
 function dialList(){return TR.list.filter(function(t){return !t.arch})}
 function dialDraw(){if(!DL)return;var L=dialList(),i=Math.max(0,L.findIndex(function(t){return t.id===TR.cur})),box=$('#dlIn');if(!box)return;
   box.innerHTML=L.map(function(t){return '<span class="dl-it">'+esc(t.name)+'</span>'}).join('');if(!DL.drag){if(DL.anim)DL.anim.stop();DL.o=i}dialPaint()}
-var DS={s:null,raf:0,lt:0};
+var DS={s:null,raf:0,lt:0},DISC=document.documentElement.classList.contains('disc');
+/* 람스 원판: 다이얼 자리에 반쯤 드러난 납작한 원판. 손가락으로 밀면 원판이 그만큼 돈다(가장자리 속도 = 손가락 속도) */
+var DK={st:40,R:130,rl:100};
+function discPaint(){var el=document.getElementById('tripB');if(!el)return;var L=dialList(),key=L.map(function(t){return t.name}).join('|');
+  if(!el._f||el._k!==key){el._k=key;var old=el.querySelector('.dk');if(old)old.remove();var w=document.createElement('div');w.className='dk';
+    w.innerHTML='<div class="dk-face"><i class="dk-tk"></i><i class="dk-tm"></i>'+L.map(function(t,i){return '<span class="dk-lb" style="transform:translate(-50%,-50%) rotate('+(i*DK.st)+'deg) translateY(-'+DK.rl+'px)">'+esc(t.name)+'</span>'}).join('')+'</div><i class="dk-pt"></i>';
+    el.appendChild(w);el._f=w.querySelector('.dk-face');el._lb=[].slice.call(w.querySelectorAll('.dk-lb'))}
+  el._f.style.transform='rotate('+(-DL.o*DK.st).toFixed(2)+'deg)';
+  el._lb.forEach(function(s,k){var d=Math.abs(k-DL.o);s.style.opacity=Math.max(0,1-d*.62).toFixed(3);s.classList.toggle('on',d<.5)})}
 function dialDeck(){if(!DL||mode==='place')return;var L=dialList();if(L.length<2)return;
   if(!DL.drag&&DS.s==null)return;
   if(DS.s==null){if(SPIN.run){SPIN.run.stop();SPIN.run=null}DS.s=Math.max(0,L.findIndex(function(t){return t.id===TR.cur}))}
@@ -1647,7 +1669,7 @@ function dsStep(n){DS.raf=0;if(DS.s==null)return;var L=dialList(),nn=L.length,dt
   if(L[r]&&L[r].id!==TR.cur){TR.cur=L[r].id;saveTR();mineLabel();render();size();var i=mode==='plan'?nowIndex():0;sc.scrollTop=i*SLOT}
   if(done){DS.s=null;SPIN.dl=0;SPIN.on=0;layout();return}
   SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.min(1,Math.abs(g)*1.7);layout();DS.raf=requestAnimationFrame(dsStep)}
-function dialPaint(){if(!DL)return;var its=document.querySelectorAll('#dlIn .dl-it');
+function dialPaint(){if(!DL)return;if(DISC){discPaint();dialDeck();return}var its=document.querySelectorAll('#dlIn .dl-it');
   its.forEach(function(el,k){var d=k-DL.o,a=d*64,r=a*Math.PI/180;if(Math.abs(a)>89||(!DL.drag&&Math.abs(d)>.5)){el.style.opacity='0';return}
     var c=Math.cos(r);el.style.opacity=Math.pow(Math.max(0,c),3).toFixed(3);
     el.style.transform='translate(-50%,-50%) translateX('+(Math.sin(r)*96).toFixed(1)+'px) scale('+(.55+.45*c).toFixed(3)+','+(.85+.15*c).toFixed(3)+')';
