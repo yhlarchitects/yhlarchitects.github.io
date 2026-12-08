@@ -542,16 +542,16 @@ html:is([data-theme=dark],[data-theme=cobalt]) #glow{opacity:.36}
   border:1px solid var(--glass-b);box-shadow:0 6px 18px rgba(0,0,0,.07)}
 .dock{display:flex;justify-content:center;padding-left:0;padding-right:0}
 .dock>.dbar{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:5px;border-radius:999px;margin-bottom:21px;
-  width:calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));max-width:600px;box-sizing:border-box}
-.dbar>button{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;color:var(--ink);transition:transform .35s var(--spring),background .2s}
+  width:calc(100% - 168px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));min-width:212px;max-width:440px;box-sizing:border-box;gap:2px;padding:4px}
+.dbar>button{flex:none;width:44px;height:48px;border-radius:999px;display:grid;place-items:center;color:var(--ink);transition:transform .35s var(--spring),background .2s}
 .dbar>button svg{width:22px;height:22px}
 .dbar>button:active{transform:scale(.88);background:var(--glass-in)}
 /* 다이얼: 유리 막대 안의 가는 톱니 바퀴. 가운데에서 멀수록 톱니가 좁아지고 옅어진다 */
-.dbar>.dial{position:relative;display:block;flex:1;min-width:0;max-width:240px;width:auto;height:52px;margin:0;border-radius:999px;border:0;background:none!important;box-shadow:none!important}
+.dbar>.dial{position:relative;display:block;flex:1;min-width:0;max-width:240px;width:auto;height:48px;margin:0;border-radius:999px;border:0;background:none!important;box-shadow:none!important}
 .dial::before{display:none}
 .dial .dl-in{top:0;bottom:18px;-webkit-mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent);mask:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent)}
-.dial .dl-it{top:62%;font-size:12px;font-weight:650;letter-spacing:.01em;text-shadow:none;max-width:118px}
-.dial .dl-tk{left:14px;right:14px;bottom:9px;height:11px;background:none;-webkit-mask:none;mask:none}
+.dial .dl-it{top:60%;font-size:12px;font-weight:650;letter-spacing:.01em;text-shadow:none;max-width:108px}
+.dial .dl-tk{left:6px;right:6px;bottom:8px;height:11px;background:none;-webkit-mask:none;mask:none}
 .dial .dl-tk i{position:absolute;left:50%;bottom:0;width:1px;height:8px;margin-left:-.5px;background:var(--ink);border-radius:1px;will-change:transform,opacity;transform-origin:50% 100%}
 .dial .dl-tk i.M{height:11px}
 .dial::after{left:50%;bottom:7px;width:2px;height:15px;margin-left:-1px;border-radius:2px;background:#ea4a22;box-shadow:0 0 0 2px color-mix(in srgb,var(--glass) 60%,transparent)}
@@ -1421,6 +1421,12 @@ var DL={o:0,drag:false,anim:null};
 function dialList(){return TR.list.filter(function(t){return !t.arch})}
 function dialDraw(){if(!DL)return;var L=dialList(),i=Math.max(0,L.findIndex(function(t){return t.id===TR.cur})),box=$('#dlIn');if(!box)return;
   box.innerHTML=L.map(function(t){return '<span class="dl-it">'+esc(t.name)+'</span>'}).join('');if(!DL.drag){if(DL.anim)DL.anim.stop();DL.o=i}dialPaint()}
+function dialDeck(){if(!DL||mode==='place')return;var L=dialList(),n=L.length;if(n<2)return;
+  if(!DL.drag){if(SPIN.dl){SPIN.dl=0;SPIN.on=0;layout()}return}
+  if(SPIN.run&&!SPIN.dl){SPIN.run.stop();SPIN.run=null}
+  var r=Math.max(0,Math.min(n-1,Math.round(DL.o))),g=Math.max(-.5,Math.min(.5,DL.o-r));
+  if(L[r].id!==TR.cur){TR.cur=L[r].id;saveTR();mineLabel();render();size();var i=mode==='plan'?nowIndex():0;sc.scrollTop=i*SLOT}
+  SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.min(1,Math.abs(g)*1.7);layout()}
 function dialPaint(){if(!DL)return;var its=document.querySelectorAll('#dlIn .dl-it');
   its.forEach(function(el,k){var d=k-DL.o,a=d*64,r=a*Math.PI/180;if(Math.abs(a)>89||(!DL.drag&&Math.abs(d)>.5)){el.style.opacity='0';return}
     var c=Math.cos(r);el.style.opacity=Math.pow(Math.max(0,c),3).toFixed(3);
@@ -1430,7 +1436,8 @@ function dialPaint(){if(!DL)return;var its=document.querySelectorAll('#dlIn .dl-
   var ti=tk.children,n=ti.length,w=tk.offsetWidth/2||61,sh=DL.o*5;
   for(var j=0;j<n;j++){var u=((j-sh)%n+n)%n-(n-1)/2,th=u/((n-1)/2)*Math.PI/2,c2=Math.cos(th),iM=(j%5===0);
     if(ti[j]._m!==iM){ti[j].className=iM?'M':'';ti[j]._m=iM}
-    ti[j].style.transform='translateX('+(Math.sin(th)*w).toFixed(2)+'px) scale('+Math.max(.25,c2).toFixed(3)+','+(.45+.55*c2).toFixed(3)+')';ti[j].style.opacity=(Math.pow(Math.max(0,c2),1.6)*(iM?.7:.38)).toFixed(3)}}
+    ti[j].style.transform='translateX('+(Math.sin(th)*w).toFixed(2)+'px) scale('+Math.max(.25,c2).toFixed(3)+','+(.45+.55*c2).toFixed(3)+')';ti[j].style.opacity=(Math.pow(Math.max(0,c2),1.6)*(iM?.7:.38)).toFixed(3)}
+  dialDeck()}
 (function(){var el=$('#tripB'),P0=null;
   el.addEventListener('pointerdown',function(e){if(DL.anim)DL.anim.stop();el.setPointerCapture(e.pointerId);P0={x:e.clientX,y:e.clientY,o:DL.o,ax:0,moved:false,lv:0,lx:e.clientX,ly:e.clientY,lt:performance.now(),last:Math.round(DL.o)};DL.drag=true;el.classList.add('drag')});
   el.addEventListener('pointermove',function(e){if(!P0)return;var dx=e.clientX-P0.x,dy=e.clientY-P0.y;if(!P0.moved){if(Math.hypot(dx,dy)<6)return;P0.moved=true;P0.ax=Math.abs(dx)>=Math.abs(dy)?1:2}
