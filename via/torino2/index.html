@@ -586,6 +586,17 @@ html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
   mask:linear-gradient(0deg,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-bottom,0px) + 7px),rgba(0,0,0,.22) calc(env(safe-area-inset-bottom,0px) + 18px),transparent)}
 body:has(.scrim.on) #edgeB,body:has(#rflow.on) #edgeB{z-index:80}
 body:has(#rflow.on) #edgeT{height:calc(env(safe-area-inset-top,0px) + 8px)}
+/* Safari 26은 위아래 끝에 붙은 고정 요소에 단색 바탕이 있으면 그 색으로 상태 표시줄·주소창 자리를 칠하고 그 밑은 그리지 않는다.
+   단색 대신 같은 색의 그림(그라데이션)으로 칠하면 막대가 투명해져 지도·원판이 주소창 유리 뒤까지 비친다 */
+#fadeT{background:linear-gradient(var(--edge),var(--edge))!important}
+#edgeT,#edgeB{background:linear-gradient(var(--edge),var(--edge))!important}
+.fb{background:linear-gradient(var(--bg),var(--bg))!important}
+#cal{background:linear-gradient(var(--bg),var(--bg))!important}
+#mapF{background:linear-gradient(#e5e5ea,#e5e5ea)!important}
+html:is([data-theme=dark],[data-theme=cobalt]) #mapF{background:linear-gradient(#1b1b1d,#1b1b1d)!important}
+html.mapfull #mapF{background:linear-gradient(var(--bg),var(--bg))!important}
+/* 지도 전체화면: 가장자리 흐림 없이 지도가 화면 끝까지 꽉 */
+html.mapfull #fadeT,html.mapfull #edgeT,html.mapfull #edgeB{opacity:0!important}
 /* iOS 26 Safari는 theme-color를 쓰지 않고 페이지 뿌리(html) 바탕색으로 상태 표시줄을 칠한다.
    코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
 html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
@@ -1350,7 +1361,7 @@ function frameBox(){var hb=$('header').getBoundingClientRect().bottom,db=innerHe
 var FB=null;
 function mapBox(keep){var f=FB&&keep?FB:(FB=frameBox()),p=F.p,S=256*Math.pow(2,M.z),
   ox=M.x-(M.l+M.w/2)/S,oy=M.y-(M.t+M.h/2)/S,
-  l=f.l*(1-p),t=f.t*(1-p),w=f.w+(innerWidth-f.w)*p,h=f.h+(innerHeight-f.h)*p;
+  l=f.l*(1-p),t=f.t*(1-p),w=f.w+(innerWidth-f.w)*p,h=f.h+(Math.max(innerHeight,screen.height||0)-f.h)*p;
   mf.style.left=l.toFixed(1)+'px';mf.style.top=t.toFixed(1)+'px';mf.style.width=w.toFixed(1)+'px';mf.style.height=h.toFixed(1)+'px';
   mf.style.borderRadius=(24*(1-Math.min(1,Math.max(0,p)))).toFixed(1)+'px';mf.style.setProperty('--p',Math.max(0,p).toFixed(3));
   if(keep&&M.w){M.x=ox+(l+w/2)/S;M.y=oy+(t+h/2)/S}M.l=l;M.t=t;M.w=w;M.h=h}
