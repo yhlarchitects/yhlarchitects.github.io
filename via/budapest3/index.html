@@ -537,20 +537,19 @@ h1 .sub{font-size:17px;line-height:1.3;letter-spacing:-.2px;font-weight:650;whit
   background:radial-gradient(48% 42% at 34% 34%,var(--g1) 0,transparent 100%),radial-gradient(52% 46% at 66% 68%,var(--g2) 0,transparent 100%);
   transition:--g1 .9s var(--ease),--g2 .9s var(--ease)}
 html:is([data-theme=dark],[data-theme=cobalt]) #glow{opacity:.36}
-/* 아래 단추: 유리를 가볍게 */
-.dock{grid-template-columns:1fr auto 1fr}
+/* 아래 단추: 한 장의 가벼운 유리 안에 독서 · 다이얼 · 수집 */
 .dock .glass{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);
   border:1px solid var(--glass-b);box-shadow:0 6px 18px rgba(0,0,0,.07)}
-.dock>.dgrp{margin-bottom:21px}
-.dock>*{grid-row:1}
-.dock>.dgrp.l{grid-column:1;justify-self:start}
-.dock>.dgrp.r{grid-column:3;justify-self:end}
-.dock>.dial{grid-column:2!important;justify-self:center}
+.dock{display:flex;justify-content:center}
+.dock>.dbar{flex-direction:row;align-items:center;gap:6px;padding:5px;border-radius:999px;margin-bottom:21px}
+.dbar>button{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;color:var(--ink);transition:transform .35s var(--spring),background .2s}
+.dbar>button svg{width:22px;height:22px}
+.dbar>button:active{transform:scale(.88);background:var(--glass-in)}
 /* 다이얼: 시계 용두 바퀴처럼 오목하게 들어간 원통 */
-.dock>.dial{width:136px;height:56px;margin-bottom:24px;
+.dbar>.dial{position:relative;display:block;flex:none;width:150px;height:52px;margin:0;border-radius:999px;border:0;
   background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,.05) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.05) 78%,rgba(0,0,0,.2)),var(--glass)!important;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(0,0,0,.05),0 1px 0 rgba(255,255,255,.4)!important}
-html:is([data-theme=dark],[data-theme=cobalt]) .dock>.dial{box-shadow:inset 0 2px 7px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.12)!important}
+html:is([data-theme=dark],[data-theme=cobalt]) .dbar>.dial{box-shadow:inset 0 2px 7px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.12)!important}
 .dial::before{background:radial-gradient(55% 70% at 50% 30%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);opacity:1}
 .dial .dl-in{bottom:16px}
 .dial .dl-it{font-size:11.5px;font-weight:650;letter-spacing:.02em;text-shadow:none}
@@ -973,6 +972,25 @@ function listOpen(){var h='<h2>'+(mode==='place'?'Places':esc(T().name))+'</h2>'
     close();setTimeout(function(){go(+b.dataset.i)},140)}});
   var nw=sin.querySelector('.row.now');if(nw)sin.scrollTop=Math.max(0,nw.offsetTop-160)}
 
+
+/* 덱을 두 손가락으로 오므리면 목록 시트가 손가락을 따라 올라온다. 트랙패드는 Ctrl 휠 */
+(function(){var Q=null,TH=.32;
+  function busy(){return sheet.classList.contains('on')||F.on||F.a||CAL.on||$('#rflow').classList.contains('on')}
+  function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+  function begin(){if(F.on)flipTo(0);listOpen();sheet.classList.add('drag');scrim.style.transition='none';stage.style.transition='none';
+    Q.h=sheet.getBoundingClientRect().height+60;paint(0)}
+  function paint(p){Q.p=p;var e=p<0?0:p;sheet.style.transform='translateY('+((1-Math.min(1,e))*Q.h).toFixed(1)+'px)';scrim.style.opacity=Math.min(1,e).toFixed(3);
+    stage.style.transform='scale('+(1-.14*Math.min(1,e)).toFixed(4)+')';stage.style.opacity=(1-.35*Math.min(1,e)).toFixed(3)}
+  function end(){if(!Q)return;var q=Q;Q=null;var go=q.p>TH||(q.p>.12&&q.v<-.004);
+    sheet.style.transform='';scrim.style.opacity='';scrim.style.transition='';stage.style.transition='transform .55s var(--spring),opacity .4s var(--ease)';stage.style.transform='';stage.style.opacity='';
+    sheet.offsetWidth;sheet.classList.remove('drag');if(go)haptic(10);else close()}
+  sc.addEventListener('touchstart',function(e){if(e.touches.length===2&&!busy()){Q={d0:dist(e.touches),p:0,v:0,t:performance.now(),started:false};e.preventDefault()}},{passive:false});
+  sc.addEventListener('touchmove',function(e){if(!Q)return;if(e.touches.length!==2)return;e.preventDefault();var d=dist(e.touches),p=(1-d/Q.d0)/.42,t=performance.now();
+    if(!Q.started){if(p<.04)return;Q.started=true;begin()}Q.v=(d-(Q.ld||d))/Math.max(1,t-Q.t)/Q.d0;Q.ld=d;Q.t=t;paint(Math.min(1.08,p))},{passive:false});
+  function te(e){if(Q&&e.touches.length<2){if(Q.started)end();else Q=null}}
+  sc.addEventListener('touchend',te);sc.addEventListener('touchcancel',te);
+  var W=null,wt=0;sc.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();if(busy()&&!Q)return;
+    if(!Q){if(e.deltaY<=0)return;Q={p:0,v:0,started:true};begin()}clearTimeout(wt);paint(Math.max(0,Math.min(1.08,Q.p+e.deltaY/140)));wt=setTimeout(end,160)},{passive:false})})();
 /* 설정 */
 $('#menuB').addEventListener('click',function(){openTrips()});
 function tripSum(t){var n=tripPlaces(t).length,ds=DAYS.map(function(d){return t.days[d.id].length}),tot=ds.reduce(function(a,b){return a+b},0);
@@ -1681,8 +1699,9 @@ addEventListener('resize',function(){var c=Math.max(cur,0);size();sc.scrollTop=c
 boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();layout();setSeg(mode==='place'?'place':deck[cur].day)});
 })();
 
-(function(){var g=document.querySelector('.dock>.dgrp'),r=document.getElementById('bRead');if(!g||!r)return;
-  var L=document.createElement('div');L.className='dgrp glass l';L.appendChild(r);g.classList.add('r');g.parentNode.insertBefore(L,g)})();
+(function(){var dk=document.querySelector('.dock'),g=dk&&dk.querySelector('.dgrp'),r=document.getElementById('bRead'),n=document.getElementById('bNote'),l=document.getElementById('bList'),d=document.getElementById('tripB');if(!g||!r||!n||!d)return;
+  var B=document.createElement('div');B.className='dbar glass';d.classList.remove('glass');B.appendChild(r);B.appendChild(d);B.appendChild(n);
+  if(l)l.remove();g.remove();dk.insertBefore(B,dk.firstChild)})();
 </script>
 </body>
 </html>
