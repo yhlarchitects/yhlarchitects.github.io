@@ -587,6 +587,18 @@ html[data-theme=dark]{--lg-f1:rgba(255,255,255,.13);--lg-f2:rgba(255,255,255,.03
 html:not([data-theme=cobalt]) :is(.dock .dbar.glass,#menuB,.dw-l,.dw-sw,.chips button:not([aria-pressed=true])){background:linear-gradient(180deg,var(--lg-f1),var(--lg-f2))!important;
   -webkit-backdrop-filter:blur(18px) saturate(1.9)!important;backdrop-filter:blur(18px) saturate(1.9)!important;border:1px solid var(--lg-b)!important;
   box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 1px var(--lg-lo),0 0 0 .5px var(--lg-ln),0 8px 24px -6px var(--lg-sh)!important}
+/* 아이콘 한 가족: SF Symbols Regular처럼 화면 두께 1.5px, 크기 22px로 통일 */
+:is(#menuB,.dw-b,.dbar>button,#rfX,#pbX,#mIn,#mOut) svg{width:22px!important;height:22px!important}
+:is(#menuB,.dw-b,.dbar>button,#rfX,#pbX,#mIn,#mOut) svg :is(path,circle,rect,line,polyline){stroke-width:1.5px;vector-effect:non-scaling-stroke}
+/* 날짜 창: 안쪽 흰 판을 걷고 바깥 유리에 렌즈 하이라이트 */
+#seg.st-apple .dw-box{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not([data-theme=cobalt]) .dw-l{background:radial-gradient(90% 70% at 28% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 62%),linear-gradient(180deg,var(--lg-f1),var(--lg-f2))!important}
+html[data-theme=cobalt] .dw-l{background:radial-gradient(90% 70% at 28% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),var(--glass)!important}
+html:is([data-theme=dark]) .dw-l{background:radial-gradient(90% 70% at 28% 0%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%),linear-gradient(180deg,var(--lg-f1),var(--lg-f2))!important}
+/* 달력: 아래 흐림 층을 달력 위로 올려 주소창 위부터 끊김 없이 흐려지게 */
+html.calfull .fb{opacity:1!important;z-index:55}
+/* 제목을 누르면 VIA 메뉴로 */
+header h1{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none}
 /* 애플 워치 판 다이얼: 검은 화면 알약, 흰 눈금, 주황 바늘, 둥근 글꼴 */
 html[data-dw=apple] .dbar>.dial{height:40px;margin:0 3px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22))!important;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.85),inset 0 -1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.08)!important}
 html[data-dw=apple] .dial .dl-in{bottom:15px}
@@ -1900,6 +1912,18 @@ boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(functio
 (function(){var dk=document.querySelector('.dock'),g=dk&&dk.querySelector('.dgrp'),r=document.getElementById('bRead'),n=document.getElementById('bNote'),l=document.getElementById('bList'),d=document.getElementById('tripB');if(!g||!r||!n||!d)return;
   var B=document.createElement('div');B.className='dbar glass';d.classList.remove('glass');B.appendChild(r);B.appendChild(d);B.appendChild(n);
   if(l)l.remove();g.remove();dk.insertBefore(B,dk.firstChild)})();
+/* SF 결 아이콘: book · tray */
+(function(){var A='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">',
+  r=document.getElementById('bRead'),n=document.getElementById('bNote');
+  if(r){var o=r.querySelector('svg');if(o)o.outerHTML=A+'<path d="M12 6.6C9.8 5.1 6.9 4.6 3.5 5.1v13.2c3.4-.5 6.3 0 8.5 1.5 2.2-1.5 5.1-2 8.5-1.5V5.1C17.1 4.6 14.2 5.1 12 6.6z"/><path d="M12 6.6v13.2"/></svg>'}
+  if(n){var o2=n.querySelector('svg');if(o2)o2.outerHTML=A+'<path d="M3.5 13.5l2.6-7.2A2 2 0 0 1 8 5h8a2 2 0 0 1 1.9 1.3l2.6 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H8a4 4 0 0 0 8 0h4.5"/></svg>'}})();
+/* 제목 → VIA 메뉴: 앱이 카드 크기로 줄어들며 넘어간다 */
+(function(){var h=document.querySelector('header h1');if(!h)return;var A=null;
+  h.addEventListener('click',function(){if(A)return;try{haptic(8)}catch(_){}var b=document.body,dk=matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.style.background=dk?'#000':'#d8d8de';b.style.transformOrigin='50% 46%';
+    A=b.animate([{transform:'scale(1)',borderRadius:'0px'},{transform:'scale(.86)',borderRadius:'44px',opacity:1,offset:.75},{transform:'scale(.82)',borderRadius:'48px',opacity:.85}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    A.onfinish=function(){location.href='/via/?from=budapest2'}});
+  addEventListener('pageshow',function(){if(A){A.cancel();A=null;document.documentElement.style.background=''}})})();
 </script>
 </body>
 </html>
