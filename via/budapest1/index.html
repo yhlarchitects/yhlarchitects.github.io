@@ -874,6 +874,23 @@ html #chips button:not([aria-pressed=true]){background:color-mix(in srgb,color-m
 .offr small{font-size:12.5px;line-height:1.4;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
+<style id="v2Css">
+/* v2 원판: 예전 여행 원판(#tripB)은 숨기고 같은 생김새의 원판(#dayD)을 그 자리에 둔다 */
+html.disc .dbar>#tripB{display:none!important}
+html.disc .dbar>#dayD.dial{flex:none!important;width:216px!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden;perspective:420px;touch-action:none;position:relative;cursor:grab;outline:none}
+#dayD .dk-lb{font-size:12.5px}
+#dayD .dk-lb.red{color:#ff3b30!important}
+#dayD .dk-lb.on{font-size:13px}
+#dayD:focus-visible .dk-face{outline:2px solid var(--aw-o);outline-offset:-3px}
+/* v2 준비·장소·담음: 머리글 오른쪽 위에서 원판 바로 위 가운데로 */
+html.disc .dock{flex-direction:column;align-items:center}
+html.disc .dock>.dw-sw{flex-direction:row;pointer-events:auto;height:44px;padding:4px;gap:2px;margin:0 0 2px;color:inherit}
+/* v2 설정 단추: 오른쪽 위(드물게 쓰는 일) */
+html.disc .hd-r #menuB{display:grid!important;place-items:center;width:44px;height:44px;border-radius:50%;pointer-events:auto}
+/* v2 장소 갈래는 원판에서 고른다 */
+html.disc #chips{display:none!important}
+</style>
 </head>
 <body>
 <div id="glow" aria-hidden="true"></div>
@@ -2180,6 +2197,61 @@ function boot(){size();var i=nowIndex(),s=window.__pos0;
     i=Math.max(0,Math.min(deck.length-1,s.i|0))}
   POSOK=1;sc.scrollTop=i*SLOT;layout();if(mode!=='plan')onCur();setSeg(mode==='place'?'place':mode==='mine'?'mine':deck[cur].day)}
 addEventListener('resize',function(){var c=Math.max(cur,0);size();sc.scrollTop=c*SLOT;layout();setSeg(mode==='place'?'place':mode==='mine'?'mine':deck[cur].day);if(F.on||F.p){FB=null;mapBox(true);draw()}});
+
+/* v2 원판: 지금 보는 더미 안에서 고르기 */
+var DD={el:null,ctx:'',key:'',L:[],o:0,st:42,drag:false,anim:null,hold:0,ht:0};
+function ddCtx(){return mode==='place'?'place':mode==='mine'?'mine':'plan'}
+function ddStops(c){var W=['일','월','화','수','목','금','토'];
+  if(c==='place')return [{id:'all',t:'전체'}].concat(D.categories.map(function(x){return {id:x.id,t:x.label}}));
+  if(c==='mine')return dialList().map(function(x){return {id:x.id,t:x.name}});
+  return [{id:'pre',t:'준비'}].concat(DAYS.map(function(d){var s=DATE[d.id],dt=s?new Date(s+'T12:00:00'):null,w=dwDate?dwDate(d.id):null;
+    return {id:d.id,t:dt?dt.getDate()+' '+W[dt.getDay()]:d.short,red:!!(w&&w.red)}}))}
+function ddIdx(){var L=DD.L,id=DD.ctx==='place'?cat:DD.ctx==='mine'?TR.cur:(deck[cur]?deck[cur].day:'pre');var i=L.findIndex(function(x){return x.id===id});return i<0?0:i}
+function ddPlanAt(p){var n=deck.length;if(!n)return 0;function s(i){var x=deck[Math.max(0,Math.min(n-1,i))];var k=DD.L.findIndex(function(q){return q.id===x.day});return k<0?0:k}
+  var i0=Math.floor(p),f=p-i0;return s(i0)+(s(i0+1)-s(i0))*Math.max(0,Math.min(1,f))}
+function ddBuild(){var el=DD.el,c=ddCtx(),L=ddStops(c),key=c+'|'+L.map(function(x){return x.id+':'+x.t}).join('|');if(key===DD.key)return false;
+  var was=DD.ctx;DD.key=key;DD.ctx=c;DD.L=L;
+  el.querySelector('.dk-face').innerHTML='<i class="dk-tk"></i><i class="dk-tm"></i>'+L.map(function(x,i){return '<span class="dk-lb'+(x.red?' red':'')+'" style="transform:translate(-50%,-50%) rotate('+(i*DD.st)+'deg) translateY(-100px)">'+esc(x.t)+'</span>'}).join('');
+  el.setAttribute('aria-label',c==='place'?'장소 갈래 고르기':c==='mine'?'여행 고르기':'날짜 고르기');el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',L.length-1);
+  return was!==c}
+function ddPaint(){var el=DD.el;if(!el)return;var f=el.querySelector('.dk-face'),o=DD.o;f.style.transform='rotate('+(-o*DD.st).toFixed(2)+'deg)';
+  el.querySelectorAll('.dk-lb').forEach(function(s,k){var d=Math.abs(k-o);s.style.opacity=Math.max(0,1-d*.62).toFixed(3);s.classList.toggle('on',d<.5)});
+  var i=Math.max(0,Math.min(DD.L.length-1,Math.round(o)));el.setAttribute('aria-valuenow',i);el.setAttribute('aria-valuetext',DD.L[i]?DD.L[i].t:'');
+  var dk=el.closest('.dock'),hh=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top)+(window.DOC?110:0);if(hh>20&&hh!==el._h){el._h=hh;el.querySelector('.dk').style.setProperty('--dkh',hh+'px')}}
+function ddTo(t,ms){if(DD.anim)DD.anim.stop();var o0=DD.o,e=spr(1.2);if(Math.abs(t-o0)<.002){DD.o=t;ddPaint();return}
+  DD.anim=run(ms||320,function(k){DD.o=o0+(t-o0)*e(k);ddPaint()},function(){DD.anim=null;DD.o=t;ddPaint()})}
+function ddSync(){if(!DD.el||DD.drag)return;var sw=ddBuild(),t=ddIdx();
+  if(sw){DD.o=t+(DD.o>t?.9:-.9);ddTo(t,520);return}
+  if(DD.ctx==='plan'&&(DD.hold||DD.anim))return;if(DD.ctx==='plan'){DD.o=ddPlanAt(sc.scrollTop/SLOT);ddPaint();return}
+  if(Math.abs(DD.o-t)>.01)ddTo(t)}
+function ddRelease(){clearTimeout(DD.ht);DD.ht=setTimeout(function(){DD.hold=0;ddSync()},160)}
+function ddGo(i,dir){var L=DD.L;i=Math.max(0,Math.min(L.length-1,i));var x=L[i];if(!x)return;haptic(8);ddTo(i,300);
+  if(DD.ctx==='plan'){DD.hold=1;ddRelease();var b=seg.querySelector('button[data-s="'+x.id+'"]:not(.dw-b)');if(b)b.click();setTimeout(function(){if(DD.hold){DD.hold=0;ddSync()}},2400)}
+  else if(DD.ctx==='place'){if(cat!==x.id){var c=chips.querySelector('button[data-c="'+x.id+'"]');if(c)c.click()}}
+  else if(x.id!==TR.cur)switchTrip(x.id,dir||1)}
+/* 독(.dbar)은 뒤 스크립트가 다시 짜므로 문서를 다 읽은 뒤 붙인다 */
+function ddMount(){var dk=document.querySelector('.dock'),bar=dk&&dk.querySelector('.dbar'),tb=document.getElementById('tripB'),sw=document.querySelector('.dw-sw');if(!bar||!tb||!DISC)return;
+  var el=document.createElement('div');el.className='dial';el.id='dayD';el.setAttribute('role','slider');el.tabIndex=0;
+  el.innerHTML='<div class="dk"><div class="dk-face"></div><i class="dk-bl"></i><i class="dk-bl2"></i><i class="dk-pt"></i></div>';
+  bar.insertBefore(el,tb);DD.el=el;if(sw){dk.insertBefore(sw,bar);requestAnimationFrame(function(){if(DW)dwKnob()})}
+  size();sc.scrollTop=Math.max(cur,0)*SLOT;layout();ddBuild();DD.o=ddIdx();ddPaint();
+  sc.addEventListener('scroll',function(){if(DD.hold){ddRelease();return}if(DD.ctx!=='plan'||DD.drag||DD.anim||SPIN.on)return;DD.o=ddPlanAt(sc.scrollTop/SLOT);ddPaint()},{passive:true});
+  var P=null;
+  el.addEventListener('pointerdown',function(e){if(DD.anim){DD.anim.stop();DD.anim=null}el.setPointerCapture(e.pointerId);P={x:e.clientX,o:DD.o,moved:false,v:0,lx:e.clientX,lt:performance.now(),last:Math.round(DD.o)};DD.drag=true});
+  el.addEventListener('pointermove',function(e){if(!P)return;var dx=e.clientX-P.x;if(!P.moved){if(Math.abs(dx)<6)return;P.moved=true}
+    var n=DD.L.length,o=P.o-dx/44;if(o<0)o*=.3;if(o>n-1)o=n-1+(o-n+1)*.3;DD.o=o;
+    var t=performance.now();P.v=(e.clientX-P.lx)/Math.max(1,t-P.lt);P.lx=e.clientX;P.lt=t;var r=Math.round(o);if(r!==P.last&&r>=0&&r<n){P.last=r;haptic(6)}ddPaint()});
+  function up(e){if(!P)return;var p=P;P=null;DD.drag=false;var i0=ddIdx();
+    if(!p.moved){var r=el.getBoundingClientRect(),k=(e.clientX-r.left)/r.width;
+      if(k<.3)ddGo(i0-1,-1);else if(k>.7)ddGo(i0+1,1);else{haptic(6);if(F.on)flipTo(0);listOpen()}return}
+    var t=Math.round(DD.o-p.v*5);t=Math.max(0,Math.min(DD.L.length-1,t));if(t===i0){ddTo(t,300);return}ddGo(t,t>i0?1:-1)}
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',function(){if(P){P=null;DD.drag=false;ddTo(ddIdx())}});
+  el.addEventListener('keydown',function(e){var i=ddIdx();if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();ddGo(i+1,1)}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();ddGo(i-1,-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();listOpen()}});
+  addEventListener('resize',function(){el._h=0;ddPaint()});
+  var oc=onCur;onCur=function(){oc.apply(this,arguments);ddSync()};
+  var md=mineLabel;mineLabel=function(){md.apply(this,arguments);if(DD.ctx==='mine')ddSync()}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ddMount);else setTimeout(ddMount,0);
 boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();layout();setSeg(mode==='place'?'place':mode==='mine'?'mine':deck[cur].day)});
 })();
 
