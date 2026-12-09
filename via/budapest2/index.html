@@ -613,6 +613,10 @@ html:is([data-theme=cobalt],[data-theme=dark]) body{background:var(--bg)!importa
 .pb-top .t{display:none}
 .pb-top button{width:44px;height:44px}
 .pb-top #pbX{order:-1}
+/* 쪽 번호는 쪽 오른쪽 아래 구석 */
+.pb-fo{left:auto;right:var(--pl);text-align:right}
+/* 책을 펼친 동안에는 화면 위아래 흐림·색 띠가 쪽을 덮지 않게 끈다(책장에서는 그대로) */
+body:has(#rflow.rd-on) .fb,body:has(#rflow.rd-on) #fadeT{opacity:0!important}
 /* 책장(리딩)에서는 위 흐림이 제목을 덮지 않게 상태 표시줄 높이만 */
 body:has(#rflow.on) #fadeT{height:calc(env(safe-area-inset-top,0px) + 6px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important;mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important}
@@ -1995,7 +1999,7 @@ function pr1(v){return Math.round(v*10)/10}function pr4(v){return Math.round(v*1
 function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function pdv(c){var d=document.createElement('div');d.className=c;return d}
 function pbDark(){return /^(dark|cobalt)$/.test(document.documentElement.getAttribute('data-theme')||'')}
-function pbLayout(){var SW=innerWidth,pr=$('#pbProbe').getBoundingClientRect(),top=pr.top+16,bot=pr.bottom-74,A=.6532,
+function pbLayout(){var SW=innerWidth,pr=$('#pbProbe').getBoundingClientRect(),top=pr.top+16,bot=pr.bottom-(window.DOC?74:92),A=.6532,
   pw=Math.min(SW-26,620,(bot-top)*A),ph;pw=Math.round(pw);ph=Math.round(pw/A);
   var x=Math.max(14,Math.round((SW-pw)/2)+4);if(x+pw>SW-9)x=SW-9-pw;var y=Math.round(top+Math.max(0,(bot-top-ph)/2));
   var pl=Math.round(pw*.09),pt=Math.round(ph*.075),pbm=Math.round(ph*.09);
