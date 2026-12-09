@@ -883,7 +883,13 @@ html.disc .dbar>#dayD.dial{flex:none!important;width:216px!important;max-width:n
 h1 .sub .sw{color:var(--aw-o)}h1 .sub b{font-weight:inherit;color:var(--ink)}h1 .sub em{font-style:normal;color:var(--mute)}h1 .sub .sg{display:inline-block;width:.7em}h1 .sub .s2{color:var(--mute)}
 html.disc .dw-sw,html.disc #chips,html.disc #menuB{display:none!important}
 </style>
-<style id="lineTest">
+<style id="v4dCss">
+html.f3d #stage{transform-style:preserve-3d;perspective:none}
+/* 2) 달력은 바탕 판 없이 내용만: 다크·코발트에서 검은 판이 덩어리로 젖혀 보이지 않게, 뒤의 바탕 빛이 그대로 비친다 */
+#cal,html.doc #cal{background:transparent!important;box-shadow:none!important}
+/* 3) 스크롤 막대 자국: 페이지 자체 막대도 숨긴다 */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+</style><style id="lineTest">
 html:is(.ln-b,.ln-c,.ln-d,.ln-e,.ln-f) #dayD{perspective:none!important}
 html:is(.ln-c,.ln-d,.ln-e,.ln-f) #dayD .dk{will-change:auto!important}
 html:is(.ln-d,.ln-e,.ln-f) #dayD :is(.dk-bl,.dk-bl2){display:none!important}
@@ -1596,8 +1602,8 @@ $('#mBack').onclick=function(){flipTo(0)};
 
 /* 뒤집기: 90도 전에는 카드 더미가, 넘으면 지도가 보인다. 놓으면 용수철처럼 붙는다 */
 function setFlip(a){F.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var s=F.s,k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);
-  if(a<90){stage.style.visibility='';stage.style.transform=Math.abs(a)>.05?'perspective(1600px) rotateY('+(s*a).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
-  else{stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
+  if(a<90){stage.style.visibility='';stage.style.transform=(document.documentElement.classList.toggle('f3d',Math.abs(a)>.05),Math.abs(a)>.05)?'perspective(1100px) rotateY('+(s*a).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
+  else{document.documentElement.classList.remove('f3d');stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
 function flipTo(t,v){if(t===0&&(F.p>0||root.classList.contains('mapfull'))){F.on=false;mf.style.pointerEvents='none';grow(0,function(){flipTo(0)});return}
   cancelAnimationFrame(F.anim);stage.style.transition='none';
   if(t===180){mapSync(false);sc.style.pointerEvents='none';mf.style.pointerEvents='auto';mf.setAttribute('aria-hidden','false')}
@@ -1786,8 +1792,8 @@ function calBox(p){if(p>=1){calEl.style.left=calEl.style.top=calEl.style.width=c
   calEl.style.left=l.toFixed(1)+'px';calEl.style.top=t.toFixed(1)+'px';calEl.style.width=w.toFixed(1)+'px';calEl.style.height=h.toFixed(1)+'px';
   calEl.style.borderRadius=(24*(1-q)).toFixed(1)+'px'}
 function setCalFlip(a){CF.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);stage.style.transformOrigin='';stage.style.opacity='';
-  if(a<90){stage.style.visibility='';stage.style.transform=Math.abs(a)>.05?'perspective(1600px) rotateY('+a.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
-  else{stage.style.visibility='hidden';calEl.classList.add('show');calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
+  if(a<90){stage.style.visibility='';stage.style.transform=(document.documentElement.classList.toggle('f3d',Math.abs(a)>.05),Math.abs(a)>.05)?'perspective(1100px) rotateY('+a.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
+  else{document.documentElement.classList.remove('f3d');stage.style.visibility='hidden';calEl.classList.add('show');calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
 function calFlipTo(t,done){if(CF.anim)CF.anim.stop();stage.style.transition='none';var a0=CF.a,e=spr(1.25);
   CF.anim=run(Math.max(380,Math.min(720,Math.abs(t-a0)*3.6)),function(k){setCalFlip(k>=1?t:a0+(t-a0)*e(k))},done)}
 function calGrow(to,done){if(CF.g)CF.g.stop();var p0=CF.p,e=spr(to?.9:.4);
@@ -2308,5 +2314,9 @@ boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(functio
   if(sin)new MutationObserver(function(){if(document.getElementById('offB')&&!busy)have().then(paint)}).observe(sin,{childList:true});
 })();
 </script>
-</body>
+<script>(function(){var x0=0,y0=0,lock=0;
+document.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;lock=0},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)return;var t=e.touches[0],dx=Math.abs(t.clientX-x0),dy=Math.abs(t.clientY-y0);
+  if(!lock&&dx+dy>8){lock=dx>dy*1.2?2:1;if(lock===2){for(var n=e.target;n&&n.nodeType===1;n=n.parentNode){var c=getComputedStyle(n);if(/(auto|scroll)/.test(c.overflowX)&&n.scrollWidth>n.clientWidth+1){lock=1;break}}}}
+  if(lock===2&&e.cancelable)e.preventDefault()},{passive:false,capture:true})})()</script></body>
 </html>
