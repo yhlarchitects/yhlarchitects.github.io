@@ -878,13 +878,22 @@ html.disc .dbar>#dayD.dial{flex:none!important;width:216px!important;max-width:n
 #dayD .dk{top:-24px;height:calc(var(--dkh) + 24px);transform-origin:50% 88px;
   -webkit-mask:linear-gradient(180deg,#000 0,#000 calc(24px + var(--dkh)*.55),rgba(0,0,0,.72) calc(24px + var(--dkh)*.74),rgba(0,0,0,.4) calc(24px + var(--dkh)*.88),rgba(0,0,0,.14) calc(24px + var(--dkh)*.97),transparent calc(24px + var(--dkh)));
   mask:linear-gradient(180deg,#000 0,#000 calc(24px + var(--dkh)*.55),rgba(0,0,0,.72) calc(24px + var(--dkh)*.74),rgba(0,0,0,.4) calc(24px + var(--dkh)*.88),rgba(0,0,0,.14) calc(24px + var(--dkh)*.97),transparent calc(24px + var(--dkh)))}
-#dayD .dk-face{top:30px}#dayD .dk-pt{top:33px}#dayD .dk-bl{top:calc(24px + var(--dkh)*.42)}#dayD .dk-bl2{top:calc(24px + var(--dkh)*.66)}
+#dayD .dk-face{top:30px}#dayD .dk{transform-origin:50% 160px!important}#dayD .dk-pt{top:33px}#dayD .dk-bl{top:calc(24px + var(--dkh)*.42)}#dayD .dk-bl2{top:calc(24px + var(--dkh)*.66)}
 #dayD:focus-visible .dk-face{outline:2px solid var(--aw-o);outline-offset:-3px}
 h1 .sub .sw{color:var(--aw-o)}h1 .sub b{font-weight:inherit;color:var(--ink)}h1 .sub em{font-style:normal;color:var(--mute)}h1 .sub .sg{display:inline-block;width:.7em}h1 .sub .s2{color:var(--mute)}
 html.disc .dw-sw,html.disc #chips,html.disc #menuB{display:none!important}
 </style>
 <style id="v4dCss">
-html.f3d #stage{transform-style:preserve-3d;perspective:none}
+#xDock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 44px);width:0;height:48px;z-index:90;pointer-events:none}
+html.doc #xDock{bottom:auto;top:calc(var(--vh,100vh) - 92px)}
+#xDock button{position:absolute;top:0;left:-24px;width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;margin:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 84%,var(--ink) 16%)!important;color:var(--ink);
+  box-shadow:0 6px 18px rgba(0,0,0,.18),inset 0 0 0 .75px color-mix(in srgb,var(--ink) 14%,transparent)!important;visibility:hidden;opacity:0;pointer-events:none;font:700 22px/1 system-ui;bottom:auto!important;right:auto!important}
+#xDock button.sh{visibility:visible;opacity:1;pointer-events:auto}
+#xDock #pbX{z-index:2}#xDock #pbM,#xDock #pbP{z-index:1}#xDock #pbM{left:-90px}#xDock #pbP{left:42px}
+#xDock button[disabled]{color:color-mix(in srgb,var(--ink) 30%,transparent)}
+#pbA{display:none!important}
+.lbl:has(+#fsl2),#fsl2{display:none!important}
 /* 2) 달력은 바탕 판 없이 내용만: 다크·코발트에서 검은 판이 덩어리로 젖혀 보이지 않게, 뒤의 바탕 빛이 그대로 비친다 */
 #cal,html.doc #cal{background:transparent!important;box-shadow:none!important}
 /* 3) 스크롤 막대 자국: 페이지 자체 막대도 숨긴다 */
@@ -1094,7 +1103,7 @@ function layout(){
     if(i===cur&&pressed)s*=.975;
     el.style.transformOrigin=sg<0?'50% 0':'50% 100%';
     var pre='';if(SPIN.on){var rk=Math.min(a,6),kk=SPIN.ph?Math.max(0,Math.min(1,(SPIN.k-rk*.065)/.56)):Math.max(0,Math.min(1,(SPIN.k-rk*.05)/.62)),th=SPIN.ph?SPIN.dir*SPIN.TH*(1-SPIN.e(kk)):-SPIN.dir*SPIN.TH*kk*kk*(3-2*kk),R=Math.max(innerHeight*1.05,700),dy=R+(sg<0?H/2:-H/2);if(Math.abs(th)>.01)pre='translateY('+dy.toFixed(1)+'px) rotate('+th.toFixed(2)+'deg) translateY('+(-dy).toFixed(1)+'px) '}
-    el.style.transform=pre+(GY&&GY.x?'translateX('+(GY.x*(6+Math.min(a,5)*15)).toFixed(1)+'px) ':'')+'translateY('+(sg*o).toFixed(1)+'px) translateZ('+tz.toFixed(1)+'px) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+s.toFixed(4)+')';
+    el.style.transform=pre+(FA?'translateX('+(-FA*Math.min(a,6)*26).toFixed(1)+'px) ':'')+(GY&&GY.x?'translateX('+(GY.x*(6+Math.min(a,5)*15)).toFixed(1)+'px) ':'')+'translateY('+(sg*o).toFixed(1)+'px) translateZ('+tz.toFixed(1)+'px) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+s.toFixed(4)+')';
     el.style.zIndex=String(1000-Math.round(a*20));var bq=a<1.15?0:SPIN.on?(a<1.6?0:1.5):Math.min(2.5,Math.round((a-1.15)*1.2*4)/4),bf=bq?'blur('+bq+'px)':'';if(el._bf!==bf){el.style.filter=bf;el._bf=bf}
     el.style.opacity=a>5?String(Math.max(0,(6.2-a)/1.2).toFixed(3)):'';
   }
@@ -1425,7 +1434,7 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
 /* 다이얼을 누르면 설정 시트가 위쪽에 붙은 채 위에서 아래로 훑어 내려오고, 빈 곳을 누르면 위로 걷혀 올라간다 */
 var DM={open:0,closing:0};
 /* 원판 젖힘 = 용수철. 누르면 살짝 앞으로 까딱했다가 튕기듯 뒤로 젖혀지고, 손가락으로 끌면 그만큼 따라 젖혀진다 */
-function dkW(){return DISC?document.querySelector('#tripB .dk'):null}
+function dkW(){return DISC?(document.querySelector('#dayD .dk')||document.querySelector('#tripB .dk')):null}
 function dkSet(w,k){w._k=k;w.style.transform='rotateX('+(k*68).toFixed(2)+'deg) translateY('+(Math.max(0,k)*4).toFixed(2)+'px)';w.style.opacity=Math.max(.25,Math.min(1,1-k*.7)).toFixed(3)}
 function dkSpring(w,to,v){cancelAnimationFrame(w._r);var x=w._k||0,lt=performance.now(),K=to?230:430,C=to?15:21;
   function st(n){var dt=Math.min(.032,(n-lt)/1000);lt=n;var a=-K*(x-to)-C*v;v+=a*dt;x+=v*dt;
@@ -1602,8 +1611,8 @@ $('#mBack').onclick=function(){flipTo(0)};
 
 /* 뒤집기: 90도 전에는 카드 더미가, 넘으면 지도가 보인다. 놓으면 용수철처럼 붙는다 */
 function setFlip(a){F.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var s=F.s,k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);
-  if(a<90){stage.style.visibility='';stage.style.transform=(document.documentElement.classList.toggle('f3d',Math.abs(a)>.05),Math.abs(a)>.05)?'perspective(1100px) rotateY('+(s*a).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
-  else{document.documentElement.classList.remove('f3d');stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
+  if(a<90){stage.style.visibility='';stage.style.transform=(FA=Math.abs(a)>.05?Math.sin(a*Math.PI/180):0,layout(),Math.abs(a)>.05)?'perspective(1100px) rotateY('+(s*a).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
+  else{stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
 function flipTo(t,v){if(t===0&&(F.p>0||root.classList.contains('mapfull'))){F.on=false;mf.style.pointerEvents='none';grow(0,function(){flipTo(0)});return}
   cancelAnimationFrame(F.anim);stage.style.transition='none';
   if(t===180){mapSync(false);sc.style.pointerEvents='none';mf.style.pointerEvents='auto';mf.setAttribute('aria-hidden','false')}
@@ -1792,8 +1801,8 @@ function calBox(p){if(p>=1){calEl.style.left=calEl.style.top=calEl.style.width=c
   calEl.style.left=l.toFixed(1)+'px';calEl.style.top=t.toFixed(1)+'px';calEl.style.width=w.toFixed(1)+'px';calEl.style.height=h.toFixed(1)+'px';
   calEl.style.borderRadius=(24*(1-q)).toFixed(1)+'px'}
 function setCalFlip(a){CF.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);stage.style.transformOrigin='';stage.style.opacity='';
-  if(a<90){stage.style.visibility='';stage.style.transform=(document.documentElement.classList.toggle('f3d',Math.abs(a)>.05),Math.abs(a)>.05)?'perspective(1100px) rotateY('+a.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
-  else{document.documentElement.classList.remove('f3d');stage.style.visibility='hidden';calEl.classList.add('show');calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
+  if(a<90){stage.style.visibility='';stage.style.transform=(FA=Math.abs(a)>.05?Math.sin(a*Math.PI/180):0,layout(),Math.abs(a)>.05)?'perspective(1100px) rotateY('+a.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
+  else{stage.style.visibility='hidden';calEl.classList.add('show');calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
 function calFlipTo(t,done){if(CF.anim)CF.anim.stop();stage.style.transition='none';var a0=CF.a,e=spr(1.25);
   CF.anim=run(Math.max(380,Math.min(720,Math.abs(t-a0)*3.6)),function(k){setCalFlip(k>=1?t:a0+(t-a0)*e(k))},done)}
 function calGrow(to,done){if(CF.g)CF.g.stop();var p0=CF.p,e=spr(to?.9:.4);
@@ -2240,7 +2249,7 @@ function ddApply(i){var x=DD.L[i];if(!x||x.id===ddCurId())return;if(SPIN.run){SP
   render();size();sc.scrollTop=(mode==='plan'?Math.max(0,nowIndex()):0)*SLOT;haptic(6);
   if(typeof DW!=='undefined'&&DW){var di=DAYS.findIndex(function(d){return d.id===x.id});if(di>=0){DW.on=true;dwTo(di)}else{DW.on=false;dwPaint()}}}
 function ddLive(o){var n=DD.L.length,c=Math.max(0,Math.min(n-1,o)),r=Math.round(c),g=Math.max(-.5,Math.min(.5,o-r));ddApply(r);
-  SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.min(1,Math.abs(g)*.9);layout();onCur()}
+  SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.pow(Math.min(1,Math.abs(g)*2),1.6);layout();onCur()}
 function ddLiveEnd(){DD.live=0;SPIN.dl=0;SPIN.on=0;SPIN.k=0;layout();onCur()}
 function ddTo(t,ms,live){if(DD.anim)DD.anim.stop();DD.tgt=t;var o0=DD.o,e=spr(1.2);if(live)DD.live=1;
   DD.anim=run(ms||300,function(k){DD.o=o0+(t-o0)*e(k);if(live)ddLive(DD.o);ddPaint()},function(){DD.anim=null;DD.o=t;if(live){ddLive(t);ddLiveEnd()}ddPaint()})}
@@ -2272,6 +2281,26 @@ function ddMount(){var dk=document.querySelector('.dock'),bar=dk&&dk.querySelect
   addEventListener('resize',function(){el._h=0;ddPaint()});
   var oc=onCur;onCur=function(){oc.apply(this,arguments);ddSync()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ddMount);else setTimeout(ddMount,0);
+
+/* v4e X 자리: 책장 X·책 X·-/+를 흐림 층 위 한 자리(#xDock)에 */
+var FA=0;
+function xdMount(){var rf=document.getElementById('rflow'),rx=document.getElementById('rfX'),px=document.getElementById('pbX');if(!rf||!rx||!px||document.getElementById('xDock'))return;
+  var d=document.createElement('div');d.id='xDock';document.body.appendChild(d);
+  var M=document.createElement('button'),P=document.createElement('button');M.id='pbM';P.id='pbP';M.type=P.type='button';M.textContent='−';P.textContent='+';M.setAttribute('aria-label','글자 작게');P.setAttribute('aria-label','글자 크게');
+  d.appendChild(rx);d.appendChild(M);d.appendChild(P);d.appendChild(px);
+  var L=[.9,1,1.12,1.26];function lim(){var k=L.indexOf(RS.fs);M.disabled=k<=0;P.disabled=k<0||k>=L.length-1}
+  function fs(dir){var k=L.indexOf(RS.fs);if(k<0)k=1;var n=Math.max(0,Math.min(L.length-1,k+dir));if(n===k){haptic(4);return}RS.fs=L[n];pfFinishNow();pbLoad(PB.i,PB.v/Math.max(1,PB.n-1));haptic(6);lim()}
+  M.addEventListener('click',function(){fs(-1)});P.addEventListener('click',function(){fs(1)});
+  var st='',tm=0,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function hide(b){b.classList.remove('sh');if(b._an)b._an.cancel()}
+  function pop(b,from,delay){b.classList.add('sh');if(RM||!b.animate)return;
+    b._an=b.animate([{transform:from,opacity:0},{transform:'none',opacity:1,offset:.62},{transform:'translateY(-3px) scale(1.04)',offset:.8},{transform:'none',opacity:1}],{duration:520,delay:delay||0,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}
+  function sync(){var c=rf.classList,n=!c.contains('on')?'':c.contains('rd-full')?'book':c.contains('rd-on')?'busy':'shelf';if(n===st)return;st=n;clearTimeout(tm);
+    [rx,px,M,P].forEach(hide);if(!n||n==='busy')return;
+    tm=setTimeout(function(){if(n==='shelf')pop(rx,'translateY(36px) scale(.6)');
+      else{lim();pop(px,'translateY(36px) scale(.6)');pop(M,'translateX(66px) scale(.4)',300);pop(P,'translateX(-66px) scale(.4)',300)}},n==='shelf'?720:620)}
+  new MutationObserver(sync).observe(rf,{attributes:true,attributeFilter:['class']});sync()}
+document.readyState==='loading'?addEventListener('DOMContentLoaded',function(){setTimeout(xdMount,0)}):setTimeout(xdMount,0);
 boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();layout();setSeg(mode==='place'?'place':mode==='mine'?'mine':deck[cur].day)});
 })();
 
