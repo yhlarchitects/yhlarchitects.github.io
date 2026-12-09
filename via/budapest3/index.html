@@ -601,6 +601,8 @@ html.pwa:is([data-theme=light],[data-theme=pink]) #edgeT,html.pwa.mapfull #edgeT
    코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
 html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
 html:is([data-theme=cobalt],[data-theme=dark]) body{background:var(--bg)!important}
+/* 책장 닫기 단추: 아래 가운데(엄지가 닿는 자리). 아래 가장자리 흐림 위로 띄운다 */
+#rflow .rf-x{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 44px);margin:0 0 0 -24px;width:48px;height:48px;z-index:6}
 /* 책장(리딩)에서는 위 흐림이 제목을 덮지 않게 상태 표시줄 높이만 */
 body:has(#rflow.on) #fadeT{height:calc(env(safe-area-inset-top,0px) + 6px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important;mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important}
