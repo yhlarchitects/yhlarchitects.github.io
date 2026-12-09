@@ -875,6 +875,10 @@ html.disc .dbar>#tripB{display:none!important}
 html.disc .dbar>#dayD.dial{flex:none!important;width:216px!important;max-width:none!important;height:64px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;perspective:420px;touch-action:none;position:relative;outline:none}
 #dayD .dk-lb.red{color:#ff3b30!important}
+#dayD .dk{top:-24px;height:calc(var(--dkh) + 24px);transform-origin:50% 88px;
+  -webkit-mask:linear-gradient(180deg,#000 0,#000 calc(24px + var(--dkh)*.55),rgba(0,0,0,.72) calc(24px + var(--dkh)*.74),rgba(0,0,0,.4) calc(24px + var(--dkh)*.88),rgba(0,0,0,.14) calc(24px + var(--dkh)*.97),transparent calc(24px + var(--dkh)));
+  mask:linear-gradient(180deg,#000 0,#000 calc(24px + var(--dkh)*.55),rgba(0,0,0,.72) calc(24px + var(--dkh)*.74),rgba(0,0,0,.4) calc(24px + var(--dkh)*.88),rgba(0,0,0,.14) calc(24px + var(--dkh)*.97),transparent calc(24px + var(--dkh)))}
+#dayD .dk-face{top:30px}#dayD .dk-pt{top:33px}#dayD .dk-bl{top:calc(24px + var(--dkh)*.42)}#dayD .dk-bl2{top:calc(24px + var(--dkh)*.66)}
 #dayD:focus-visible .dk-face{outline:2px solid var(--aw-o);outline-offset:-3px}
 h1 .sub .sw{color:var(--aw-o)}h1 .sub b{font-weight:inherit;color:var(--ink)}h1 .sub em{font-style:normal;color:var(--mute)}h1 .sub .sg{display:inline-block;width:.7em}h1 .sub .s2{color:var(--mute)}
 html.disc .dw-sw,html.disc #chips,html.disc #menuB{display:none!important}
@@ -2230,7 +2234,7 @@ function ddApply(i){var x=DD.L[i];if(!x||x.id===ddCurId())return;if(SPIN.run){SP
   render();size();sc.scrollTop=(mode==='plan'?Math.max(0,nowIndex()):0)*SLOT;haptic(6);
   if(typeof DW!=='undefined'&&DW){var di=DAYS.findIndex(function(d){return d.id===x.id});if(di>=0){DW.on=true;dwTo(di)}else{DW.on=false;dwPaint()}}}
 function ddLive(o){var n=DD.L.length,c=Math.max(0,Math.min(n-1,o)),r=Math.round(c),g=Math.max(-.5,Math.min(.5,o-r));ddApply(r);
-  SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.abs(g)*.62;layout();onCur()}
+  SPIN.dl=1;SPIN.on=1;SPIN.ph=0;SPIN.dir=g>=0?1:-1;SPIN.k=Math.min(1,Math.abs(g)*.9);layout();onCur()}
 function ddLiveEnd(){DD.live=0;SPIN.dl=0;SPIN.on=0;SPIN.k=0;layout();onCur()}
 function ddTo(t,ms,live){if(DD.anim)DD.anim.stop();DD.tgt=t;var o0=DD.o,e=spr(1.2);if(live)DD.live=1;
   DD.anim=run(ms||300,function(k){DD.o=o0+(t-o0)*e(k);if(live)ddLive(DD.o);ddPaint()},function(){DD.anim=null;DD.o=t;if(live){ddLive(t);ddLiveEnd()}ddPaint()})}
@@ -2255,6 +2259,7 @@ function ddMount(){var dk=document.querySelector('.dock'),bar=dk&&dk.querySelect
   function up(e){if(!P)return;var p=P;P=null;DD.drag=false;var i0=ddIdx();
     if(!p.moved){var r=el.getBoundingClientRect(),k=(e.clientX-r.left)/r.width;if(k<.3)ddGo(i0-1);else if(k>.7)ddGo(i0+1);else{haptic(6);ddTo(i0,200,true);openTrips()}return}
     ddGo(Math.round(DD.o-p.v*4))}
+  ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','wheel','click','dblclick'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()},t.indexOf('touch')===0||t==='wheel'?{passive:true}:false)});
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',function(){if(P){P=null;DD.drag=false;ddGo(ddIdx())}});
   el.addEventListener('keydown',function(e){var i=ddIdx(),K=e.key;if(K==='ArrowRight'||K==='ArrowDown'){e.preventDefault();e.stopPropagation();ddGo(i+1)}
     else if(K==='ArrowLeft'||K==='ArrowUp'){e.preventDefault();e.stopPropagation();ddGo(i-1)}else if(K==='Enter'||K===' '){e.preventDefault();openTrips()}});
