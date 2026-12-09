@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="x-tc" content="#f2f2f7" id="tc">
+<meta name="theme-color" content="#f2f2f7" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Budapest">
@@ -576,9 +576,6 @@ html[data-theme=pink] #glow{display:none}
 /* 화면 맨 위·맨 아래 가장자리: Safari는 상태 표시줄과 주소창 자리를 페이지 뿌리 색으로 칠한다.
    어떤 화면이든(지도·설정 시트·원판) 그 색으로 흐려지며 닿게 해서 경계 줄이 생기지 않게 */
 html{--edge:var(--bg)}
-/* 뿌리를 화면 높이 100%·넘침 잘라냄으로 묶으면 Safari가 페이지 끝을 주소창 위로 보고 그 아래(주소창·상태 표시줄 자리)를 단색으로 채운다.
-   묶음을 풀어 고정 요소(지도·원판)가 주소창 유리 뒤까지 그려지게. 화면 요소는 모두 고정이라 페이지는 스크롤되지 않는다 */
-html,body{height:auto!important;min-height:0!important;overflow:visible!important}
 html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
 #edgeT,#edgeB{position:fixed;left:0;right:0;pointer-events:none;background:var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #edgeT{top:0;z-index:80;height:calc(env(safe-area-inset-top,0px) + 26px);
@@ -589,15 +586,6 @@ html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
   mask:linear-gradient(0deg,#000 0,#000 env(safe-area-inset-bottom,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-bottom,0px) + 7px),rgba(0,0,0,.22) calc(env(safe-area-inset-bottom,0px) + 18px),transparent)}
 body:has(.scrim.on) #edgeB,body:has(#rflow.on) #edgeB{z-index:80}
 body:has(#rflow.on) #edgeT{height:calc(env(safe-area-inset-top,0px) + 8px)}
-/* Safari 26은 위아래 끝에 붙은 고정 요소에 단색 바탕이 있으면 그 색으로 상태 표시줄·주소창 자리를 칠하고 그 밑은 그리지 않는다.
-   단색 대신 같은 색의 그림(그라데이션)으로 칠하면 막대가 투명해져 지도·원판이 주소창 유리 뒤까지 비친다 */
-#fadeT{background:linear-gradient(var(--edge),var(--edge))!important}
-#edgeT,#edgeB{background:linear-gradient(var(--edge),var(--edge))!important}
-.fb{background:linear-gradient(var(--bg),var(--bg))!important}
-#cal{background:linear-gradient(var(--bg),var(--bg))!important}
-#mapF{background:linear-gradient(#e5e5ea,#e5e5ea)!important}
-html:is([data-theme=dark],[data-theme=cobalt]) #mapF{background:linear-gradient(#1b1b1d,#1b1b1d)!important}
-html.mapfull #mapF{background:linear-gradient(var(--bg),var(--bg))!important}
 /* 지도 전체화면: Safari 탭에서는 상태 표시줄·주소창 뒤로 지도를 그릴 수 없다(진단 v1~v16, 2026-12).
    대신 지도 안쪽 위아래 끝에서 지도가 흐려지며 막대 색으로 녹아들게 — 경계 줄 없이. 지도 단추·장소 띠(z3)는 흐림 위에 */
 html.mapfull #fadeT,html.mapfull #edgeT,html.mapfull #edgeB{opacity:0!important}
