@@ -984,7 +984,7 @@ function layout(){
     el.style.transformOrigin=sg<0?'50% 0':'50% 100%';
     var pre='';if(SPIN.on){var rk=Math.min(a,6),kk=SPIN.ph?Math.max(0,Math.min(1,(SPIN.k-rk*.065)/.56)):Math.max(0,Math.min(1,(SPIN.k-rk*.05)/.62)),th=SPIN.ph?SPIN.dir*SPIN.TH*(1-SPIN.e(kk)):-SPIN.dir*SPIN.TH*kk*kk*(3-2*kk),R=Math.max(innerHeight*1.05,700),dy=R+(sg<0?H/2:-H/2);if(Math.abs(th)>.01)pre='translateY('+dy.toFixed(1)+'px) rotate('+th.toFixed(2)+'deg) translateY('+(-dy).toFixed(1)+'px) '}
     el.style.transform=pre+'translateY('+(sg*o).toFixed(1)+'px) translateZ('+tz.toFixed(1)+'px) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) scale('+s.toFixed(4)+')';
-    el.style.zIndex=String(1000-Math.round(a*20));var bq=a<1.15?0:SPIN.on?Math.min(2,Math.round((Math.min(a,6)-1.15)*1.2)):Math.min(2.5,Math.round((a-1.15)*1.2*4)/4),bf=bq?'blur('+bq+'px)':'';if(el._bf!==bf){el.style.filter=bf;el._bf=bf}
+    el.style.zIndex=String(1000-Math.round(a*20));var bq=a<1.15?0:SPIN.on?(a<1.6?0:1.5):Math.min(2.5,Math.round((a-1.15)*1.2*4)/4),bf=bq?'blur('+bq+'px)':'';if(el._bf!==bf){el.style.filter=bf;el._bf=bf}
     el.style.opacity=a>5?String(Math.max(0,(6.2-a)/1.2).toFixed(3)):'';
   }
   if(DW)dwDeck(p);var c=Math.round(p);if(c<0)c=0;if(c>cards.length-1)c=cards.length-1;
@@ -1326,12 +1326,18 @@ function dialBack(){if(!DM.open||DM.closing)return false;
   var an=sheet.animate([{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'},{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-8px)'}],{duration:280,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
   an.onfinish=function(){DM.open=0;sheet.classList.add('drag');close();sheet.offsetWidth;an.cancel();requestAnimationFrame(function(){sheet.classList.remove('drag');DM.closing=0})};
   return true}
-/* 폰을 좌우로 기울이면 카드 더미의 소실점이 따라 움직인다(시점만 옮겨 카드별 계산 없음). iOS는 첫 터치 때 동작 센서 허락을 한 번 묻는다 */
-var GY={x:0,t:0,r:0,on:0};
-function gyStep(){GY.x+=(GY.t-GY.x)*.14;stage.style.perspectiveOrigin=(50+GY.x*22).toFixed(2)+'% 50%';
-  if(Math.abs(GY.t-GY.x)>.002)GY.r=requestAnimationFrame(gyStep);else GY.r=0}
-function gyOn(){if(GY.on)return;GY.on=1;addEventListener('deviceorientation',function(e){if(e.gamma==null||document.hidden)return;
-  var g=e.gamma,b=e.beta||0;if(Math.abs(b)>90)g=-g;GY.t=Math.max(-1,Math.min(1,g/28));if(!GY.r)GY.r=requestAnimationFrame(gyStep)})}
+/* 폰을 좌우로 기울이면 카드 더미의 소실점이 따라 움직인다(시점만 옮겨 카드별 계산 없음). iOS는 첫 터치 때 동작 센서 허락을 한 번 묻는다.
+   가볍게: 손 떨림(약 1도 미만)은 무시, 손가락이 닿아 있거나 카드가 날거나 뒤집히는 동안은 쉰다, 멈추면 루프도 멈춘다 */
+var GY={x:0,t:0,r:0,on:0,td:0};
+function gyBusy(){return GY.td||SPIN.on||(typeof F!=='undefined'&&(F.a||F.on))||sheet.classList.contains('on')||document.hidden}
+function gyStep(){GY.r=0;if(gyBusy())return;GY.x+=(GY.t-GY.x)*.16;stage.style.perspectiveOrigin=(50+GY.x*22).toFixed(1)+'% 50%';
+  if(Math.abs(GY.t-GY.x)>.01)GY.r=requestAnimationFrame(gyStep)}
+function gyOn(){if(GY.on)return;GY.on=1;
+  addEventListener('touchstart',function(){GY.td=1},{passive:true});
+  var up=function(e){if(!e.touches||!e.touches.length)GY.td=0};addEventListener('touchend',up,{passive:true});addEventListener('touchcancel',up,{passive:true});
+  addEventListener('deviceorientation',function(e){if(e.gamma==null||gyBusy())return;
+    var g=e.gamma,b=e.beta||0;if(Math.abs(b)>90)g=-g;var t=Math.max(-1,Math.min(1,g/28));
+    if(Math.abs(t-GY.t)<.035)return;GY.t=t;if(!GY.r)GY.r=requestAnimationFrame(gyStep)})}
 (function(){var D=window.DeviceOrientationEvent;if(!D||!matchMedia('(hover:none)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(typeof D.requestPermission!=='function'){gyOn();return}
   var ask=function(){removeEventListener('touchend',ask);try{D.requestPermission().then(function(r){if(r==='granted')gyOn()}).catch(function(){})}catch(e){}};
