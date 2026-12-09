@@ -792,6 +792,51 @@ html.disc .dsub .dw-win.n .dw-it{color:var(--ink)!important}
 html.disc .dsub .dw-win.w .dw-it{color:var(--aw-o)!important}
 html.disc .dsub .dw-gl{display:none}
 </style>
+<style id="docCss">
+html.doc{height:auto!important;min-height:calc(var(--vh,100vh) + 280px)!important;overflow-x:clip!important;overflow-y:visible!important;background:var(--bg)!important}
+html.doc body{position:absolute!important;left:0;right:0;top:100px;height:var(--vh,100vh)!important;min-height:0!important;overflow:visible!important;background:transparent!important}
+html.doc *{overscroll-behavior:contain}
+html.doc #fadeT,html.doc #edgeT,html.doc #edgeB{display:none!important}
+html.doc .fb{bottom:-180px!important;background:none!important}
+html.doc .fb1{height:340px!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 247px,transparent)!important;mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 247px,transparent)!important}
+html.doc .fb2{height:292px!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 223px,transparent)!important;mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 223px,transparent)!important}
+html.doc .fb3{height:240px!important;-webkit-mask-image:linear-gradient(to top,#000 0,#000 193px,rgba(0,0,0,.6) 211px,transparent)!important;mask-image:linear-gradient(to top,#000 0,#000 193px,rgba(0,0,0,.6) 211px,transparent)!important}
+html.doc .scrim,html.doc .cal-scrim{top:-100px!important;bottom:-180px!important;left:0!important;right:0!important}
+html.doc #rflow,html.doc #cal{box-shadow:0 0 0 200px var(--bg)}
+/* 책장 바탕 빛은 상자 안에서 바탕색으로 다 풀려야 위아래 여백(바탕색)과 이어진다: 세로 반지름을 62%에서 50%로 */
+html.doc #rflow{background:radial-gradient(90% 50% at var(--sx,50%) 49%,color-mix(in srgb,var(--sc) 34%,var(--bg)) 0,color-mix(in srgb,var(--sc) 10%,var(--bg)) 55%,var(--bg) 100%)!important}
+html.doc #rflow .rf-x{top:calc(var(--vh,100vh) - 92px)!important;bottom:auto!important}
+/* 바탕 빛: 흐림 필터를 쓴 층은 아이폰에서 화면 위 끝(상태 표시줄 아래)에서 잘렸다(2026-12-09 캡처). 그래서 필터 없이 번지는 그라데이션으로 그리고,
+   상자를 막대 뒤 여백까지 넓힌다. 가로로 넘치지 않으므로 페이지가 옆으로 넓어지지도 않는다 */
+html.doc #glow{left:0!important;top:-100px!important;width:100%!important;height:calc(var(--vh,100vh) + 280px)!important;transform:none!important;filter:none!important;
+  background:radial-gradient(ellipse calc(82vw + 70px) calc(var(--vh,100vh) * .4 + 70px) at 23vw calc(100px + var(--vh,100vh) * .346),color-mix(in srgb,var(--g1) 80%,transparent) 0,color-mix(in srgb,var(--g1) 58%,transparent) 28%,color-mix(in srgb,var(--g1) 32%,transparent) 54%,color-mix(in srgb,var(--g1) 11%,transparent) 78%,transparent 100%),
+    radial-gradient(ellipse calc(88vw + 70px) calc(var(--vh,100vh) * .44 + 70px) at 77vw calc(100px + var(--vh,100vh) * .673),color-mix(in srgb,var(--g2) 80%,transparent) 0,color-mix(in srgb,var(--g2) 58%,transparent) 28%,color-mix(in srgb,var(--g2) 32%,transparent) 54%,color-mix(in srgb,var(--g2) 11%,transparent) 78%,transparent 100%)!important}
+/* 원판 아래 흐림 상자의 좌우 끝이 세로선으로 보이지 않게 옆으로도 풀어 준다 */
+html.doc .dk-bl,html.doc .dk-bl2{-webkit-mask:linear-gradient(180deg,transparent 0,#000 50%),linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg,transparent 0,#000 50%),linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-composite:intersect}
+html.doc #mapF::before,html.doc #mapF::after{display:none!important}
+html.doc .m-top{top:calc(12px + var(--p,0) * 118px)!important}
+html.doc .m-strip{bottom:calc(10px + var(--p,0) * 186px)!important}
+</style>
+<script>
+(function(){var ua=navigator.userAgent,ios=/iP(hone|od|ad)/.test(ua),m=ua.match(/Version\/(\d+)/),st=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+  var on=/[?&]doc=1/.test(location.search)||(ios&&!st&&m&&+m[1]>=26);if(/[?&]doc=0/.test(location.search))on=false;if(!on)return;
+  window.DOC={t:100,b:180};var R=document.documentElement;R.classList.add('doc');
+  function vh(){R.style.setProperty('--vh',innerHeight+'px')}vh();addEventListener('resize',vh);
+  /* 고정 층을 모두 문서 내용(absolute)으로: Safari가 고정 층으로 보지 않아야 막대 뒤까지 그린다 */
+  [].forEach.call(document.styleSheets,function(ss){try{(function walk(rules){[].forEach.call(rules,function(r){
+    if(r.style){if(r.style.position==='fixed')r.style.position='absolute'}else if(r.cssRules)walk(r.cssRules)})})(ss.cssRules)}catch(e){}});
+  try{history.scrollRestoration='manual'}catch(e){}
+  function snap(){if(Math.abs(scrollY-DOC.t)>1)scrollTo(0,DOC.t)}
+  addEventListener('DOMContentLoaded',snap);addEventListener('load',function(){snap();setTimeout(snap,300)});addEventListener('pageshow',snap);
+  var sn=0;addEventListener('scroll',function(){if(!sn){sn=1;requestAnimationFrame(function(){sn=0;snap()})}},{passive:true});
+  /* 페이지 자체는 손으로 밀리지 않게. 안쪽 스크롤 영역(카드 더미·시트·책)은 그대로 */
+  var ok=0;function inner(n){for(;n&&n.nodeType===1&&n!==document.body;n=n.parentNode){var c=getComputedStyle(n);
+    if((/(auto|scroll)/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+1)||(/(auto|scroll)/.test(c.overflowX)&&n.scrollWidth>n.clientWidth+1))return 1}return 0}
+  document.addEventListener('touchstart',function(e){ok=inner(e.target)},{passive:true,capture:true});
+  document.addEventListener('touchmove',function(e){if(!ok&&e.cancelable)e.preventDefault()},{passive:false});
+})();
+</script>
 </head>
 <body>
 <div id="glow" aria-hidden="true"></div>
@@ -960,7 +1005,7 @@ function render(){
 }
 
 /* 크기 */
-var W,H,CY,TOPY,BOTY;
+var W,H,CY,TOPY,BOTY,DXT=0,DXB=0;
 function size(){
   var vw=innerWidth,vh=innerHeight;
   var hb=$('header').getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top;
@@ -969,7 +1014,7 @@ function size(){
   if(H>avail*.56){H=Math.round(avail*.56);W=Math.min(W,Math.round(H/.76))}
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
   root.style.setProperty('--slot',SLOT+'px');
-  TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;
+  TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;DXT=window.DOC?Math.max(0,CY-H/2-ofs(5,TOPY)+DOC.t*.8)/.73:0;DXB=window.DOC?Math.max(0,vh-CY-H/2-ofs(5,BOTY)+DOC.b*.75)/.73:0;
   var sp=2*CY-vh;sc.style.scrollPaddingTop=Math.max(0,sp)+'px';sc.style.scrollPaddingBottom=Math.max(0,-sp)+'px';
 }
 
@@ -982,7 +1027,7 @@ function layout(){
     if(a>6.2){if(el.style.visibility!=='hidden')el.style.visibility='hidden';continue}
     if(el.style.visibility)el.style.visibility='';
     var room=sg<0?TOPY:BOTY,s=Math.max(.62,1-.075*Math.min(a,1)-.03*Math.max(0,a-1)),
-      o=ofs(a,room),rx=-sg*(Math.min(a,1)*9+Math.max(0,a-1)*2.4),rz=JIT[i]*Math.min(a,1)+(GY&&GY.x?GY.x*Math.min(a,4)*1.6:0),tz=-Math.min(a,1)*30-Math.max(0,a-1)*14;
+      o=ofs(a,room)+(a>1?(sg<0?DXT:DXB)*Math.pow(Math.min(1,(a-1)/5),1.4):0),rx=-sg*(Math.min(a,1)*9+Math.max(0,a-1)*2.4),rz=JIT[i]*Math.min(a,1)+(GY&&GY.x?GY.x*Math.min(a,4)*1.6:0),tz=-Math.min(a,1)*30-Math.max(0,a-1)*14;
     if(i===cur&&pressed)s*=.975;
     el.style.transformOrigin=sg<0?'50% 0':'50% 100%';
     var pre='';if(SPIN.on){var rk=Math.min(a,6),kk=SPIN.ph?Math.max(0,Math.min(1,(SPIN.k-rk*.065)/.56)):Math.max(0,Math.min(1,(SPIN.k-rk*.05)/.62)),th=SPIN.ph?SPIN.dir*SPIN.TH*(1-SPIN.e(kk)):-SPIN.dir*SPIN.TH*kk*kk*(3-2*kk),R=Math.max(innerHeight*1.05,700),dy=R+(sg<0?H/2:-H/2);if(Math.abs(th)>.01)pre='translateY('+dy.toFixed(1)+'px) rotate('+th.toFixed(2)+'deg) translateY('+(-dy).toFixed(1)+'px) '}
@@ -1401,7 +1446,7 @@ function frameBox(){var hb=$('header').getBoundingClientRect().bottom,db=innerHe
 var FB=null;
 function mapBox(keep){var f=FB&&keep?FB:(FB=frameBox()),p=F.p,S=256*Math.pow(2,M.z),
   ox=M.x-(M.l+M.w/2)/S,oy=M.y-(M.t+M.h/2)/S,
-  l=f.l*(1-p),t=f.t*(1-p),w=f.w+(innerWidth-f.w)*p,h=f.h+(innerHeight-f.h)*p;
+  l=f.l*(1-p),t=f.t*(1-p)-(window.DOC?DOC.t*Math.max(0,p):0),w=f.w+(innerWidth-f.w)*p,h=f.h+(innerHeight-f.h)*p+(window.DOC?(DOC.t+DOC.b)*Math.max(0,p):0);
   mf.style.left=l.toFixed(1)+'px';mf.style.top=t.toFixed(1)+'px';mf.style.width=w.toFixed(1)+'px';mf.style.height=h.toFixed(1)+'px';
   mf.style.borderRadius=(24*(1-Math.min(1,Math.max(0,p)))).toFixed(1)+'px';mf.style.setProperty('--p',Math.max(0,p).toFixed(3));
   if(keep&&M.w){M.x=ox+(l+w/2)/S;M.y=oy+(t+h/2)/S}M.l=l;M.t=t;M.w=w;M.h=h}
@@ -1794,7 +1839,7 @@ function discPaint(){var el=document.getElementById('tripB');if(!el)return;var L
     el.appendChild(w);el._f=w.querySelector('.dk-face');el._lb=[].slice.call(w.querySelectorAll('.dk-lb'))}
   el._f.style.transform='rotate('+(-DL.o*DK.st).toFixed(2)+'deg)';
   /* 원판이 화면 아래 끝(주소창 바로 위)에서 다 흐려져 사라지도록, 다이얼 위 끝부터 화면 끝까지의 길이를 잰다 */
-  var dk=el.closest('.dock'),hh=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top);if(hh>20&&hh!==el._h){el._h=hh;el.querySelector('.dk').style.setProperty('--dkh',hh+'px')}
+  var dk=el.closest('.dock'),hh=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top)+(window.DOC?110:0);if(hh>20&&hh!==el._h){el._h=hh;el.querySelector('.dk').style.setProperty('--dkh',hh+'px')}
   el._lb.forEach(function(s,k){var d=Math.abs(k-DL.o);s.style.opacity=Math.max(0,1-d*.62).toFixed(3);s.classList.toggle('on',d<.5)})}
 function dialDeck(){if(!DL||mode==='place')return;var L=dialList();if(L.length<2)return;
   if(!DL.drag&&DS.s==null)return;
