@@ -568,15 +568,15 @@ html:is([data-theme=dark],[data-theme=cobalt]) :is(#seg.st-apple .dw-box,html[da
 .dw-b svg{width:20px;height:20px}
 .dw-k{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.22))!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.85),inset 0 -1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.08)!important}
 html:is([data-theme=dark],[data-theme=cobalt]) .dw-k{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),0 2px 10px rgba(0,0,0,.18)!important}
-/* 위 가장자리: 라이트·핑크는 바탕색 흐림. 코발트·다크는 늘 검정(상태 표시줄 색도 검정으로 맞춤) */
-html:is([data-theme=light],[data-theme=pink]) #fadeT{background:var(--bg);height:calc(env(safe-area-inset-top,0px) + 64px);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+/* 위 가장자리: 모든 테마에서 바탕색 흐림. Safari가 막대를 칠할 때 고를 수 있는 색(html·body 바탕, theme-color, 가장자리 층)을
+   모두 그 테마의 --bg 하나로 맞춘다 → 어느 것을 골라도 막대와 화면 사이에 선이 생기지 않는다(2026-12-09) */
+#fadeT{background:var(--bg);height:calc(env(safe-area-inset-top,0px) + 64px);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent);
   mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.7) calc(env(safe-area-inset-top,0px) + 14px),rgba(0,0,0,.3) calc(env(safe-area-inset-top,0px) + 38px),transparent)}
 html[data-theme=pink] #glow{display:none}
 /* 화면 맨 위·맨 아래 가장자리: Safari는 상태 표시줄과 주소창 자리를 페이지 뿌리 색으로 칠한다.
    어떤 화면이든(지도·설정 시트·원판) 그 색으로 흐려지며 닿게 해서 경계 줄이 생기지 않게 */
 html{--edge:var(--bg)}
-html:is([data-theme=cobalt],[data-theme=dark]){--edge:#000}
 #edgeT,#edgeB{position:fixed;left:0;right:0;pointer-events:none;background:var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #edgeT{top:0;z-index:80;height:calc(env(safe-area-inset-top,0px) + 26px);
   -webkit-mask:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),rgba(0,0,0,.62) calc(env(safe-area-inset-top,0px) + 6px),rgba(0,0,0,.22) calc(env(safe-area-inset-top,0px) + 14px),transparent);
@@ -597,10 +597,6 @@ html.pwa.mapfull #mapF::before{display:none}
 html.pwa:is([data-theme=light],[data-theme=pink]) #edgeT,html.pwa.mapfull #edgeT{opacity:1!important;z-index:80;
   height:calc(env(safe-area-inset-top,0px) + 18px);background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.12) env(safe-area-inset-top,0px),rgba(0,0,0,0))!important;
   -webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none}
-/* iOS 26 Safari는 theme-color를 쓰지 않고 페이지 뿌리(html) 바탕색으로 상태 표시줄을 칠한다.
-   코발트·다크는 뿌리만 검정으로 두고 화면 바탕은 body가 칠한다 → 상태 표시줄 검정, 그 아래 검은 그라데이션이 이어진다 */
-html:is([data-theme=cobalt],[data-theme=dark]){background:#000!important}
-html:is([data-theme=cobalt],[data-theme=dark]) body{background:var(--bg)!important}
 /* 책장(리딩)에서는 위 흐림이 제목을 덮지 않게 상태 표시줄 높이만 */
 body:has(#rflow.on) #fadeT{height:calc(env(safe-area-inset-top,0px) + 6px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important;mask-image:linear-gradient(180deg,#000 0,#000 env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 6px))!important}
@@ -1813,7 +1809,7 @@ function slider(el,o){if(!el)return;var v=o.v;
 function fsMount(el){slider(el,{min:.8,max:1.5,step:.02,v:RS.fs||1,on:function(v){RS.fs=+v.toFixed(2);document.querySelectorAll('.rd').forEach(function(r){r.style.setProperty('--rs',RS.fs)})},done:function(){saveRS()}})}
 
 /* 화면 색 */
-function setTheme(t,quiet){var m=THM.filter(function(x){return x.t===t})[0]||THM[0];root.dataset.theme=m.t;$('#tc').content=(m.t==='cobalt'||m.t==='dark')?'#000000':m.c;
+function setTheme(t,quiet){var m=THM.filter(function(x){return x.t===t})[0]||THM[0];root.dataset.theme=m.t;$('#tc').content=m.c;
   if(!quiet)try{localStorage.setItem('to2-theme',m.t)}catch(e){}}
 function tswMount(el){if(!el)return;var n=THM.length;
   el.innerHTML='<span class="th"></span>'+THM.map(function(x){return '<button data-t="'+x.t+'" aria-pressed="'+(root.dataset.theme===x.t)+'"><i style="--sw:'+x.c+'"></i>'+x.n+'</button>'}).join('');
