@@ -1331,7 +1331,7 @@ function dialBack(){if(!DM.open||DM.closing)return false;
   var an=sheet.animate([{clipPath:'inset(0px 0px 0% 0px round 30px)',transform:'none'},{clipPath:'inset(0px 0px 100% 0px round 30px)',transform:'translateY(-8px)'}],{duration:280,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
   an.onfinish=function(){DM.open=0;sheet.classList.add('drag');close();sheet.offsetWidth;an.cancel();requestAnimationFrame(function(){sheet.classList.remove('drag');DM.closing=0})};
   return true}
-/* 폰을 기울이면 카드 더미가 기운 쪽으로 미끄러지듯 펼쳐지고(뒤 카드일수록 더), 책장의 책은 좌우로 돌아서고 앞뒤 기울기에 따라 윗면·아랫면이 보인다.
+/* 폰을 기울이면 카드 더미가 기운 쪽으로 미끄러지듯 펼쳐지고(뒤 카드일수록 더), 책장은 투명한 원형 회전 선반이다: 좌우 기울기는 선반 전체를 살짝 돌리고, 앞뒤 기울기는 선반 전체를 한 덩어리로 숙여 윗면·아랫면이 보인다(책마다 따로 돌리지 않는다).
    iOS는 첫 터치 때 동작 센서 허락을 한 번 묻는다. 가볍게: 2도 미만 변화는 무시, 손가락이 닿아 있거나
    카드가 날거나 뒤집히는 동안은 쉰다, 멈추면 루프도 멈춘다. 앞뒤 기울기는 평소 드는 각도를 천천히 따라가는 기준에서 잰다 */
 var GY={x:0,t:0,y:0,ty:0,r:0,on:0,td:0};
@@ -1896,7 +1896,7 @@ function rfMeasure(){var r=rfSt.getBoundingClientRect(),H=Math.round(Math.min(r.
   BK.step=Math.max(70,(bkHx(0)+bkHx(1)+BK.gap)*.75);
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');rfSt.style.setProperty('--T',T+'px');bkPaint()}
 function bkHx(f){var t=BK.th*f*Math.PI/180;return (BK.T*Math.cos(t)+BK.W*Math.sin(t))/2}
-function bkPaint(){var T=BK.T,W=BK.W,op=BK.open,n=BK.els.length,o=BK.o,X=[];if(!n||!W)return;
+function bkPaint(){var T=BK.T,W=BK.W,op=BK.open,n=BK.els.length,gk=GY?(BK.open>=0?Math.max(0,1-BK.pr*3):1):0,o=BK.o+(gk?GY.x*.45*gk:0),X=[];if(!n||!W)return;
   function F(i){return Math.min(Math.abs(i-o),1)}
   function sp(a,b){return bkHx(F(a))+bkHx(F(b))+BK.gap}
   var i0=Math.max(0,Math.min(n-1,Math.floor(o)));
@@ -1904,7 +1904,7 @@ function bkPaint(){var T=BK.T,W=BK.W,op=BK.open,n=BK.els.length,o=BK.o,X=[];if(!
   for(var j=i0+1;j<n;j++)X[j]=X[j-1]+sp(j-1,j);for(j=i0-1;j>=0;j--)X[j]=X[j+1]-sp(j,j+1);
   BK.els.forEach(function(el,i){var d=i-o,ad=Math.abs(d),bx=el.firstChild,fc=bx.querySelector('.f');
     if(ad>4.2&&i!==op){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}if(el._v!==1){el.style.visibility='';el._v=1}
-    var a=Math.max(-1,Math.min(1,d)),f=Math.min(ad,1),g=Math.max(0,ad-1),x=X[i],y=0,z=-140*f-60*g,ry=90+a*BK.th/* 책등 바깥 */,sc=1,fz=1,cv=0,bz=0,bxr=0;if(GY&&(GY.x||GY.y)){var tk=i===op?Math.max(0,1-BK.pr*3):1;ry+=GY.x*16*tk;x+=GY.x*(14+ad*12)*tk;bxr=GY.y*22*tk}
+    var a=Math.max(-1,Math.min(1,d)),f=Math.min(ad,1),g=Math.max(0,ad-1),x=X[i],y=0,z=-140*f-60*g,ry=90+a*BK.th/* 책등 바깥 */,sc=1,fz=1,cv=0,bz=0,bxr=gk?GY.y*16*gk:0;
     if(i===op){var A=BK.pr,B=BK.pc,Z=BK.pz;/* 펼침 되돌림 */
       ry=BK.cm?90-90*A:90-180*A+90*B;sc=1+(BK.sS-1)*B;sc+=(BK.sZ-sc)*Z;cv=180*B;
       var rr=ry*Math.PI/180,hw=W/2*sc,cx=x*(1-A),cz=z*(1-A)+40*A,
@@ -1915,7 +1915,7 @@ function bkPaint(){var T=BK.T,W=BK.W,op=BK.open,n=BK.els.length,o=BK.o,X=[];if(!
     if(BK.ii<1){/* 리딩 입장 */var kk=BK.outing?Math.max(0,Math.min(1,(BK.ii-Math.min(ad,4)*.07)/.72)):(ad>2.6?1:Math.max(0,Math.min(1,(BK.ii-(i-Math.max(0,Math.ceil(o-2.6)))*.13)/.44))),ek=BK.ie(kk),u=1-ek,sd=d>=0?1:-1;
       if(BK.outing){y+=240*u;z-=300*u;fz*=Math.min(1,kk*2.2)}else{var bo=1-bkB(kk);y-=(innerHeight*.7+160)*bo;bz=sd*(2+Math.min(ad,3)*1.5)*bo;ry+=sd*8*bo;fz*=Math.min(1,kk*6)}}
     var ft='translateZ('+(T/2)+'px) rotateY('+(-cv).toFixed(2)+'deg)';if(fc._t!==ft){fc.style.transform=ft;fc._t=ft}var pq=bx._p||(bx._p=bx.querySelector('.fc.p')),kq=i===op?cv/180:0,pt=kq>0?'translate3d('+(-.02*W*kq).toFixed(1)+'px,0,'+(kq*(T/2-1)).toFixed(1)+'px)':'none';if(pq._t!==pt){pq.style.transform=pt;pq._t=pt}
-    bx.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,'+z.toFixed(1)+'px) rotateZ('+bz.toFixed(2)+'deg) scale('+sc.toFixed(4)+') rotateX('+bxr.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+    bx.style.transform=(bxr?'rotateX('+bxr.toFixed(2)+'deg) ':'')+'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,'+z.toFixed(1)+'px) rotateZ('+bz.toFixed(2)+'deg) scale('+sc.toFixed(4)+') rotateY('+ry.toFixed(2)+'deg)';
     var q=i===op?0:Math.round(Math.min(ad,3)*4)/4,fl=q>0?'blur('+(q*1.5).toFixed(2)+'px) brightness('+(1-.07*q).toFixed(2)+')':'none';
     if(el._f!==fl){el.style.filter=fl;el._f=fl}
     var op1=String(i===op?1:(ad>3.2?Math.max(0,4.2-ad):1)*fz);if(el._o!==op1){el.style.opacity=op1;el._o=op1}
