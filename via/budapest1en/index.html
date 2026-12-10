@@ -528,7 +528,7 @@ html:is([data-theme=dark],[data-theme=cobalt]) #rflow{--paper:color-mix(in srgb,
 .fx-flap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;background:var(--paper);will-change:transform}
 .fx-fs{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;
   background:linear-gradient(90deg,rgba(0,0,0,.2) 0,rgba(0,0,0,.09) 7%,rgba(0,0,0,.035) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.03) 100%)}
-.fx.dk .fx-fs{background:linear-gradient(90deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.11) 7%,rgba(255,255,255,.02) 40%,rgba(255,255,255,.045) 100%)}
+.fx.fxdk .fx-fs{background:linear-gradient(90deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.11) 7%,rgba(255,255,255,.02) 40%,rgba(255,255,255,.045) 100%)}
 .pb-pg.thru{opacity:.07}
 .pb-pg.thru::before{display:none}
 
@@ -1135,7 +1135,9 @@ var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'
 function subRange(){var a=new Date(DATE[DAYS[0].id]+'T12:00:00'),b=new Date(DATE[DAYS[DAYS.length-1].id]+'T12:00:00');
   var n=function(d){return '<b>'+d.getDate()+'</b>'},m=function(d){return ' <em>'+MON[d.getMonth()]+'</em>'};
   return a.getMonth()===b.getMonth()?n(a)+' – '+n(b)+m(b):n(a)+m(a)+' – '+n(b)+m(b)}
-function subHTML(t){return String(t).split(' · ').map(function(x,i){x=String(x);
+var SUBKO={"추천": "Picks", "목욕": "Baths", "건축": "Architecture", "밤": "Night"};
+function subEn(x){x=x.replace(/^여행 (\d+)/,'Trip $1').replace(/ 사본/g,' copy');return SUBKO[x]||x}
+function subHTML(t){return String(t).split(' · ').map(function(x,i){x=subEn(String(x));
   if(/^\d{1,2}\.\d{1,2} ?[-–] ?\d{1,2}\.\d{1,2}$/.test(x))return subRange();
   if(i===0&&/^(D-\d+|D-day|Day \d+|Done)$/.test(x))return '<span class="sw">'+esc(x)+'</span>';
   return i?'<span class="s2">'+esc(x)+'</span>':esc(x)}).join('<i class="sg"></i>')}
@@ -2110,7 +2112,7 @@ function pfCut(pts,nx,ny,k){var out=[],n=pts.length;for(var i=0;i<n;i++){var A=p
   if(da<=0)out.push(A);if((da<=0)!==(db<=0)){var t=da/(da-db);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return out}
 function pfPoly(pts){if(pts.length<3)return PNONE;var s=[];for(var i=0;i<pts.length;i++)s.push(pr1(pts[i][0])+'px '+pr1(pts[i][1])+'px');return 'polygon('+s.join(',')+')'}
 function pfReach(px,py,ax,ay,r){var dx=px-ax,dy=py-ay,l=Math.sqrt(dx*dx+dy*dy);return l>r?[ax+dx*r/l,ay+dy*r/l]:[px,py]}
-function pfBuild(d){var dk=pbDark(),wrap=pdv('fx'+(dk?' dk':'')),sh=pdv('fx-sh'),band=pdv('fx-band'),lb=pdv('fx-leaf'),flap=pdv('fx-flap'),fs=pdv('fx-fs'),inner=pbPage(d.leaf);
+function pfBuild(d){var dk=pbDark(),wrap=pdv('fx'+(dk?' fxdk':'')),sh=pdv('fx-sh'),band=pdv('fx-band'),lb=pdv('fx-leaf'),flap=pdv('fx-flap'),fs=pdv('fx-fs'),inner=pbPage(d.leaf);
   wrap.setAttribute('aria-hidden','true');sh.appendChild(band);wrap.appendChild(sh);wrap.appendChild(lb);lb.appendChild(pbPage(d.leaf));
   inner.classList.add('thru');flap.appendChild(inner);flap.appendChild(fs);flap.style[PCP]=PNONE;wrap.appendChild(flap);
   d.fx={wrap:wrap,band:band,lb:lb,flap:flap,fs:fs,mult:dk?.55:1};pbS.appendChild(wrap)}
