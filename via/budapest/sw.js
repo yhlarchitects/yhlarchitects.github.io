@@ -18,7 +18,7 @@ let trimming=false;async function trim(c){if(trimming)return;trimming=true;try{c
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   if(u.origin===location.origin&&u.pathname.endsWith('/via/budapest/en.html')){e.respondWith(page(q,'en.html'));return}
   if(u.origin===location.origin&&/\/app\d*\.[0-9a-f]{10}\.(css|js)$/.test(u.pathname)){e.respondWith(first(SHELL,q));return}
-  if(q.mode==='navigate'){if(u.origin===location.origin&&u.pathname.startsWith(new URL('./',location.href).pathname))e.respondWith(page(q));return}
+  if(q.mode==='navigate'){if(u.origin===location.origin&&u.pathname.startsWith(new URL('./',location.href).pathname))e.respondWith(page(q,u.pathname.endsWith('/en.html')?'en.html':'./'));return}
   if(u.origin===location.origin&&(u.pathname.indexOf('/via/budapest/images/')>=0||/\/via\/budapest\/(icon-|manifest)/.test(u.pathname))){e.respondWith(first(IMG,q));return}
   if(u.hostname==='cdn.jsdelivr.net'){e.respondWith(first(FONT,q));return}
   if(u.hostname==='tile.openstreetmap.org'){e.respondWith(first(TILE,q,true).catch(()=>fetch(q)));return}});
