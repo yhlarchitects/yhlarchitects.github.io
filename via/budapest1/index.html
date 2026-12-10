@@ -886,11 +886,15 @@ html.disc .dw-sw,html.disc #chips,html.disc #menuB{display:none!important}
 <style id="v4eCss">#stage .card.dmA{backface-visibility:visible;-webkit-backface-visibility:visible}#stage .card.dmB::before{content:"";position:absolute;inset:0;z-index:20;border-radius:inherit;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}#stage .card.dmB::after{opacity:0}</style><style id="v4dCss">
 #xDock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 44px);width:0;height:48px;z-index:90;pointer-events:none}
 html.doc #xDock{bottom:auto;top:calc(var(--vh,100vh) - 92px)}
-#xDock button{position:absolute;top:0;left:-24px;width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;margin:0!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 84%,var(--ink) 16%)!important;color:var(--ink);
-  box-shadow:0 6px 18px rgba(0,0,0,.18),inset 0 0 0 .75px color-mix(in srgb,var(--ink) 14%,transparent)!important;visibility:hidden;opacity:0;pointer-events:none;font:700 22px/1 system-ui;bottom:auto!important;right:auto!important}
+#xDock{height:50px}
+#xDock button{position:absolute;top:0;left:-25px;width:50px;height:50px;border-radius:50%;padding:0;display:grid;place-items:center;margin:0!important;color:var(--ink);
+  background:linear-gradient(180deg,var(--lg-f1,rgba(255,255,255,.2)),var(--lg-f2,rgba(255,255,255,.06)))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.9)!important;backdrop-filter:blur(18px) saturate(1.9)!important;border:1px solid var(--lg-b,rgba(255,255,255,.2))!important;
+  box-shadow:inset 0 1px 0 var(--lg-hi,rgba(255,255,255,.3)),0 0 0 .5px var(--lg-ln,rgba(0,0,0,.1)),0 8px 24px -6px var(--lg-sh,rgba(0,0,0,.3))!important;
+  visibility:hidden;opacity:0;pointer-events:none;bottom:auto!important;right:auto!important;transform-origin:50% 50%}
+#xDock button svg{width:22px!important;height:22px!important;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round}
 #xDock button.sh{visibility:visible;opacity:1;pointer-events:auto}
-#xDock #pbX{z-index:2}#xDock #pbM,#xDock #pbP{z-index:1}#xDock #pbM{left:-90px}#xDock #pbP{left:42px}
+#xDock #pbX{z-index:2}#xDock #pbM,#xDock #pbP{z-index:1}#xDock #pbM{left:-91px}#xDock #pbP{left:41px}
 #xDock button[disabled]{color:color-mix(in srgb,var(--ink) 30%,transparent)}
 #pbA{display:none!important}
 .lbl:has(+#fsl2),#fsl2{display:none!important}
@@ -2287,19 +2291,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var FA=0;
 function xdMount(){var rf=document.getElementById('rflow'),rx=document.getElementById('rfX'),px=document.getElementById('pbX');if(!rf||!rx||!px||document.getElementById('xDock'))return;
   var d=document.createElement('div');d.id='xDock';document.body.appendChild(d);
-  var M=document.createElement('button'),P=document.createElement('button');M.id='pbM';P.id='pbP';M.type=P.type='button';M.textContent='−';P.textContent='+';M.setAttribute('aria-label','글자 작게');P.setAttribute('aria-label','글자 크게');
+  var M=document.createElement('button'),P=document.createElement('button');M.id='pbM';P.id='pbP';M.type=P.type='button';M.innerHTML='<svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg>';P.innerHTML='<svg viewBox="0 0 24 24"><path d="M5.5 12h13M12 5.5v13"/></svg>';M.setAttribute('aria-label','글자 작게');P.setAttribute('aria-label','글자 크게');
   d.appendChild(rx);d.appendChild(M);d.appendChild(P);d.appendChild(px);
   var L=[.9,1,1.12,1.26];function lim(){var k=L.indexOf(RS.fs);M.disabled=k<=0;P.disabled=k<0||k>=L.length-1}
   function fs(dir){var k=L.indexOf(RS.fs);if(k<0)k=1;var n=Math.max(0,Math.min(L.length-1,k+dir));if(n===k){haptic(4);return}RS.fs=L[n];pfFinishNow();pbLoad(PB.i,PB.v/Math.max(1,PB.n-1));haptic(6);lim()}
   M.addEventListener('click',function(){fs(-1)});P.addEventListener('click',function(){fs(1)});
-  var st='',tm=0,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function hide(b){b.classList.remove('sh');if(b._an)b._an.cancel()}
-  function pop(b,from,delay){b.classList.add('sh');if(RM||!b.animate)return;
-    b._an=b.animate([{transform:from,opacity:0},{transform:'none',opacity:1,offset:.62},{transform:'translateY(-3px) scale(1.04)',offset:.8},{transform:'none',opacity:1}],{duration:520,delay:delay||0,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}
-  function sync(){var c=rf.classList,n=!c.contains('on')?'':c.contains('rd-full')?'book':c.contains('rd-on')?'busy':'shelf';if(n===st)return;st=n;clearTimeout(tm);
-    [rx,px,M,P].forEach(hide);if(!n||n==='busy')return;
-    tm=setTimeout(function(){if(n==='shelf')pop(rx,'translateY(36px) scale(.6)');
-      else{lim();pop(px,'translateY(36px) scale(.6)');pop(M,'translateX(66px) scale(.4)',300);pop(P,'translateX(-66px) scale(.4)',300)}},n==='shelf'?720:620)}
+  var st='',tm=0,RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.3,.7,.2,1)';
+  function an(b,k,o){if(b._an)b._an.cancel();if(RM||!b.animate)return null;b._an=b.animate(k,o);return b._an}
+  function off(b){b.classList.remove('sh');if(b._an){b._an.cancel();b._an=null}}
+  /* 쏙 들어감: 살짝 부풀었다가 한 점으로 */
+  function suck(b,done){if(!b.classList.contains('sh')){if(done)done();return}var a=an(b,[{transform:'none',opacity:1},{transform:'scale(1.1)',opacity:1,offset:.3},{transform:'scale(0)',opacity:0}],{duration:280,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
+    if(!a){off(b);if(done)done();return}a.onfinish=function(){off(b);if(done)done()}}
+  /* 쏙 나옴: 한 점에서 튀어나와 출렁이며 자리 */
+  function pop(b,delay){b.classList.add('sh');an(b,[{transform:'scale(0)',opacity:0},{transform:'scale(1.14)',opacity:1,offset:.5},{transform:'scale(.94)',offset:.72},{transform:'scale(1.02)',offset:.88},{transform:'none',opacity:1}],{duration:520,delay:delay||0,easing:EZ,fill:'backwards'})}
+  /* 물방울 갈라짐: X 밑에서 늘어나며 떨어져 나와 둥글게 맺힌다. X는 그 순간 옆으로 눌린다 */
+  function drop(b,dx,delay){b.classList.add('sh');an(b,[{transform:'translateX('+dx+'px) scale(.5)',opacity:1},{transform:'translateX('+(dx*.62).toFixed(0)+'px) scale(1.32,.74)',offset:.32},{transform:'translateX('+(dx*-.08).toFixed(0)+'px) scale(.88,1.1)',offset:.58},{transform:'translateX('+(dx*.03).toFixed(0)+'px) scale(1.04,.97)',offset:.78},{transform:'none',opacity:1}],{duration:620,delay:delay||0,easing:EZ,fill:'backwards'})}
+  function squish(b,delay){if(RM||!b.animate)return;b.animate([{transform:'none'},{transform:'scale(1.16,.86)',offset:.3},{transform:'scale(.95,1.05)',offset:.6},{transform:'none'}],{duration:520,delay:delay||0,easing:EZ,composite:'replace'})}
+  /* 물방울 합쳐짐: -/+가 X 쪽으로 늘어나며 빨려 든다 */
+  function merge(b,dx,done){if(!b.classList.contains('sh')){if(done)done();return}var a=an(b,[{transform:'none',opacity:1},{transform:'translateX('+(dx*.4).toFixed(0)+'px) scale(1.25,.78)',offset:.45},{transform:'translateX('+dx+'px) scale(.4)',opacity:1}],{duration:300,easing:'cubic-bezier(.5,0,.8,.3)',fill:'forwards'});
+    if(!a){off(b);if(done)done();return}a.onfinish=function(){off(b);if(done)done()}}
+  function go(n){if(n===st)return;var was=st;st=n;clearTimeout(tm);
+    if(n==='opening'){suck(rx);return}
+    if(n==='book'){[rx].forEach(off);lim();pop(px);squish(px,560);drop(M,66,560);drop(P,-66,560);return}
+    if(n==='closing'||n==='busy'){var k=0;function d(){if(++k===2)suck(px)}merge(M,66,d);merge(P,-66,d);suck(rx);return}
+    [px,M,P].forEach(off);if(n!=='shelf'){off(rx);return}
+    if(!rx.classList.contains('sh'))tm=setTimeout(function(){pop(rx)},was==='busy'||was==='closing'?560:720)}
+  function sync(){var c=rf.classList;go(!c.contains('on')?'':c.contains('rd-full')?'book':c.contains('rd-on')?'busy':(st==='opening'&&BK.busy)?'opening':'shelf')}
+  var bo=bkOpen;bkOpen=function(i){var b=BK.busy;bo.apply(this,arguments);if(!b&&BK.busy)go('opening')};
   new MutationObserver(sync).observe(rf,{attributes:true,attributeFilter:['class']});sync()}
 document.readyState==='loading'?addEventListener('DOMContentLoaded',function(){setTimeout(xdMount,0)}):setTimeout(xdMount,0);
 boot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){size();layout();setSeg(mode==='place'?'place':mode==='mine'?'mine':deck[cur].day)});
