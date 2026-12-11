@@ -37,7 +37,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add $files
           if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -q -m "Claude 일정: $(git log -1 --format=%s "$SHA")" -m "from $GITHUB_REF_NAME $SHA"
+          git commit -q -m "세네카: $(git log -1 --format=%s "$SHA")" -m "from $GITHUB_REF_NAME $SHA"
           git pull -q --rebase origin main
           git push -q origin HEAD:main
           echo "changed=1" >> "$GITHUB_OUTPUT"

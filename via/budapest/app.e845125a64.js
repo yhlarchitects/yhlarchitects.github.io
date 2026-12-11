@@ -922,18 +922,18 @@ function undoToast(msg,sn){toastEl.innerHTML='<span>'+esc(msg)+'</span><button c
   toastEl.classList.add('on','ask');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on','ask')},4500);
   toastEl.querySelector('.tb').onclick=function(){var t=TR.list.filter(function(x){return x.id===sn.id})[0];if(!t)return;var o=JSON.parse(sn.s);
     Object.keys(o).forEach(function(k){if(k!=='name'&&k!=='rev')t[k]=o[k]});saveTR();haptic();toast('Undone');if(CAL.on)calDraw();refresh()}}
-/* Claude 일정: 같은 폴더의 plan.json(공개 저장소, 클라우드 Claude가 고침)을 「Claude 일정」 여행으로 받는다.
+/* 세네카(집사)의 일정: 같은 폴더의 plan.json(공개 저장소, 클라우드 Claude가 고침)을 「Claude 일정」 여행으로 받는다.
    plan.json 의 rev 가 기기에 받은 판보다 크면 그 여행의 날짜별 일정을 통째로 새로 채운다(그 여행에서 손으로 고친 것은 덮인다). */
 function cloudPull(){if(!window.fetch)return;
   fetch('plan.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(!j||!j.days||!(j.rev>0))return;var t=TR.list.filter(function(x){return x.id==='cloud'})[0],fresh=!t;
+    if(!j||!j.days||!(j.rev>0))return;var t=TR.list.filter(function(x){return x.id==='cloud'})[0],fresh=!t;if(t&&(t.name==='Claude 일정'||t.name==='세네카의 일정')){t.name="Seneca's plan";saveTR();mineLabel()}
     if(t&&(t.rev||0)>=j.rev)return;
     var sn=t&&TR.cur==='cloud'?snapTrip():null;
-    if(!t){t=emptyTrip('cloud','Claude plan');TR.list.unshift(t)}
+    if(!t){t=emptyTrip('cloud',"Seneca's plan");TR.list.unshift(t)}
     t.rev=j.rev;t.arch=false;
     DAYS.forEach(function(d){t.days[d.id]=sortDay((j.days[d.id]||[]).filter(function(it){return it&&(it.h||it.place)&&(!it.place||P[it.place])}))});
     t.pool=(j.pool||[]).filter(function(id){return P[id]});saveTR();
-    var msg=(fresh?'Claude plan added':'Claude updated the plan')+(j.note?' · '+j.note:'');
+    var msg='Seneca · '+(fresh?'Your plan is ready':(j.note||'I have adjusted your plan'));
     if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
   }).catch(function(){})}
 /* 알림은 6초 머문다. 다른 여행을 보고 있으면 「보기」로 바로 Claude 일정으로 */

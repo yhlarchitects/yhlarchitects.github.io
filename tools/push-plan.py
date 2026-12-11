@@ -22,7 +22,7 @@ def send(title, body, url, tag="via-plan"):
 
 
 if sys.argv[1:] == ["--test"]:
-    send("VIA 부다페스트", "시험 알림입니다. 이게 보이면 잠금화면 알림이 됩니다.", "/via/budapest/", "via-test"); sys.exit(0)
+    send("세네카", "시험 편지입니다. 이것이 보이면 제 소식이 잠금화면까지 닿습니다.", "/via/budapest/", "via-test"); sys.exit(0)
 for f in sys.argv[1:]:
     j = json.load(open(f, encoding="utf-8")); url = "/via/%s/" % f.replace("\\", "/").split("/")[-2]
     for _ in range(36):  # 공개가 끝나야 알림을 눌렀을 때 새 일정이 보인다
@@ -34,4 +34,4 @@ for f in sys.argv[1:]:
         time.sleep(10)
     else:
         print("사이트 반영을 확인하지 못했지만 알림은 보냄")
-    send("Claude가 일정을 고쳤습니다", j.get("note") or "눌러서 새 일정을 보세요", url)
+    send("세네카", j.get("note") or "일정을 고쳐 두었습니다. 눌러서 보세요.", url)
