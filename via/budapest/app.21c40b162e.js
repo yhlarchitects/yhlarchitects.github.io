@@ -257,7 +257,7 @@ sc.addEventListener('contextmenu',function(e){e.preventDefault()});
 sc.addEventListener('scroll',function(){if(pressed){pressed=false;if(cards[cur])cards[cur].style.transition=''}},{passive:true});
 sc.addEventListener('pointerup',function(e){var arm=LP.armed;unpress();if(!down)return;if(arm||LP.done){down=null;if(arm&&e.pointerType!=='touch')longPick();if(!arm)LP.done=false;return}var m=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(m>8)return;
   var c=hit(e);if(c<0)return;if(c===cur)open(c);else go(c)});
-document.addEventListener('keydown',function(e){if(sheet.classList.contains('on')){if(e.key==='Escape')close();return}
+document.addEventListener('keydown',function(e){if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(sheet.classList.contains('on')){if(e.key==='Escape')close();return}
   if(e.key==='ArrowRight'&&!F.on){e.preventDefault();calOpen();return}
   if(e.key==='Enter'&&!F.on&&canPick(deck[cur])){e.preventDefault();longPick();return}
   if(e.key==='ArrowLeft'||(e.key==='ArrowRight'&&F.on)){e.preventDefault();if(!F.on)F.s=-1;flipTo(F.on?0:180);return}
@@ -818,7 +818,7 @@ function emptyTap(e){var col=e.target.closest('.cal-col');if(!col)return;var n=D
 function ghost(col,m){if(CAL.ghost)CAL.ghost.el.remove();var g=document.createElement('div');g.className='ghost';g.style.top=yOf(m)+'px';g.style.height=(HR-2)+'px';g.textContent='+';col.appendChild(g);CAL.ghost={el:g,m:m,d:col.dataset.d};
   if(navigator.vibrate)navigator.vibrate(10)}
 var FAN={d:'',m:0,f:''};
-function fanOpen(d,m){FAN.d=d;FAN.m=m;var pool=T().pool;FAN.f=FAN.f||(pool.length?'pool':'all');if(FAN.f==='pool'&&!pool.length)FAN.f='all';fanDraw();
+function fanOpen(d,m){FAN.d=d;FAN.m=m;FAN.draft='';var pool=T().pool;FAN.f=FAN.f||(pool.length?'pool':'all');if(FAN.f==='pool'&&!pool.length)FAN.f='all';fanDraw();
   cScr.classList.add('on');void fan.offsetWidth;fan.classList.add('on');fanDeal()}
 function fanClose(){fan.classList.remove('on');cScr.classList.remove('on');if(CAL.ghost){CAL.ghost.el.remove();CAL.ghost=null}}
 cScr.addEventListener('click',fanClose);
@@ -827,14 +827,15 @@ function fanDraw(){var pool=T().pool,L=FAN.f==='pool'?pool.map(function(id){retu
   fan.innerHTML='<h3>'+esc(dayOf(FAN.d).short)+' · '+hm(FAN.m)+'</h3><p class="hu">Tap a card to add it. You can drag it afterwards.</p>'+
     '<div class="fan-ch">'+ch.map(function(c){return '<button class="glass" data-f="'+c.id+'" aria-pressed="'+(c.id===FAN.f)+'">'+esc(c.label)+'</button>'}).join('')+'</div>'+
     '<div class="fan-row">'+L.map(function(p){var on=isMine(p.id);return '<button class="mc'+(DARKC[p.cat]?' dark':'')+'" style="--c:'+(COL[p.cat]||'#ccc')+'" data-p="'+esc(p.id)+'"><span class="im">'+(p.photo?'<img src="'+IMG+esc(p.photo.f)+'" alt="" loading="lazy">':art(p.id,p.cat))+'</span>'+(on?'<i>✓</i>':'')+'<b>'+esc(p.ko)+'</b><span>'+esc(CAT[p.cat]||'')+' · '+esc(p.area||'')+'</span></button>'}).join('')+'</div>'+
-    '<div class="fan-free"><input id="fanT" maxlength="40" enterkeyhint="done" placeholder="Write your own · e.g. café with a book"><select id="fanDu"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1.5 h</option><option value="120">2 h</option><option value="180">3 h</option></select><button id="fanW">Add</button></div>'+
+    '<div class="fan-free"><input id="fanT" maxlength="40" enterkeyhint="done" aria-label="Write your own" placeholder="Write your own · e.g. café with a book" value="'+esc(FAN.draft||'')+'"><select id="fanDu" aria-label="Length"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1.5 h</option><option value="120">2 h</option><option value="180">3 h</option></select><button id="fanW">Add</button></div>'+
     '<div class="acts"><button class="glass" id="fanX">Close</button></div>';
   fan.querySelectorAll('.fan-ch button').forEach(function(b){b.onclick=function(){FAN.f=b.dataset.f;fanDraw();fanDeal()}});
   fan.querySelectorAll('.mc').forEach(function(b){b.onclick=function(){fanPut(b.dataset.p)}});
   $('#fanX').onclick=fanClose;
   var fw=function(){var v=$('#fanT').value.trim();if(!v){$('#fanT').focus();return}fanWrite(v,+$('#fanDu').value)};
-  $('#fanW').onclick=fw;$('#fanT').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fw()}}}
-function fanWrite(h,du){T().days[FAN.d].push({k:'free',h:h,t:hm(FAN.m),d:du||60});sortAll();saveTR();if(navigator.vibrate)navigator.vibrate([10,40,14]);
+  $('#fanW').onclick=fw;$('#fanT').oninput=function(){FAN.draft=this.value};
+  $('#fanT').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter'){if(e.isComposing||e.keyCode===229)return;e.preventDefault();fw()}}}
+function fanWrite(h,du){FAN.draft='';T().days[FAN.d].push({k:'free',h:h,t:hm(FAN.m),d:du||60});sortAll();saveTR();if(navigator.vibrate)navigator.vibrate([10,40,14]);
   fanClose();calDraw();toast(h+' · '+dayOf(FAN.d).short.slice(0,5)+' '+hm(FAN.m))}
 function fanDeal(){var cs=fan.querySelectorAll('.mc');void fan.offsetWidth;cs.forEach(function(c,i){c.style.transitionDelay=Math.min(i,10)*38+'ms';c.classList.add('in')});
   setTimeout(function(){fan.querySelectorAll('.mc').forEach(function(c){c.style.transitionDelay=''})},900)}
@@ -922,26 +923,57 @@ function undoToast(msg,sn){toastEl.innerHTML='<span>'+esc(msg)+'</span><button c
   toastEl.classList.add('on','ask');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on','ask')},4500);
   toastEl.querySelector('.tb').onclick=function(){var t=TR.list.filter(function(x){return x.id===sn.id})[0];if(!t)return;var o=JSON.parse(sn.s);
     Object.keys(o).forEach(function(k){if(k!=='name'&&k!=='rev')t[k]=o[k]});saveTR();haptic();toast('Undone');if(CAL.on)calDraw();refresh()}}
-/* 세네카(집사)의 일정: 같은 폴더의 plan.json(공개 저장소, 클라우드 Claude가 고침)을 「Claude 일정」 여행으로 받는다.
-   plan.json 의 rev 가 기기에 받은 판보다 크면 그 여행의 날짜별 일정을 통째로 새로 채운다(그 여행에서 손으로 고친 것은 덮인다). */
+/* 세네카(집사)의 일정: 같은 폴더의 plan.json(공개 저장소, 클라우드 Claude가 고침)을 「세네카의 일정」(id 'cloud') 여행으로 받는다.
+   rev 가 기기에 받은 판보다 크면 그 여행의 날짜별 일정을 통째로 새 여행 객체로 바꾼다(모양이 하나라도 틀리면 아무것도 바꾸지 않는다).
+   바로 전 판은 'bp2-cloud-prev' 에 남기고, 알림의 「되돌리기」로 어느 여행을 보고 있든 살린다. 보관한 상태는 그대로 둔다.
+   지운 세네카 여행은 'bp2-cloud-rev' 보다 새 판이 올 때만 다시 생긴다. 다른 탭이 저장한 목록은 먼저 받아들인다. */
+var SNK={who:'Seneca',name:"Seneca's plan",ready:'Your plan is ready',fixed:'I have adjusted your plan',view:'View',undo:'Undo',undone:'Restored',off:'Lock screen alerts stopped. Turn them on again in Settings'};
+var SN_NAMES=['Claude 일정','Claude plan','세네카의 일정',"Seneca's plan"],PUSHOFF=false;
+function trSync(){try{var s=JSON.parse(localStorage.getItem('bp2-trips')||'null');if(!s||!s.list||!s.list.length)return false;
+    s.list.forEach(function(t){t.days=t.days||{};DAYS.forEach(function(d){t.days[d.id]=(t.days[d.id]||[]).filter(function(it){return !it.place||P[it.place]})});t.pool=(t.pool||[]).filter(function(id){return P[id]})});
+    var ok=function(id){return s.list.some(function(t){return t.id===id&&!t.arch})},a=s.list.filter(function(t){return !t.arch})[0]||s.list[0];
+    TR.list=s.list;TR.n=s.n;TR.cur=ok(TR.cur)?TR.cur:ok(s.cur)?s.cur:a.id;return true}catch(e){return false}}
+addEventListener('storage',function(e){if(e.key!=='bp2-trips'||!e.newValue)return;if(trSync()){if(CAL.on)calDraw();mineLabel();refresh()}});
+function cleanIt(it){if(!it||typeof it!=='object')return null;var o={};
+  if(typeof it.h==='string'&&it.h)o.h=it.h.slice(0,80);if(typeof it.p==='string'&&it.p)o.p=it.p.slice(0,400);
+  if(typeof it.t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(it.t))o.t=it.t;
+  if(it.place!=null){if(typeof it.place!=='string'||!P[it.place])return null;o.place=it.place}
+  if(typeof it.d==='number'&&it.d>=5&&it.d<=1440)o.d=Math.round(it.d);if(it.k==='free')o.k='free';
+  return o.h||o.place?o:null}
 function cloudPull(){if(!window.fetch)return;
   fetch('plan.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(!j||!j.days||!(j.rev>0))return;var t=TR.list.filter(function(x){return x.id==='cloud'})[0],fresh=!t;if(t&&(t.name==='Claude 일정'||t.name==='세네카의 일정')){t.name="Seneca's plan";saveTR();mineLabel()}
-    if(t&&(t.rev||0)>=j.rev)return;
-    var sn=t&&TR.cur==='cloud'?snapTrip():null;
-    if(!t){t=emptyTrip('cloud',"Seneca's plan");TR.list.unshift(t)}
-    t.rev=j.rev;t.arch=false;
-    DAYS.forEach(function(d){t.days[d.id]=sortDay((j.days[d.id]||[]).filter(function(it){return it&&(it.h||it.place)&&(!it.place||P[it.place])}))});
-    t.pool=(j.pool||[]).filter(function(id){return P[id]});saveTR();
-    var msg='Seneca · '+(fresh?'Your plan is ready':(j.note||'I have adjusted your plan'));
+    if(!j||typeof j!=='object'||!j.days||typeof j.days!=='object'||!(j.rev>0))return;
+    var nd={};for(var i=0;i<DAYS.length;i++){var L=j.days[DAYS[i].id];if(!Array.isArray(L))return;nd[DAYS[i].id]=sortDay(L.map(cleanIt).filter(Boolean))}
+    var pool=Array.isArray(j.pool)?j.pool.filter(function(id){return typeof id==='string'&&P[id]}):[];
+    trSync();
+    var t=TR.list.filter(function(x){return x.id==='cloud'})[0],fresh=!t,seen=+(localStorage.getItem('bp2-cloud-rev')||0);
+    if(t&&SN_NAMES.indexOf(t.name)>=0&&t.name!==SNK.name){t.name=SNK.name;saveTR();mineLabel()}
+    if(t?(t.rev||0)>=j.rev:seen>=j.rev)return;
+    var sn=t?{id:'cloud',s:JSON.stringify(t)}:null;if(sn)try{localStorage.setItem('bp2-cloud-prev',sn.s)}catch(e){}
+    if(TR.cur==='cloud'){if(sheet.classList.contains('on'))close();fanClose();DR=null}
+    var nt=emptyTrip('cloud',t?t.name:SNK.name);nt.arch=t?!!t.arch:false;nt.rev=j.rev;nt.days=nd;nt.pool=pool;
+    if(t)TR.list[TR.list.indexOf(t)]=nt;else TR.list.unshift(nt);
+    saveTR();try{localStorage.setItem('bp2-cloud-rev',String(j.rev))}catch(e){}
+    var msg=SNK.who+' · '+(fresh?SNK.ready:(typeof j.note==='string'&&j.note?j.note.slice(0,120):SNK.fixed));
     if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
-  }).catch(function(){})}
-/* 알림은 6초 머문다. 다른 여행을 보고 있으면 「보기」로 바로 Claude 일정으로 */
-function cloudToast(msg,sn){if(sn)undoToast(msg,sn);else{toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(TR.cur!=='cloud'?'<button class="tb">View</button>':'');toastEl.classList.add('on','ask');
-    var bt=toastEl.querySelector('.tb');if(bt)bt.onclick=function(){toastEl.classList.remove('on','ask');switchTrip('cloud')}}
+  }).catch(function(){});
+  fetch('push-status.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(st){
+    PUSHOFF=!!(st&&st.ok===false);if(!PUSHOFF||!st.at||localStorage.getItem('bp2-push-warn')===st.at)return;
+    try{localStorage.setItem('bp2-push-warn',st.at)}catch(e){}setTimeout(function(){cloudToast(SNK.who+' · '+SNK.off,null,true)},6500)}).catch(function(){})}
+/* 알림은 6초 머문다. 「보기」는 세네카의 일정으로(달력이 열려 있으면 달력 안에서 바꾼다), 「되돌리기」는 바로 전 판으로 */
+function cloudToast(msg,sn,noView){var t=TR.list.filter(function(x){return x.id==='cloud'})[0],b='';
+  if(!noView&&t&&!t.arch&&TR.cur!=='cloud')b+='<button class="tb" data-a="v">'+SNK.view+'</button>';
+  if(sn)b+='<button class="tb" data-a="u">'+SNK.undo+'</button>';
+  toastEl.innerHTML='<span>'+esc(msg)+'</span>'+b;toastEl.classList.add('on','ask');
+  toastEl.querySelectorAll('.tb').forEach(function(x){x.onclick=function(){toastEl.classList.remove('on','ask');
+    if(x.dataset.a==='v'){if(CAL.on){sortAll();saveTR();TR.cur='cloud';saveTR();mineLabel();calPrep();haptic()}else switchTrip('cloud');return}
+    var c=TR.list.filter(function(y){return y.id==='cloud'})[0];if(!c)return;var o=JSON.parse(sn.s);
+    Object.keys(o).forEach(function(k){if(k!=='name'&&k!=='rev'&&k!=='arch')c[k]=o[k]});saveTR();haptic();toast(SNK.undone);if(CAL.on)calDraw();refresh()}});
   clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on','ask')},6000)}
 setTimeout(cloudPull,1800);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudPull()});
+/* 잠금화면 알림을 눌러 이미 열린 창으로 돌아오면 서비스 워커가 알려 준다 */
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='via-pull')cloudPull()});
 if(/[?&]t=1\b/.test(location.search))window.__via={pull:cloudPull,sw:switchTrip,fan:function(d,m){FAN.d=d;FAN.m=m;fanOpen(d,m)},cal:function(){return CAL.on},toast:function(){return toastEl.textContent}};
 /* 잠금화면 알림(웹 푸시): 홈 화면 아이콘으로 연 앱에서만 켤 수 있다. 구독 글자를 GitHub Secrets PUSH_SUB 에 넣으면
    클라우드 Claude 가 plan.json 을 고칠 때 .github/workflows/claude-plan.yml 이 알림을 보낸다 */
@@ -949,13 +981,13 @@ var VAPID='BDnd4KHzHAsb1Yt3KoC4Z9QTo6R6RUocxfrvjSZmzSZW45upT9vekDbcpjuoI4PtDm677
 function u8(k){var s=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
 function pushMount(){var b=$('#pushB'),s=$('#pushS'),ta=$('#pushT');if(!b)return;
   var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){b.disabled=true;s.textContent=sa?'이 기기는 웹 알림을 지원하지 않습니다':'홈 화면 아이콘으로 열어야 켤 수 있습니다';return}
-  function show(sub){var j=JSON.stringify(sub);ta.value=j;ta.hidden=false;b.textContent='구독 복사';s.textContent='켜짐 · 복사해서 GitHub Secrets 의 PUSH_SUB 에 넣으세요';
-    b.onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(j):Promise.reject()).then(function(){toast('복사했습니다')},function(){ta.focus();ta.select();toast('글자를 길게 눌러 복사하세요')})}}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){b.disabled=true;s.textContent=sa?'This device does not support web alerts':'Open VIA from the Home Screen icon to turn this on';return}
+  function show(sub){var j=JSON.stringify(sub);ta.value=j;ta.hidden=false;b.textContent='Copy subscription';s.textContent=PUSHOFF?SNK.off:'On · copy this into GitHub Secrets PUSH_SUB';
+    b.onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(j):Promise.reject()).then(function(){toast('복사했습니다')},function(){ta.focus();ta.select();toast('Press and hold the text to copy')})}}
   navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(x){if(x)show(x)}).catch(function(){});
-  b.onclick=function(){s.textContent='권한을 묻는 중…';
-    Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('알림 권한이 꺼져 있습니다. 아이폰 설정 › 알림에서 켜세요');return navigator.serviceWorker.ready})
-    .then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(sub){r.showNotification('VIA 부다페스트',{body:'알림이 켜졌습니다',icon:'icon-180.png'});return sub})})
+  b.onclick=function(){s.textContent='Asking for permission…';
+    Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('Alerts are off. Turn them on in iPhone Settings › Notifications');return navigator.serviceWorker.ready})
+    .then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(sub){r.showNotification('VIA 부다페스트',{body:'Alerts are on',icon:'icon-180.png'});return sub})})
     .then(show).catch(function(e){s.textContent=String(e&&e.message||e)})}}
 /* 세 손가락 이상으로 오므리면 달력·지도를 닫는다 */
 (function(){var P3=null;

@@ -1,0 +1,14 @@
+name: Claude plan pushed
+# claude/* 브랜치에 plan.json 이 push 되었다는 신호만 남긴다(권한 없음).
+# 실제 반영은 claude-plan.yml 이 workflow_run 으로 받아서 한다. workflow_run 은 main 의 정의로 실행되므로
+# 브랜치에서 워크플로 파일을 바꿔도 권한 있는 작업은 바뀌지 않는다.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['via/*/plan.json']
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "plan.json pushed on $GITHUB_REF_NAME at $GITHUB_SHA"

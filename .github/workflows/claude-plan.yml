@@ -1,18 +1,24 @@
 name: Claude plan to site
-# 클라우드 Claude 가 claude/* 브랜치에 via/<도시>/plan.json 을 고쳐 push 하면,
-# 그 plan.json 만 점검해 main 으로 옮기고 사이트를 다시 공개한다. 다른 파일은 옮기지 않는다.
+# 세네카(클라우드 Claude)가 claude/* 브랜치에 고친 via/<도시>/plan.json 만 점검해 main 으로 옮기고,
+# 사이트를 다시 공개한 뒤 그 판이 실제로 뜨면 잠금화면 알림을 보낸다.
+# workflow_run 이라 이 정의는 늘 main 의 판으로 실행된다. 브랜치에서는 plan.json 내용만 가져온다.
 on:
-  push:
-    branches: ['claude/**']
-    paths: ['via/*/plan.json']
+  workflow_run:
+    workflows: ['Claude plan pushed']
+    types: [completed]
 permissions:
   contents: write
   actions: write
 concurrency:
-  group: claude-plan
+  # 브랜치마다 줄을 따로 세워 다른 세션의 요청이 서로를 취소하지 않게 한다
+  group: claude-plan-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 jobs:
   sync:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'claude/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -22,36 +28,35 @@ jobs:
       - name: Copy only plan.json files to main
         id: copy
         env:
-          SHA: ${{ github.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BR: ${{ github.event.workflow_run.head_branch }}
         run: |
-          git fetch -q origin "$SHA"
-          base=$(git merge-base HEAD "$SHA")
-          files=$(git diff --name-only "$base" "$SHA" -- 'via/*/plan.json')
-          if [ -z "$files" ]; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-          for f in $files; do
-            git show "$SHA:$f" > /tmp/plan.new
-            python3 tools/check-plan.py /tmp/plan.new "$f"
-          done
-          echo "files=$(echo $files | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add $files
-          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -q -m "세네카: $(git log -1 --format=%s "$SHA")" -m "from $GITHUB_REF_NAME $SHA"
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
-          echo "changed=1" >> "$GITHUB_OUTPUT"
+          python3 tools/sync-plan.py
       - name: Publish site
         if: steps.copy.outputs.changed == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run publish.yml --ref main
       - name: Lock screen alert
+        id: alert
         if: steps.copy.outputs.changed == '1'
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           PUSH_SUB: ${{ secrets.PUSH_SUB }}
           FILES: ${{ steps.copy.outputs.files }}
+          REQUIRE: '1'
         run: |
           python3 -m pip install -q pywebpush
           python3 tools/push-plan.py $FILES
+      - name: Record alert status for the app
+        if: always() && steps.copy.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add via/*/push-status.json 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "세네카: 잠금화면 알림 상태"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run publish.yml --ref main
