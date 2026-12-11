@@ -793,3 +793,4 @@ html.disc .dsub .dw-gl{display:none}
 .fan-free button{height:42px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:700;background:var(--ink);color:var(--bg)}
 #pushT{display:block;width:100%;height:84px;margin-top:8px;border:0;border-radius:14px;padding:10px 12px;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.14);color:inherit;resize:none}
 #pushT[hidden]{display:none}
+.cal-add{height:42px;width:42px;padding:0;font-size:22px !important;line-height:1;border-radius:999px;font-size:14px;font-weight:700;margin-top:2px;margin-right:8px}
