@@ -931,9 +931,13 @@ function cloudPull(){if(!window.fetch)return;
     DAYS.forEach(function(d){t.days[d.id]=sortDay((j.days[d.id]||[]).filter(function(it){return it&&(it.h||it.place)&&(!it.place||P[it.place])}))});
     t.pool=(j.pool||[]).filter(function(id){return P[id]});saveTR();
     var msg=(fresh?'Claude 일정이 생겼습니다':'Claude가 일정을 고쳤습니다')+(j.note?' · '+j.note:'');
-    if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh();if(sn)undoToast(msg,sn);else toast(msg)}else{mineLabel();toast(msg)}
+    if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
   }).catch(function(){})}
-setTimeout(cloudPull,800);
+/* 알림은 6초 머문다. 다른 여행을 보고 있으면 「보기」로 바로 Claude 일정으로 */
+function cloudToast(msg,sn){if(sn)undoToast(msg,sn);else{toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(TR.cur!=='cloud'?'<button class="tb">보기</button>':'');toastEl.classList.add('on','ask');
+    var bt=toastEl.querySelector('.tb');if(bt)bt.onclick=function(){toastEl.classList.remove('on','ask');switchTrip('cloud')}}
+  clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on','ask')},6000)}
+setTimeout(cloudPull,1800);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudPull()});
 if(/[?&]t=1\b/.test(location.search))window.__via={pull:cloudPull,sw:switchTrip,fan:function(d,m){FAN.d=d;FAN.m=m;fanOpen(d,m)},cal:function(){return CAL.on},toast:function(){return toastEl.textContent}};
 /* 세 손가락 이상으로 오므리면 달력·지도를 닫는다 */

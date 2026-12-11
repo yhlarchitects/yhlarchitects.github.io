@@ -9,7 +9,7 @@ async function page(req,key){key=key||'./';const c=await caches.open(SHELL);
     if(r.ok){await c.put(key,r.clone());prune(c)}else if(r.status===404||r.status===410)await gone();return r}
   catch(e){const m=await c.match(key);if(m)return m;throw e}}
 /* 바깥 CSS·JS: 이름에 해시가 있어 내용이 바뀌면 이름도 바뀐다. 새 화면이 안 쓰는 예전 이름은 지운다 */
-const APPF=['app.9467c0b459.css','app.a28a530fc4.js','app.a3f64ed94e.js','app.d6c6c8a7ef.css','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
+const APPF=['app.9467c0b459.css','app.b132d35be2.js','app.d6c6c8a7ef.css','app.f52ed97b05.js','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
 async function prune(c){try{const t=(await Promise.all(['./','en.html'].map(k=>c.match(k).then(x=>x?x.text():'')))).join(' '),ks=await c.keys();for(const k of ks){const n=new URL(k.url).pathname.split('/').pop();if(/^app\d*\.[0-9a-f]{10}\.(css|js)$/.test(n)&&t.indexOf(n)<0)await c.delete(k)}}catch(e){}}
 async function first(name,req,cors){const c=await caches.open(name),m=await c.match(req.url);if(m)return m;
   const r=await fetch(cors?new Request(req.url,{mode:'cors',credentials:'omit'}):req);
