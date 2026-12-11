@@ -786,3 +786,8 @@ html.disc .dsub .dw-win.t .dw-it{width:100%;text-align:left}
 html.disc .dsub .dw-win.n .dw-it{color:var(--ink)!important}
 html.disc .dsub .dw-win.w .dw-it{color:var(--aw-o)!important}
 html.disc .dsub .dw-gl{display:none}
+.fan-free{display:flex;gap:8px;padding:10px 20px 0;align-items:center}
+.fan-free input,.fan-free select{height:42px;border:0;border-radius:999px;font:inherit;font-size:16px;color:inherit;background:rgba(127,127,127,.16)}
+.fan-free input{flex:1;min-width:0;padding:0 16px}
+.fan-free select{padding:0 10px;font-size:14px;font-weight:600}
+.fan-free button{height:42px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:700;background:var(--ink);color:var(--bg)}

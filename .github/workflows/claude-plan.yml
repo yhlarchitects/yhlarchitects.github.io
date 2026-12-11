@@ -1,0 +1,47 @@
+name: Claude plan to site
+# 클라우드 Claude 가 claude/* 브랜치에 via/<도시>/plan.json 을 고쳐 push 하면,
+# 그 plan.json 만 점검해 main 으로 옮기고 사이트를 다시 공개한다. 다른 파일은 옮기지 않는다.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['via/*/plan.json']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: claude-plan
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copy only plan.json files to main
+        id: copy
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          git fetch -q origin "$SHA"
+          base=$(git merge-base HEAD "$SHA")
+          files=$(git diff --name-only "$base" "$SHA" -- 'via/*/plan.json')
+          if [ -z "$files" ]; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          for f in $files; do
+            git show "$SHA:$f" > /tmp/plan.new
+            python3 tools/check-plan.py /tmp/plan.new "$f"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add $files
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "Claude 일정: $(git log -1 --format=%s "$SHA")" -m "from $GITHUB_REF_NAME $SHA"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Publish site
+        if: steps.copy.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --ref main
