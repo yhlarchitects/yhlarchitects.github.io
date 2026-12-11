@@ -5,7 +5,7 @@
 - 7분 안에 그 rev 가 사이트에 안 뜨면 보내지 않고 실패한다(공개 실패를 완료로 알리지 않기 위해).
 - 사이트에 더 새 rev 가 이미 떠 있으면 옛 메모는 보내지 않는다.
 - 구독이 만료(404/410)되면 via/<도시>/push-status.json 에 ok:false 를 써서 앱이 「알림이 끊겼다」고 알리게 하고 실패한다.
-  다시 보내기에 성공하면 ok:true 로 되돌린다."""
+  다시 보내기에 성공하면 ok:true 로 되돌린다. 상태는 STATUS_DIR 에 남기고 push-status.py 가 최신 main 과 비교해 올린다."""
 import datetime, json, os, pathlib, sys, time, urllib.request
 
 SITE = os.environ.get("SITE", "https://yhlarchitects.com")
@@ -17,14 +17,14 @@ if not os.environ.get("PUSH_SUB") or not os.environ.get("VAPID_PRIVATE"):
 from pywebpush import webpush, WebPushException
 
 
+STATUS = pathlib.Path(os.environ.get("STATUS_DIR") or os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "push-status"))
+
+
 def status(city, ok, why=""):
     if not city:
         return
-    p = pathlib.Path("via") / city / "push-status.json"
-    old = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"ok": True}
-    if old.get("ok") == ok:
-        return
-    p.write_text(json.dumps({"ok": ok, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "why": why},
+    STATUS.mkdir(parents=True, exist_ok=True)
+    (STATUS / (city + ".json")).write_text(json.dumps({"ok": ok, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "why": why},
                             ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -42,14 +42,19 @@ def send(title, body, url, tag="via-plan", city=""):
 
 
 if sys.argv[1:] == ["--test"]:
-    send("세네카", "시험 편지입니다. 이것이 보이면 제 소식이 잠금화면까지 닿습니다.", "/via/budapest/", "via-test"); sys.exit(0)
+    # 시험에 성공하면 같은 구독을 쓰는 모든 도시의 끊김 표시를 지운다
+    send("세네카", "시험 편지입니다. 이것이 보이면 제 소식이 잠금화면까지 닿습니다.", "/via/budapest/", "via-test")
+    for p in pathlib.Path("via").glob("*/push-status.json"):
+        status(p.parent.name, True)
+    sys.exit(0)
 fail = []
 for f in sys.argv[1:]:
     j = json.load(open(f, encoding="utf-8")); city = f.replace("\\", "/").split("/")[-2]; url = "/via/%s/" % city
     live, end = 0, time.monotonic() + 420
     while time.monotonic() < end:
         try:
-            live = json.load(urllib.request.urlopen("%s%splan.json?x=%d" % (SITE, url, time.time()), timeout=10)).get("rev", 0)
+            left = max(1, min(10, end - time.monotonic()))
+            live = json.load(urllib.request.urlopen("%s%splan.json?x=%d" % (SITE, url, time.time()), timeout=left)).get("rev", 0)
         except Exception:
             pass
         if live >= j["rev"]:
