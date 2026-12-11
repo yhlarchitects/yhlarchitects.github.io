@@ -32,6 +32,7 @@ jobs:
             git show "$SHA:$f" > /tmp/plan.new
             python3 tools/check-plan.py /tmp/plan.new "$f"
           done
+          echo "files=$(echo $files | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add $files
@@ -45,3 +46,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run publish.yml --ref main
+      - name: Lock screen alert
+        if: steps.copy.outputs.changed == '1'
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUB: ${{ secrets.PUSH_SUB }}
+          FILES: ${{ steps.copy.outputs.files }}
+        run: |
+          python3 -m pip install -q pywebpush
+          python3 tools/push-plan.py $FILES

@@ -9,7 +9,7 @@ async function page(req,key){key=key||'./';const c=await caches.open(SHELL);
     if(r.ok){await c.put(key,r.clone());prune(c)}else if(r.status===404||r.status===410)await gone();return r}
   catch(e){const m=await c.match(key);if(m)return m;throw e}}
 /* 바깥 CSS·JS: 이름에 해시가 있어 내용이 바뀌면 이름도 바뀐다. 새 화면이 안 쓰는 예전 이름은 지운다 */
-const APPF=['app.9467c0b459.css','app.b132d35be2.js','app.d6c6c8a7ef.css','app.f52ed97b05.js','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
+const APPF=['app.2a20bb2606.css','app.6665ee9fe5.css','app.bd28b2b9d4.js','app.e7e42cfba2.js','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
 async function prune(c){try{const t=(await Promise.all(['./','en.html'].map(k=>c.match(k).then(x=>x?x.text():'')))).join(' '),ks=await c.keys();for(const k of ks){const n=new URL(k.url).pathname.split('/').pop();if(/^app\d*\.[0-9a-f]{10}\.(css|js)$/.test(n)&&t.indexOf(n)<0)await c.delete(k)}}catch(e){}}
 async function first(name,req,cors){const c=await caches.open(name),m=await c.match(req.url);if(m)return m;
   const r=await fetch(cors?new Request(req.url,{mode:'cors',credentials:'omit'}):req);
@@ -22,3 +22,8 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
   if(u.origin===location.origin&&(u.pathname.indexOf('/via/budapest/images/')>=0||/\/via\/budapest\/(icon-|manifest)/.test(u.pathname))){e.respondWith(first(IMG,q));return}
   if(u.hostname==='cdn.jsdelivr.net'){e.respondWith(first(FONT,q));return}
   if(u.hostname==='tile.openstreetmap.org'){e.respondWith(first(TILE,q,true).catch(()=>fetch(q)));return}});
+/* 잠금화면 알림: 받은 내용을 띄우고, 누르면 열린 VIA 창을 앞으로(없으면 새로 연다) */
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'VIA',{body:d.body||'',icon:'icon-180.png',tag:d.tag||'via-plan',data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws)if(w.url.startsWith(self.registration.scope)&&'focus' in w)return w.focus();return clients.openWindow(u)}))});

@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -791,3 +791,5 @@ html.disc .dsub .dw-gl{display:none}
 .fan-free input{flex:1;min-width:0;padding:0 16px}
 .fan-free select{padding:0 10px;font-size:14px;font-weight:600}
 .fan-free button{height:42px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:700;background:var(--ink);color:var(--bg)}
+#pushT{display:block;width:100%;height:84px;margin-top:8px;border:0;border-radius:14px;padding:10px 12px;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.14);color:inherit;resize:none}
+#pushT[hidden]{display:none}

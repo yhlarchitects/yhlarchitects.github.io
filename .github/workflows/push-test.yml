@@ -1,0 +1,22 @@
+name: VIA push test
+# Actions 탭에서 Run workflow 를 누르면 아이폰에 시험 알림을 보낸다(Secrets 의 VAPID_PRIVATE, PUSH_SUB 필요).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Send test alert
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUB: ${{ secrets.PUSH_SUB }}
+        run: |
+          python -m pip install -q pywebpush
+          test -n "$PUSH_SUB" && test -n "$VAPID_PRIVATE" || { echo "Secrets 에 VAPID_PRIVATE 와 PUSH_SUB 를 먼저 넣을 것"; exit 1; }
+          python tools/push-plan.py --test
