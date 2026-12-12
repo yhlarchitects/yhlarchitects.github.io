@@ -141,7 +141,7 @@ function render(){
 }
 
 /* 크기 */
-var DOM={k:0,s:1};function domSet(a,s){var k=Math.max(0,Math.min(1,a/78));if(k===DOM.k&&s===DOM.s)return;DOM.k=k;DOM.s=s;layout()}function domRot(a){return a<66?0:(a-66)*3.75}
+var DOM={k:0,s:1};function domSet(a,s){var k=Math.max(0,Math.min(1,a/78));if(k===DOM.k&&s===DOM.s)return;DOM.k=k;DOM.s=s;layout()}function domRot(a){return a}
 var W,H,CY,TOPY,BOTY,DXT=0,DXB=0;
 function size(){
   var vw=innerWidth,vh=innerHeight;
@@ -680,16 +680,15 @@ $('#mBack').onclick=function(){flipTo(0)};
 
 /* 뒤집기: 90도 전에는 카드 더미가, 넘으면 지도가 보인다. 놓으면 용수철처럼 붙는다 */
 function setFlip(a){F.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var s=F.s,k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);
-  if(a<90){domSet(a,s);var dr=domRot(a);stage.style.visibility='';stage.style.transform=dr>.05?'perspective(1100px) rotateY('+(s*dr).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden'}
-  else{stage.style.visibility='hidden';mf.style.visibility='visible';mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
-function flipTo(t,v){if(t===0&&(F.p>0||root.classList.contains('mapfull'))){F.on=false;mf.style.pointerEvents='none';grow(0,function(){flipTo(0)});return}
-  cancelAnimationFrame(F.anim);stage.style.transition='none';
+  if(a<90){domSet(0,s);var dr=domRot(a);stage.style.visibility='';stage.style.transform=dr>.05?'perspective(1100px) rotateY('+(s*dr).toFixed(2)+'deg) scale('+z+')':'';mf.style.visibility='hidden';if(F.p){F.p=0;mapBox(true)}}
+  else{stage.style.visibility='hidden';mf.style.visibility='visible';F.p=(a-90)/90;root.classList.toggle('mapfull',F.p>.999);mapBox(true);draw();mf.style.transform='perspective(1600px) rotateY('+(s*(a-180)).toFixed(2)+'deg) scale('+z+')'}}
+function flipTo(t,v){cancelAnimationFrame(F.anim);cancelAnimationFrame(F.g);if(t===0)root.classList.remove('mapfull');stage.style.transition='none';
   if(t===180){mapSync(false);sc.style.pointerEvents='none';mf.style.pointerEvents='auto';mf.setAttribute('aria-hidden','false')}
   else{sc.style.pointerEvents='';mf.style.pointerEvents='none';mf.setAttribute('aria-hidden','true');F.on=false}
-  var a0=F.a,t0=performance.now(),dur=Math.max(520,Math.min(1150,Math.abs(t-a0)*6.4)),c=1.25;
-  function ease(k){return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)}
+  var a0=F.a,t0=performance.now(),dur=window.RMO?1:Math.max(240,Math.min(460,Math.abs(t-a0)*2.6));
+  function ease(k){return 1-Math.pow(1-k,3)}
   (function st(n){var k=Math.min(1,(n-t0)/dur);setFlip(a0+(t-a0)*ease(k));
-    if(k<1)F.anim=requestAnimationFrame(st);else{setFlip(t);F.on=t===180;if(!F.on){stage.style.transform='';stage.style.visibility=''}else{mf.style.transform='';grow(1)}}})(t0)}
+    if(k<1)F.anim=requestAnimationFrame(st);else{setFlip(t);F.on=t===180;if(!F.on){stage.style.transform='';stage.style.visibility=''}else{mf.style.transform='';F.p=1;root.classList.add('mapfull');mapBox(true);draw()}}})(t0)}
 /* 더미 위에서 옆으로 끌면 뒤집기가 손가락을 따라온다 */
 (function(){var fd=null;
   sc.addEventListener('pointerdown',function(e){if(F.on)return;fd={x:e.clientX,y:e.clientY,lock:0,px:e.clientX,pt:performance.now(),v:0}});
@@ -878,17 +877,17 @@ function calBox(p){if(p>=1){calEl.style.left=calEl.style.top=calEl.style.width=c
   calEl.style.left=l.toFixed(1)+'px';calEl.style.top=t.toFixed(1)+'px';calEl.style.width=w.toFixed(1)+'px';calEl.style.height=h.toFixed(1)+'px';
   calEl.style.borderRadius=(24*(1-q)).toFixed(1)+'px'}
 function setCalFlip(a){CF.a=a;stage.classList.toggle('nf',Math.abs(a)>.05);if(a===0)rpStage();var k=Math.abs(Math.sin(a*Math.PI/180)),z=(1-.08*k).toFixed(4);stage.style.transformOrigin='';stage.style.opacity='';
-  if(a<90){domSet(a,1);var dr=domRot(a);stage.style.visibility='';stage.style.transform=dr>.05?'perspective(1100px) rotateY('+dr.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
-  else{stage.style.visibility='hidden';calEl.classList.add('show');calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
-function calFlipTo(t,done){if(CF.anim)CF.anim.stop();stage.style.transition='none';var a0=CF.a,e=spr(1.25);
-  CF.anim=run(Math.max(520,Math.min(1150,Math.abs(t-a0)*6.4)),function(k){setCalFlip(k>=1?t:a0+(t-a0)*e(k))},done)}
+  if(a<90){domSet(0,1);if(CF.p){CF.p=0;calBox(0)}var dr=domRot(a);stage.style.visibility='';stage.style.transform=dr>.05?'perspective(1100px) rotateY('+dr.toFixed(2)+'deg) scale('+z+')':'';calEl.classList.remove('show');calEl.style.transform=''}
+  else{stage.style.visibility='hidden';calEl.classList.add('show');CF.p=(a-90)/90;root.classList.toggle('calfull',CF.p>.999);calBox(CF.p);calEl.style.transform=Math.abs(a-180)>.05?'perspective(1600px) rotateY('+(a-180).toFixed(2)+'deg) scale('+z+')':''}}
+function calFlipTo(t,done){if(CF.anim)CF.anim.stop();stage.style.transition='none';var a0=CF.a,e=function(k){return 1-Math.pow(1-k,3)};
+  CF.anim=run(Math.max(240,Math.min(460,Math.abs(t-a0)*2.6)),function(k){setCalFlip(k>=1?t:a0+(t-a0)*e(k))},done)}
 function calGrow(to,done){if(CF.g)CF.g.stop();var p0=CF.p,e=spr(to?.9:.4);
   if(to)root.classList.add('calfull');else root.classList.remove('calfull');
   CF.g=run(to?560:400,function(k){CF.p=k>=1?to:p0+(to-p0)*e(k);calBox(CF.p)},done)}
-function calShow(){CAL.on=true;calEl.classList.add('on');sc.style.pointerEvents='none';calFlipTo(180,function(){calGrow(1)})}
+function calShow(){CAL.on=true;calEl.classList.add('on');sc.style.pointerEvents='none';calFlipTo(180,function(){CF.p=1;calBox(1);root.classList.add('calfull')})}
 function calOpen(){if(CAL.on)return;if(F.on)flipTo(0);calPrep();FB=null;CF.p=0;calBox(0);setCalFlip(0);calShow()}
 function calClose(){if(!CAL.on)return;fanClose();CAL.on=false;calEl.classList.remove('on');sortAll();saveTR();
-  calGrow(0,function(){refresh();calFlipTo(0,function(){calEl.classList.remove('show');stage.style.transform='';stage.style.visibility='';sc.style.pointerEvents=''})})}
+  if(CF.g)CF.g.stop();root.classList.remove('calfull');refresh();(function(){calFlipTo(0,function(){calEl.classList.remove('show');stage.style.transform='';stage.style.visibility='';sc.style.pointerEvents=''})})()}
 function calDragStart(){unpress();down=null;calPrep();FB=null;CF.p=0;calBox(0);setCalFlip(0)}
 function calDragMove(dx){setCalFlip(Math.max(0,Math.min(180,dx/Math.min(innerWidth*.8,560)*180)))}
 function calDragEnd(v){if(CF.a>90||v>.45){haptic();calShow()}else calFlipTo(0,function(){calEl.classList.remove('show');stage.style.transform=''})}
