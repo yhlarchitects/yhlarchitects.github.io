@@ -52,7 +52,16 @@ main{max-width:560px;margin:0 auto;padding:64px 24px 72px}
     return r.json().then(function (j) { return { ok: r.ok, j: j }; });
   }).then(function (res) {
     if (res.ok && res.j.access_token) {
+      var scope = res.j.scope || "";
       res.j = null;                                  // 토큰은 버린다
+      // 첫 로그인 때는 동의 항목이 빠진 채 연결만 되는 경우가 있다(2026-12-13 실측). 그러면 동의 화면을 한 번 더 연다.
+      if ((scope.indexOf("friends") < 0 || scope.indexOf("talk_message") < 0) && !sessionStorage.getItem("again")) {
+        sessionStorage.setItem("again", "1");
+        location.replace("https://kauth.kakao.com/oauth/authorize?" + new URLSearchParams({
+          client_id: REST_KEY, redirect_uri: REDIRECT, response_type: "code", scope: "friends,talk_message" }));
+        return;
+      }
+      sessionStorage.removeItem("again");
       history.replaceState(null, "", REDIRECT + "?done=1");  // 새로고침해도 code를 다시 쓰지 않게
       show("ok");
     } else {
