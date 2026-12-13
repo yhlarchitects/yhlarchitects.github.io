@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>카톡 연결</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbf8f3;color:#22201c;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:21px;line-height:1.75;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:64px 24px 72px}
+.big{font-size:30px;line-height:1.5;font-weight:700;margin:0 0 20px}
+.mark{font-size:56px;line-height:1;margin:0 0 24px}
+.btn{display:block;margin:32px 0 20px;padding:22px 16px;border-radius:18px;background:#fee500;color:#191919;text-align:center;font-size:24px;font-weight:700;text-decoration:none}
+.err{font-size:15px;color:#8a817a;margin-top:28px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="wait"><p class="big">연결하는 중입니다…</p></section>
+  <section id="ok" hidden>
+    <p class="mark">✓</p>
+    <p class="big">연결이 끝났습니다.<br>내일 아침 9시부터 카톡이 옵니다.</p>
+    <p>이 창은 닫으셔도 됩니다.</p>
+  </section>
+  <section id="fail" hidden>
+    <p class="big">다시 한 번 눌러 주세요</p>
+    <a class="btn" href="/brief/connect/">카카오로 연결하기</a>
+    <p class="err" id="err"></p>
+  </section>
+</main>
+<script>
+// 카카오 동의 뒤 돌아오는 곳. code를 토큰으로 바꿔야 앱 연결이 끝난다. 받은 토큰은 쓰지 않고 버린다.
+// REST 키는 공개 값으로 취급한다(클라이언트 시크릿은 쓰지 않는다).
+(function () {
+  var REST_KEY = "c2d25abe077b9b747f9ee11be9059ff2";
+  var REDIRECT = "https://yhlarchitects.com/brief/connected/";
+  var q = new URLSearchParams(location.search);
+  function show(id) { ["wait", "ok", "fail"].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
+  function fail(msg) { document.getElementById("err").textContent = msg || ""; show("fail"); }
+  if (q.get("done") === "1") { show("ok"); return; }
+  var code = q.get("code");
+  if (!code) { fail(q.get("error_description") || q.get("error") || "code 없음"); return; }
+  fetch("https://kauth.kakao.com/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
+    body: new URLSearchParams({ grant_type: "authorization_code", client_id: REST_KEY, redirect_uri: REDIRECT, code: code })
+  }).then(function (r) {
+    return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+  }).then(function (res) {
+    if (res.ok && res.j.access_token) {
+      res.j = null;                                  // 토큰은 버린다
+      history.replaceState(null, "", REDIRECT + "?done=1");  // 새로고침해도 code를 다시 쓰지 않게
+      show("ok");
+    } else {
+      fail((res.j && (res.j.error_code || res.j.error)) + " " + (res.j && (res.j.error_description || "")));
+    }
+  }).catch(function (e) { fail(String(e)); });
+})();
+</script>
+</body>
+</html>
