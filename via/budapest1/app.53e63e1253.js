@@ -1160,29 +1160,37 @@ function tswMount(el){if(!el)return;var n=THM.length;
 
 /* 책장 3D: 가운데 책만 책등, 왼쪽은 앞표지·오른쪽은 뒤표지가 가운데를 보고 멀수록 흐려진다.
    가운데 책등을 누르면 책이 앞으로 돌며 커지고 표지가 젖혀 열리며 그 쪽에서 글 판이 튀어 나온다 */
-var RFC=[['#2b4fc9','#fff'],['#f2d43a','#1a1408'],['#e0479e','#fff'],['#ea4a22','#fff'],['#8b8a2c','#fff'],['#3d4a44','#f3ecd9'],['#b3207a','#fff'],['#efe4c8','#22160f']];
+var RFC=[['#87a8bb','#17120f'],['#d5b487','#17120f'],['#bc403e','#17120f'],['#c3d2d7','#17120f'],['#7a8a66','#17120f'],['#fcf4b5','#17120f'],['#a38aa7','#17120f'],['#ecdfce','#17120f'],['#8da8a3','#17120f'],['#daa685','#17120f'],['#b3b4af','#17120f'],['#66886f','#17120f'],['#c2b39e','#17120f'],['#a4a1c0','#17120f']];
 var BK={o:0,els:[],built:false,open:-1,pr:0,pc:0,busy:false,anim:null,last:-1,W:240,H:370,T:56,O:150,S:40,step:72};
 var rflow=$('#rflow'),rfSt=$('#rfSt'),rb=$('#rb'),rbIn=$('#rbIn');
-function cover(i,back){var r=seed('book-'+i+(back?'-b':'')),K=Object.keys(V7),pick=function(not){var c;do{c=V7[K[Math.floor(r()*K.length)]]}while(not.indexOf(c)>=0);return c},
-  b0=RFC[i%RFC.length][0],used=[b0],n=back?1:1+Math.floor(r()*4),h='';
-    for(var k=0;k<n;k++){var c=pick(used);used.push(c);var t=Math.floor(r()*5),x=30+r()*140,y=40+r()*220,R=26+r()*(back?36:70);
-    if(t===0)h+=C(x,y,R,c);else if(t===1)h+=HALF(Math.round(x),Math.round(y),Math.round(R),c,[0,90,180,270][Math.floor(r()*4)]);
-    else if(t===2)h+=PG([x-R,y+R*.8,x+R*(r()-.5),y-R,x+R,y+R*.7],c);
-    else if(t===3){var w=R*1.6;h+=PG([x-w/2,y-w/2+r()*8,x+w/2,y-w/2,x+w/2-r()*8,y+w/2,x-w/2,y+w/2-r()*6],c)}
-    else h+='<rect x="-10" y="'+y.toFixed(1)+'" width="220" height="'+(R*.6).toFixed(1)+'" fill="'+c+'"/>'}
-  return {bg:b0,svg:v7img('<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-10" y="-10" width="220" height="320" fill="'+b0+'"/><g filter="url(#v7cut)">'+h+'</g></svg>')}}
-function bkName(t){var m=/^([^:：]{1,24})[:：]\s*(.+)$/.exec(t)||/^(부록 \d+|Appendix \d+)\.\s*(.+)$/i.exec(t);if(!m)return [t,''];var q=m[2].split(/[,，] /)[0];return [m[1],/(에서|부터) |\bfrom\b/i.test(q)&&q!==m[2]?m[2]:q]}
+/* 책장 5차: 천으로 싼 얇은 양장. 글자는 BKD의 윤곽선이라 글꼴을 받지 않는다. 책등 312 x 두께, 표지 206 x 312 */
+function bkWd(w,x,y,s){var h='',L=w[2];if(w[1])h+='<path d="'+w[1]+'"/>';for(var j=0;j<L.length;j+=2)h+='<path transform="translate('+L[j+1]+')" d="'+BKD.g[L[j]]+'"/>';return '<g transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+s.toFixed(4)+')">'+h+'</g>'}
+function bkLn(ws,sz,max){var s=sz/200,sp=BKD.sp[0]*s;function cut(m){var R=[],l=[],w=0;ws.forEach(function(a){var n=a[0]*s;if(l.length&&w+sp+n>m){R.push([l,w]);l=[];w=0}w+=(l.length?sp:0)+n;l.push(a)});if(l.length)R.push([l,w]);return R}
+  var R=cut(max),n=R.length,m=max;while(n>1&&m>40&&cut(m-3).length===n)m-=3;return n>1?cut(m):R}/* 줄 수를 지키며 줄 길이를 고르게 */
+function bkTx(R,sz,x,y,lh,mid){var s=sz/200,sp=BKD.sp[0]*s,h='';R.forEach(function(r,k){var X=mid?x-r[1]/2:x;r[0].forEach(function(w){h+=bkWd(w,X,y+k*lh,s);X+=w[0]*s+sp})});return h}
+function bkThk(){var ms=RD.ch.map(mins),lo=Math.min.apply(0,ms),hi=Math.max.apply(0,ms);return ms.map(function(m){return 14+22*(m-lo)/Math.max(1,hi-lo)})}
+function bkSvg(w,h,b){return v7img('<svg viewBox="0 0 '+w+' '+h.toFixed(2)+'" fill="#17120f">'+b+'</svg>')}
+function spine(i,t){var b=BKD.b[i],sz=BKD.ko?11.6:12.6,lh=sz*1.09,n=Math.max(1,Math.floor((t-5.5)/lh)),a=bkLn(b.t,sz,n>1?150:172),s=b.s.slice(0,b.e?b.n-1:b.n).concat(b.e?[b.e]:[]),q=s.length?bkLn(s,sz,150):[],R=a.length>n?bkLn(b.t,sz,999):a,y0,h,wd=BKD.num[i],A=BKD.a[i],ph,pw;
+  if(R.length===1&&R[0][1]>168){sz*=168/R[0][1];R=bkLn(b.t,sz,999)}
+  if(q.length&&R.length+q.length<=n)R=R.concat(q);
+  y0=t/2-(R.length-1)*lh/2+sz*.34;h=bkTx(R,sz,11,y0,lh);
+  if(n===1&&q.length===1&&R[0][1]+q[0][1]+9<166)h+=bkTx(q,sz,11+R[0][1]+9,y0,lh);
+  h+=bkWd(wd,197-wd[0]*.0275,t/2+3.6,.055);
+  ph=Math.min(t-4,96/A[1]);pw=ph*A[1];
+  return bkSvg(312,t,h)+'<img class="eg" alt="" src="data:image/webp;base64,'+A[0]+'" style="right:'+(6/3.12).toFixed(2)+'%;width:'+(pw/3.12).toFixed(2)+'%;height:'+(ph/t*100).toFixed(1)+'%;top:'+((1-ph/t)*50).toFixed(1)+'%">'}
+function cover(i){var b=BKD.b[i],z=BKD.ko?21:23,T=bkLn(b.t,z,158),S=b.s.length?bkLn(b.s,BKD.ko?11:13,150):[],y=52,h=bkTx(T,z,108,y,z*1.14,1),m=BKD.m,s=.046,g=BKD.sp[0]*s,w=(m[0][0]+m[1][0])*s+g;
+  h+=bkTx(S,BKD.ko?11:13,108,y+T.length*z*1.14+8,BKD.ko?16:16,1);h+=bkWd(m[0],108-w/2,288,s)+bkWd(m[1],108-w/2+m[0][0]*s+g,288,s);return bkSvg(206,312,h)}
 function rfBuild(){if(BK.built)return;BK.built=true;
-  rfSt.innerHTML=RD.ch.map(function(c,i){var k=RFC[i%RFC.length],f=cover(i),b=cover(i,1);
+  var TH=bkThk();rfSt.innerHTML=RD.ch.map(function(c,i){var k=RFC[i%RFC.length];
     return '<div class="bk" data-i="'+i+'"><div class="bx" style="--c:'+k[0]+';--fc:'+k[1]+'">'+
-      '<div class="fc b" style="--bg0:'+b.bg+'">'+b.svg+'</div><div class="fc e"></div><div class="fc tp"></div><div class="fc un"></div><div class="fc p"><div class="pg"><small>'+(i+1)+'장 · 약 '+mins(c)+'분</small><h4>'+esc(c.t)+'</h4>'+c.ps.filter(function(x){return !/^### /.test(x)}).slice(0,3).map(function(x){return '<p>'+esc(x.length>220?x.slice(0,220):x)+'</p>'}).join('')+'</div></div>'+
-      '<div class="fc f"><i class="o" style="--bg0:'+f.bg+'">'+f.svg+'</i><i class="n"></i></div>'+
-      '<button class="fc s" aria-label="'+(i+1)+'장 '+esc(c.t)+', 약 '+mins(c)+'분"><span class="no">'+(i+1)+'</span><span class="tt"><b>'+esc(bkName(c.t)[0])+'</b>'+(bkName(c.t)[1]?'<i>'+esc(bkName(c.t)[1])+'</i>':'')+'</span><span class="mn">'+mins(c)+'분</span></button></div></div>'}).join('');
+      '<div class="fc b wv"></div><div class="fc e"></div><div class="fc tp"></div><div class="fc un"></div><div class="fc p"><div class="pg"><small>'+(i+1)+'장 · 약 '+mins(c)+'분</small><h4>'+esc(c.t)+'</h4>'+c.ps.filter(function(x){return !/^### /.test(x)}).slice(0,3).map(function(x){return '<p>'+esc(x.length>220?x.slice(0,220):x)+'</p>'}).join('')+'</div></div>'+
+      '<div class="fc f"><i class="o wv">'+cover(i)+'</i><i class="n"></i></div>'+
+      '<button class="fc s wv" aria-label="'+(i+1)+'장 '+esc(c.t)+', 약 '+mins(c)+'분"><span class="bkp">'+spine(i,TH[i])+'<span class="no"></span></span></button></div></div>'}).join('');
   BK.els=[].slice.call(rfSt.querySelectorAll('.bk'));bkGesture();
   addEventListener('resize',function(){if(rflow.classList.contains('on'))rfMeasure()})}
 /* 책장 4차: 책을 눕혀 위아래로 쌓는다. 눈높이가 화면 가운데라 위쪽 책은 뒤표지(밑면), 아래쪽 책은 앞표지(윗면)가 보인다. 두께는 읽는 시간 */
-function rfMeasure(){var r=rfSt.getBoundingClientRect(),H=Math.round(Math.min(r.width*.8,r.height*.5,380)),W=Math.round(H*.66),k=H/312,ms=RD.ch.map(mins),lo=Math.min.apply(0,ms),hi=Math.max.apply(0,ms);
-  BK.H=H;BK.W=W;BK.Ts=ms.map(function(m){return Math.round((36+18*(m-lo)/Math.max(1,hi-lo))*k)});BK.T=Math.round(44*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=Math.round(46*k);BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hh=r.height/2;BK.P=Math.round(W*1.5);
+function rfMeasure(){var r=rfSt.getBoundingClientRect(),H=Math.round(Math.min(r.width*.8,r.height*.5,380)),W=Math.round(H*.66),k=H/312,th=bkThk();
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=Math.round(46*k);BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hh=r.height/2;BK.P=Math.round(W*1.5);
   /* 첫 책은 화면 위쪽, 마지막 책은 아래쪽에서 멈춰 빈 화면이 없다 */BK.tr=Math.max(0,BK.hh-150);BK.step=Math.max(40,BK.Ts.reduce(function(a,b){return a+b},0)/BK.Ts.length+BK.gap-2*BK.tr/Math.max(1,BK.Ts.length-1));
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkPaint(){var W=BK.W,op=BK.open,n=BK.els.length,gk=GY?(BK.open>=0?Math.max(0,1-BK.pr*3):1):0,o=BK.o+(gk?GY.y*.4*gk:0),Y=[],TS=BK.Ts;if(!n||!W)return;
@@ -1206,7 +1214,7 @@ function bkPaint(){var W=BK.W,op=BK.open,n=BK.els.length,gk=GY?(BK.open>=0?Math.
     var ft='translateZ('+(T/2)+'px) rotateY('+(-cv).toFixed(2)+'deg)'+(i===op&&BK.pz>0?' scaleY('+(1+(PB.H/(BK.H*BK.sZ)-1)*BK.pz).toFixed(4)+')':'');if(fc._t!==ft){fc.style.transform=ft;fc._t=ft}var kz=i===op?+Math.min(1,BK.pz*1.15).toFixed(3):0;if((bx._kz||0)!==kz){bx._kz=kz;[].forEach.call(bx.children,function(h){if(!h.classList.contains('f')&&!h.classList.contains('p'))h.style.opacity=kz?String(1-kz):''})}var pq=bx._p||(bx._p=bx.querySelector('.fc.p')),kq=i===op?cv/180:0,pt=kq>0?'translate3d('+(-.02*W*kq).toFixed(1)+'px,0,'+(kq*(T/2-1)).toFixed(1)+'px)':'none';if(pq._t!==pt){pq.style.transform=pt;pq._t=pt}
     pp=Math.round(pp);if(el._pp!==pp){el.style.perspective=pp+'px';el._pp=pp}
     bx.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,'+z.toFixed(1)+'px) rotateZ('+(rz+bz).toFixed(2)+'deg) scale('+sc.toFixed(4)+') rotateY('+ry.toFixed(2)+'deg)';
-    var q=i===op?0:Math.round(Math.max(0,Math.min(1,(ey-.74)/.24))*4)/4,fl=q>0?'blur('+(q*5).toFixed(2)+'px)':'none';
+    var q=i===op?0:Math.round(Math.max(0,Math.min(1,(ey-.8)/.2))*4)/4,fl=q>0?'blur('+(q*5).toFixed(2)+'px)':'none';
     if(el._f!==fl){el.style.filter=fl;el._f=fl}
     var op1=((i===op?1:Math.max(0,Math.min(1,(1.1-ey)/.2)))*fz).toFixed(3);if(el._o!==op1){el.style.opacity=op1;el._o=op1}
     var zi=String(i===op?200:100-Math.round(ad*10));if(el._z!==zi){el.style.zIndex=zi;el._z=zi}});
