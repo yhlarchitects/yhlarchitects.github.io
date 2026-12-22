@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -807,23 +807,38 @@ html.disc .dsub .dw-gl{display:none}
 .fc.s .no{position:absolute;left:66%;top:50%;min-height:0;font-size:0;color:#17120f}
 .bk.done .fc.s .no::after{content:'';display:block;margin:-2px 0 0;width:4px;height:4px;border-radius:50%;background:currentColor}
 
-/* 여행 카드: 바퀴 안쪽(시안) */
-.card{display:block;border-radius:14px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 10px 30px -18px rgba(0,0,0,.4)}
-.card::after{z-index:1;background:none}
-.card .c-body{position:absolute;inset:0;margin:0;border-radius:inherit}
-.card .c-top,.card .c-bot{position:absolute;left:0;right:0;z-index:2;padding:0 13px}
-.card .c-top{top:11px}.card .c-bot{bottom:11px}
-.card .c-top{align-items:flex-start}.card .c-title{font-size:16px;line-height:1.22;white-space:normal;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.card .c-tag{height:20px;padding:0 8px;font-size:11px}
-.card .c-big{font-size:38px;font-weight:600}
-.card .c-side{font-size:11px;opacity:1;max-width:58%}
-.card.ph{color:#fff}.card.ph .c-tag{background:rgba(0,0,0,.32)}.card.ph .c-side em{display:none}
-.card.ph::after{background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.1) 38%,rgba(0,0,0,.06) 52%,rgba(0,0,0,.62))}
-.card:not(.ph):not(.k-quote) .c-body{inset:0 0 0 54%;border-radius:0;background:rgba(0,0,0,.07)}
-.card:not(.ph):not(.k-quote) .c-title{max-width:52%;-webkit-line-clamp:3}
-.card:not(.ph):not(.k-quote) .c-top{justify-content:flex-start}.card:not(.ph):not(.k-quote) .c-r{position:absolute;right:13px;top:0}
-.card:not(.ph):not(.k-quote) .c-tag{background:rgba(0,0,0,.42);color:#fff}
-.card:not(.ph):not(.k-quote) .c-bot{flex-direction:column-reverse;align-items:flex-start;gap:7px}
-.card:not(.ph):not(.k-quote) .c-side{text-align:left;max-width:50%;line-height:1.35}
-.card.k-item:not(.ph) .c-side em{display:none}
-.card.k-quote:not(.ph) .c-body{inset:36px 0 44px}.card.k-quote .c-quote{padding:0 14px;gap:4px}.card.k-quote .c-quote q{font-size:13px}.card.k-quote .c-quote p{font-size:11px;line-height:1.35}
+/* 여행 카드: 엽서, 볼록한 바퀴(시안) */
+@font-face{font-family:EBG;src:url(pc/eb.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:EBG;src:url(pc/ebi.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
+@font-face{font-family:PTC;src:url(pc/ptM.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:PTC;src:url(pc/ptB.woff2) format("woff2");font-weight:700;font-display:swap}
+.pf-m{--cf:EBG,AppleMyungjo,"Nanum Myeongjo",Batang,serif}.pf-p{--cf:PTC,var(--font),sans-serif}
+.card.pc{display:block;border-radius:5px;background:#cfc6b4;color:var(--ink);box-shadow:none;font-family:var(--cf)}
+.card.pc::after{display:none}
+.pc .c-body,.pc .c-bg,.pc .c-sh{position:absolute;inset:0;margin:0;border-radius:inherit;overflow:hidden}
+.pc .c-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .c-body img,.pc.cur .c-body img{transform:none;transition:none}
+.pc .c-sh{background:#0b0908;opacity:0;pointer-events:none;z-index:5}
+.pc .c-top{position:absolute;display:block;padding:0;z-index:2}
+.pc .c-title{display:block;white-space:normal;overflow:visible;word-break:keep-all;text-wrap:balance;letter-spacing:0;-webkit-line-clamp:none}
+.pf-m .pc .c-title{font-size:calc(var(--H)*.108*var(--fs,1));line-height:1.24;font-weight:500}
+.pf-p .pc .c-title{font-size:calc(var(--H)*.098*var(--fs,1));line-height:1.2;font-weight:700;letter-spacing:-.035em}
+.mw,.pc .c-side .mw,.pc .c-qs .mw{display:inline;white-space:nowrap}.mj{height:1.1em;vertical-align:-.22em;fill:currentColor;overflow:visible;stroke:currentColor;stroke-width:5}.c-side .mj,.c-tag .mj,.c-quote p .mj{stroke-width:9}
+.pc .c-side{display:block;text-align:inherit;max-width:none;opacity:1;overflow:visible;margin-top:calc(var(--H)*.022)}
+.pc .c-side em{opacity:1;white-space:normal}
+.pf-m .pc .c-side{font-size:calc(var(--H)*.062);line-height:1.15}.pf-m .pc .c-side em{font-style:italic}
+.pf-p .pc .c-side{font-size:calc(var(--H)*.047);line-height:1.3;font-weight:500;letter-spacing:-.01em}
+.pc .c-lab{position:absolute;z-index:3;display:flex;align-items:baseline;gap:.4em;white-space:nowrap}
+.pc .l-tl{left:5.5%;top:7.5%}.pc .l-tr{right:5.5%;top:7.5%}.pc .l-bl{left:5.5%;bottom:7.5%}.pc .l-br{right:5.5%;bottom:7.5%}
+.pc .c-big{font-size:calc(var(--H)*.075);line-height:1;font-weight:500;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums}
+.pc .c-big small{font-size:1em;margin:0;opacity:1}
+.pc .c-tag{height:auto;padding:0;background:none;display:inline;font-size:calc(var(--H)*.052);font-weight:500;border-radius:0;color:inherit}
+.pc .stk{color:#2a211a;background:#efe6d0;padding:.42em .62em .4em;border-radius:1.5px;font-size:13px;box-shadow:inset 0 0 0 2px #efe6d0,inset 0 0 0 2.7px rgba(120,38,30,.75),0 .5px 1px rgba(0,0,0,.35)}
+.pc .l-tr.stk,.pc .l-bl.stk{transform:rotate(1.1deg)}.pc .l-tl.stk,.pc .l-br.stk{transform:rotate(-1.3deg)}
+.pf-p .pc .c-big{font-weight:700;letter-spacing:-.03em;font-size:calc(var(--H)*.066)}.pf-p .pc .c-tag{font-size:calc(var(--H)*.046)}
+.pc:has(>.c-body[style*="hidden"])>.c-top,.pc:has(>.c-body[style*="hidden"])>.c-lab{opacity:0}
+.pc .c-top,.pc .c-lab{transition:opacity .22s}
+.pc .c-mine{position:absolute;right:-7px;top:-7px;z-index:6;background:#7a2018;color:#fff}
+.pc .c-quote{padding:0 9%;gap:calc(var(--H)*.05)}.pc .c-quote q{font-size:calc(var(--H)*.078);line-height:1.22;letter-spacing:0;font-weight:500}.pf-m .pc .c-quote q{font-style:italic;font-size:calc(var(--H)*.088)}
+.pc .c-quote{transform:translateY(-6%)}.pc .c-quote p{max-width:68%;margin-left:auto;margin-right:auto;text-wrap:balance;font-size:calc(var(--H)*.05);line-height:1.5;opacity:.85;word-break:keep-all}
+.pc .c-qs{position:absolute;left:5.5%;bottom:6.5%;z-index:2;margin:0;text-align:left}.pc .c-qs em{display:inline;margin-right:.5em}.pc .c-qs span{display:inline}

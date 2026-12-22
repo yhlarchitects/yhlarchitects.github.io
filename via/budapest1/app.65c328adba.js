@@ -121,12 +121,28 @@ function buildDeck(){
         side:'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>',img:p.photo?p.photo.f:'',id:p.id})});
   }
 }
+var PC={"chain-bridge":{"at":["l",0.055,0.075,0.46],"ink":"#f6ecd8","lab":"bl"},"dohany-synagogue":{"at":["l",0.05,-0.06,0.34],"ink":"#f6ecd8","lab":"tr"},"fishermans-bastion":{"at":["l",0.055,0.075,0.5],"ink":"#f6ecd8","lab":"br"},"gerbeaud":{"at":["l",0.115,0.14,0.34,0.6],"ink":"#5a2a1e","lab":"br"},"goli":{"at":["l",0.055,0.075,0.5],"ink":"#f6ecd8","lab":"br"},"gresham-palace":{"at":["c",0.5,0.4,0.36],"ink":"#e9c987","lab":"br"},"heroes-square":{"at":["l",0.06,-0.08,0.6],"ink":"#3a3631","lab":"tr"},"iroki-boltja":{"at":["r",0.05,0.07,0.5],"ink":"#1d1a17","lab":"tl"},"liszt-academy":{"at":["l",0.06,0.075,0.47,0.9,0.84],"ink":"#e9c987","lab":"br"},"lukacs-baths":{"at":["l",0.055,-0.075,0.5],"ink":"#1f3a2c","lab":"tl"},"millennium-underground":{"at":["l",0.055,0.075,0.6],"ink":"#1d1a17","lab":"tr"},"napraforgo-street":{"at":["r",0.055,0.09,0.5],"ink":"#fff6ec","lab":"tl"},"opera-house":{"at":["r",0.06,0.4,0.36],"ink":"#f6ecd8","lab":"tr"},"parliament":{"at":["l",0.055,0.075,0.46],"ink":"#e9c987","lab":"bl"},"rudas-baths":{"at":["l",0.055,-0.075,0.5],"ink":"#5b4515","lab":"tr"},"stay":{"at":["l",0.055,0.075,0.5],"ink":"#f6ecd8","lab":"br"},"szechenyi-baths":{"at":["l",0.055,0.075,0.46],"ink":"#fffaf0","lab":"bl"},"kicsi-japan":{"at":["l",0.055,0.075,0.46],"ink":"#f6ecd8","lab":"bl"},"tati":{"at":["l",0.055,0.075,0.5],"ink":"#1d1a17","lab":"bl"},"wafu":{"at":["l",0.055,0.075,0.6],"ink":"#1d1a17","lab":"tr"},"stand25":{"at":["l",0.055,0.075,0.46],"ink":"#f6ecd8","lab":"bl"},"flight":{"at":["l",0.055,-0.075,0.6],"ink":"#17305a","lab":"br"},"airport":{"at":["l",0.075,-0.08,0.55],"ink":"#2a2a26","lab":"tl"},"xmas-vorosmarty":{"at":["l",0.055,0.075,0.52],"ink":"#f3dfae","lab":"bl"},"isbn-plus":{"at":["l",0.055,0.075,0.6],"ink":"#1d1a17","lab":"bl"},"andrassy-avenue":{"at":["c",0.5,0.1,0.6],"ink":"#f8e6cb","lab":"bl"},"xmas-basilica":{"at":["l",0.055,0.075,0.46],"ink":"#f3dfae","lab":"bl"},"buda-castle":{"at":["l",0.055,0.075,0.5],"ink":"#f6ecd8","lab":"tr"},"fuga":{"at":["l",0.055,0.075,0.5],"ink":"#1c3f9e","lab":"bl"},"_quote":{"at":["l",0.055,0.075,0.46],"ink":"#26324f","lab":"bl"},"_check":{"at":["l",0.055,0.075,0.46],"ink":"#4a2a16","lab":"bl"},"_food":{"at":["l",0.055,0.075,0.46],"ink":"#5a1a16","lab":"bl"},"_bath":{"at":["l",0.055,0.075,0.46],"ink":"#17403f","lab":"bl"},"_cafe":{"at":["l",0.055,0.075,0.46],"ink":"#1f3a30","lab":"bl"},"_design":{"at":["l",0.055,0.075,0.46],"ink":"#3d2a14","lab":"bl"},"_arch":{"at":["l",0.055,0.075,0.46],"ink":"#f6ecd8","lab":"bl"},"_night":{"at":["l",0.055,0.075,0.46],"ink":"#f3dfae","lab":"bl"},"_food2":{"at":["l",0.055,0.075,0.46],"ink":"#f6ecd8","lab":"bl"},"bus":{"at":["l",0.055,0.075,0.46],"ink":"#2a1a10","lab":"bl"}};
+var PCF=(function(){var f=(location.search.match(/[?&]f=([mp])/)||[])[1];try{if(f)localStorage.setItem('bp1-font',f);else f=localStorage.getItem('bp1-font')}catch(e){}return f==='p'?'p':'m'})();
+document.documentElement.classList.add('pf-'+PCF);
+/* 제목: 명조판은 산돌명조 윤곽, 없는 낱말과 로마자는 글자 그대로 */
+function mjR(r){var g=MJ[r];return g?'<svg class="mj" viewBox="0 -352 '+g[0]+' 440" style="width:'+(g[0]/400).toFixed(3)+'em" aria-hidden="true"><path d="'+g[1]+'"/></svg>':r}
+function mjT(t){t=String(t).replace(/^꼭 들르기: /,'').replace(/^Must stop: /i,'');if(PCF==='p'||!window.MJ)return esc(t);
+  return t.split(' ').map(function(w){return '<span class="mw">'+w.split(/([\uac00-\ud7a3]+)/).map(function(r,i){return i%2?mjR(r):esc(r)}).join('')+'</span>'}).join(' ')}
+/* 작은 글씨: 태그는 두고 한글만 바꾼다 */
+function mjH(h){h=String(h||'');if(PCF==='p'||!window.MJ)return h;return h.split(/(<[^>]+>)/).map(function(p,i){return i%2?p:p.split(' ').map(function(w){return /[\uac00-\ud7a3]/.test(w)?'<span class="mw">'+w.replace(/[\uac00-\ud7a3]+/g,mjR)+'</span>':w}).join(' ')}).join('')}
+function pcKey(x){if(x.k==='quote')return '_quote';if(x.k==='check')return '_check';if(x.k==='flight')return 'flight';if(x.k==='empty')return '_quote';
+  var hh=(x.it&&x.it.h)||'';if(PC.bus&&/100E|공항버스/.test(hh))return 'bus';if(/EZS/.test(hh))return 'flight';
+  var id=x.p?x.p.id:'';if(PC[id])return id;if(!x.p)return /EZS|바젤|Basel/.test((x.it&&x.it.h)||'')?'flight':'airport';if(x.cat==='move')return 'airport';if(x.cat==='food'&&PC._food2&&x.p.id.length%2)return '_food2';return PC['_'+x.cat]?'_'+x.cat:'_quote'}
 function cardHTML(x,i){
-  var body;
-  if(x.k==='quote')body='<div class="c-quote"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p></div>';
-  else if(x.img)body='<img src="'+IMG+esc(x.img)+'" alt="" loading="'+(i<10?'eager':'lazy')+'" decoding="async">';
-  else body=art(x.id||x.k,x.cat);
-  return '<div class="card k-'+x.k+(x.img?' ph':'')+(x.dark?' dark':'')+(x.k==='place'&&isMine(x.p.id)?' mine':'')+'" style="--c:'+x.c+'"><div class="c-top"><span class="c-title">'+x.top+'</span><span class="c-r"><span class="c-mine" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="c-tag">'+esc(x.k==='item'?String(x.tag).replace(/^[0-9.]+ · /,''):x.tag)+'</span></span></div><div class="c-body">'+body+'</div><div class="c-bot"><span class="c-big">'+x.big+'</span><span class="c-side">'+x.side+'</span></div></div>'}
+  var k=pcKey(x);if(!PC[k])k='_quote';var c=PC[k]||{at:['l',.055,.075,.6],ink:'#1d1a17',lab:'br'},A=c.at,al=A[0],img='<img src="pc/'+k+'.webp" alt="" loading="'+(i<8?'eager':'lazy')+'" decoding="async">';
+  var st='text-align:'+(al==='l'?'left':al==='r'?'right':'center')+';width:'+(A[3]*100)+'%;'+(al==='c'?'left:'+((A[1]-A[3]/2)*100)+'%;':(al==='l'?'left:':'right:')+(A[1]*100)+'%;')+(A[2]<0?'bottom:'+(-A[2]*100)+'%':'top:'+(A[2]*100)+'%')+(A[5]?';--fs:'+A[5]:'');
+  var ti=x.k==='item'?(x.it.h||(x.p?x.p.ko:'')):x.p?x.p.ko:x.k==='quote'?'':x.k==='flight'?(document.documentElement.lang==='en'?'Basel to Budapest':'바젤에서 부다페스트로'):x.top.replace(/<[^>]+>/g,'').replace(' · ',' ').replace(/&amp;/g,'&');
+  var tag=x.k==='item'?String(x.tag).replace(/^[0-9.]+( · )?/,''):x.tag,nm=x.p?'<em>'+esc(x.p.name)+'</em>':x.side,lab=x.k==='item'&&x.it.t;
+  return '<div class="card pc k-'+x.k+(x.k==='place'&&isMine(x.p.id)?' mine':'')+'" data-pc="'+k+'" style="--c:'+x.c+';--ink:'+c.ink+'">'+
+    (x.k==='quote'?'<div class="c-bg">'+img+'</div><div class="c-body"><div class="c-quote"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+mjH(esc(QT.ko))+'</p></div></div>':'<div class="c-body">'+img+'</div>')+
+    '<div class="c-top" style="'+st+'"><span class="c-title" role="img" aria-label="'+esc(ti)+'">'+mjT(ti)+'</span>'+(x.k==='quote'?'':'<span class="c-side"'+(A[4]?' style="max-width:'+(A[4]*100)+'%"':'')+'>'+mjH(nm)+'</span>')+'</div>'+
+    (x.k==='quote'?'<div class="c-side c-qs">'+mjH(x.side)+'</div>':'<div class="c-lab '+(lab?'stk ':'')+'l-'+c.lab+'"><span class="c-big">'+mjH(x.big)+'</span>'+(tag?'<span class="c-tag">'+mjH(esc(tag))+'</span>':'')+'</div>')+
+    '<span class="c-mine" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><i class="c-sh"></i></div>'}
 
 var cards=[],JIT=[],SLOT=92,cur=-1;
 /* 덱 원판 회전 */
@@ -142,15 +158,15 @@ function render(){
 
 /* 크기 */
 var DOM={k:0,s:1};function domSet(a,s){var k=Math.max(0,Math.min(1,a/78));if(k===DOM.k&&s===DOM.s)return;DOM.k=k;DOM.s=s;layout()}function domRot(a){return a}
-/* 바퀴 안쪽에서 본 카드: 한 칸 24도, 반지름은 칸 간격의 2.36배. 가운데가 가장 멀고 위아래로 갈수록 앞으로 나온다 */
-var WH={p:200,st:24,out:3.7};
+/* 볼록한 바퀴: 한 칸 WH.st도, 카드 면이 바퀴 겉에 붙는다. 가운데가 가장 가깝고 위아래로 넘어간다 */
+var WH={p:240,st:33,out:3};
 var W,H,CY,TOPY,BOTY,DXT=0,DXB=0;
 function size(){
   var vw=innerWidth,vh=innerHeight;
   var hb=$('header').getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top;
-  W=Math.min(vw*.62,300);H=Math.round(W*.68);
+  W=Math.min(vw*.86,420);H=Math.round(W/1.5);
   var avail=vh-hb-db;CY=hb+avail/2;
-  if(H>avail*.4){H=Math.round(avail*.4);W=Math.min(W,Math.round(H/.68))}WH.p=H*1.19;stage.style.perspective=(WH.p*5.3).toFixed(0)+'px';
+  if(H>avail*.46){H=Math.round(avail*.46);W=Math.min(W,Math.round(H*1.5))}WH.p=H*1.035;stage.style.perspective=(WH.p*5.6).toFixed(0)+'px';stage.style.perspectiveOrigin='50% '+CY.toFixed(0)+'px';
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
   root.style.setProperty('--slot',SLOT+'px');
   TOPY=CY-hb-H/2-6;BOTY=vh-db-CY-H/2-6;DXT=window.DOC?Math.max(0,CY-H/2-ofs(5,TOPY)+DOC.t*.8)/.73:0;DXB=window.DOC?Math.max(0,vh-CY-H/2-ofs(5,BOTY)+DOC.b*.75)/.73:0;
@@ -162,16 +178,17 @@ function ofs(a,room){var k1=Math.min(118,room*.6),st=Math.min(84,room*.42),r=.78
   if(a<=1)return a*k1;var x=a-1;return k1+st*(1-Math.pow(r,x))/(-Math.log(r))}
 function layout(){
   var p=sc.scrollTop/SLOT;
-  var sh=0,al=1;if(SPIN.on){var kk=SPIN.k;if(SPIN.ph){var ke=SPIN.e(kk);sh=SPIN.dir*WH.out*(1-ke);al=Math.min(1,kk*2.4)}else{sh=-SPIN.dir*WH.out*kk*kk*(SPIN.dl?1:1);al=1-kk*kk}}
-  var R=WH.p*2.36,gx=GY&&GY.x?GY.x:0;
+  var sh=0,al=1;if(SPIN.on){var kk=SPIN.k;if(SPIN.ph){var ke=SPIN.e(kk);sh=SPIN.dir*WH.out*(1-ke);al=Math.min(1,kk*2.4)}else{sh=-SPIN.dir*WH.out*kk*kk;al=1-kk*kk}}
+  var R=WH.p/2/Math.tan(WH.st*Math.PI/360),gx=GY&&GY.x?GY.x:0;
   for(var i=0;i<cards.length;i++){var el=cards[i],d=i-p+sh,a=Math.abs(d),sg=d<0?-1:1;
-    if(a>3.5){if(el.style.visibility!=='hidden')el.style.visibility='hidden';continue}
+    if(a>2.62){if(el.style.visibility!=='hidden')el.style.visibility='hidden';continue}
     if(el.style.visibility)el.style.visibility='';
-    var th=d*WH.st,tr=th*Math.PI/180,s=i===cur&&pressed?.965:1;
+    var th=d*WH.st,tr=th*Math.PI/180,s=i===cur&&pressed?.975:1;
     el.style.transformOrigin='50% 50%';
-    el.style.transform='translateX('+(gx*(4+a*a*7)).toFixed(1)+'px) translateY('+(R*Math.sin(tr)).toFixed(2)+'px) translateZ('+(R*(1-Math.cos(tr))).toFixed(2)+'px) rotateX('+th.toFixed(2)+'deg) scale('+s+')';
+    el.style.transform='translateX('+(gx*(4+a*a*5)).toFixed(1)+'px) translateY('+(R*Math.sin(tr)).toFixed(2)+'px) translateZ('+(-R*(1-Math.cos(tr))).toFixed(2)+'px) rotateX('+(-th).toFixed(2)+'deg) scale('+s+')';
+    var se=el._sh||(el._sh=el.querySelector('.c-sh'));if(se)se.style.opacity=(Math.min(1,Math.pow(a/2.5,1.25))*.62).toFixed(3);
     el.style.zIndex=String(1000-Math.round(a*20));if(DOM.k>0){var dq=Math.max(0,Math.min(1,(DOM.k-Math.min(a,6)*.075)/.55)),de=dq*dq*(3-2*dq);if(de>0)el.style.transform+=' rotateY('+(DOM.s*180*de).toFixed(2)+'deg)';var dm=de>0,db=de>.5;if(el._dm!==dm){el.classList.toggle('dmA',dm);el._dm=dm}if(el._db!==db){el.classList.toggle('dmB',db);el._db=db}}else if(el._dm||el._db){el.classList.remove('dmA','dmB');el._dm=el._db=false}
-    var op=(a<=1?1:Math.max(0,sg<0?1-(a-1)*1.7:1-(a-1)*.5))*al;el.style.opacity=op>.995?'':op.toFixed(3);
+    var op=(a<2.2?1:Math.max(0,(2.62-a)/.42))*al;el.style.opacity=op>.995?'':op.toFixed(3);
   }
   if(DW)dwDeck(p);var c=Math.round(p);if(c<0)c=0;if(c>cards.length-1)c=cards.length-1;
   if(c!==cur){if(cards[cur])cards[cur].classList.remove('cur');cur=c;if(cards[cur]){cards[cur].classList.add('cur');onCur()}}
@@ -324,7 +341,7 @@ function flyBack(){var card=FL.card;FL.card=null;if(!card||!sheet.classList.cont
   var a=hero.getBoundingClientRect(),b=cb.getBoundingClientRect();if(a.bottom<0||a.top>innerHeight)return;var f=document.createElement('div'),src=hero.querySelector('img,svg');f.className='fly2';
   f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;border-radius:20px;background:'+(card.style.getPropertyValue('--c')||'#ddd');
   if(src){var c=src.cloneNode(true);c.removeAttribute('style');f.appendChild(c)}document.body.appendChild(f);hero.style.opacity='0';cb.style.visibility='hidden';
-  var an=f.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'20px'},{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',borderRadius:'12px'}],{duration:340,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  var an=f.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'20px'},{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px',borderRadius:'5px'}],{duration:340,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
   an.onfinish=function(){cb.style.visibility='';f.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=function(){f.remove()}}}
 var FL={card:null};
 function fly(card,hero){var cb=card.querySelector('.c-body');if(!cb){return}FL.card=card;
@@ -336,7 +353,7 @@ function fly(card,hero){var cb=card.querySelector('.c-body');if(!cb){return}FL.c
   kids.forEach(function(e,i){e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:520,delay:180+Math.min(i,8)*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
   requestAnimationFrame(function(){var b=hero.getBoundingClientRect(),sh=sheet.getBoundingClientRect();
     var y=b.top-(sh.top-(innerHeight-8-sh.height));
-    var an=f.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'12px'},
+    var an=f.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'5px'},
       {left:b.left+'px',top:y+'px',width:b.width+'px',height:b.height+'px',borderRadius:'20px'}],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
     an.onfinish=function(){hero.style.transition='none';hero.style.opacity='1';cb.style.visibility='';
       f.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=function(){f.remove()}}})}
