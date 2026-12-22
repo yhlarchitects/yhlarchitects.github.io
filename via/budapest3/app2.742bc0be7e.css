@@ -1,0 +1,25 @@
+
+html.doc{height:auto!important;min-height:calc(var(--vh,100vh) + 280px)!important;overflow-x:clip!important;overflow-y:visible!important;background:var(--bg)!important}
+html.doc body{position:absolute!important;left:0;right:0;top:100px;height:var(--vh,100vh)!important;min-height:0!important;overflow:visible!important;background:transparent!important}
+html.doc *{overscroll-behavior:contain}
+html.doc #fadeT,html.doc #edgeT,html.doc #edgeB{display:none!important}
+html.doc .fb{bottom:-180px!important;background:none!important}
+html.doc .fb1{height:340px!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 247px,transparent)!important;mask-image:linear-gradient(to top,rgba(0,0,0,.3) 0,rgba(0,0,0,.3) 247px,transparent)!important}
+html.doc .fb2{height:292px!important;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 223px,transparent)!important;mask-image:linear-gradient(to top,rgba(0,0,0,.6) 0,rgba(0,0,0,.6) 223px,transparent)!important}
+html.doc .fb3{height:240px!important;-webkit-mask-image:linear-gradient(to top,#000 0,#000 193px,rgba(0,0,0,.6) 211px,transparent)!important;mask-image:linear-gradient(to top,#000 0,#000 193px,rgba(0,0,0,.6) 211px,transparent)!important}
+html.doc .scrim,html.doc .cal-scrim{top:-100px!important;bottom:-180px!important;left:0!important;right:0!important}
+html.doc #rflow,html.doc #cal{box-shadow:0 0 0 200px var(--bg)}
+/* 책장 바탕 빛은 상자 안에서 바탕색으로 다 풀려야 위아래 여백(바탕색)과 이어진다: 세로 반지름을 62%에서 50%로 */
+html.doc #rflow{background:radial-gradient(90% 50% at var(--sx,50%) 49%,color-mix(in srgb,var(--sc) 34%,var(--bg)) 0,color-mix(in srgb,var(--sc) 10%,var(--bg)) 55%,var(--bg) 100%)!important}
+html.doc #rflow .rf-x{top:calc(var(--vh,100vh) - 92px)!important;bottom:auto!important}
+/* 바탕 빛: 흐림 필터를 쓴 층은 아이폰에서 화면 위 끝(상태 표시줄 아래)에서 잘렸다(2026-12-09 캡처). 그래서 필터 없이 번지는 그라데이션으로 그리고,
+   상자를 막대 뒤 여백까지 넓힌다. 가로로 넘치지 않으므로 페이지가 옆으로 넓어지지도 않는다 */
+html.doc #glow{left:0!important;top:-100px!important;width:100%!important;height:calc(var(--vh,100vh) + 280px)!important;transform:none!important;filter:none!important;
+  background:radial-gradient(ellipse calc(82vw + 70px) calc(var(--vh,100vh) * .4 + 70px) at 23vw calc(100px + var(--vh,100vh) * .346),color-mix(in srgb,var(--g1) 80%,transparent) 0,color-mix(in srgb,var(--g1) 58%,transparent) 28%,color-mix(in srgb,var(--g1) 32%,transparent) 54%,color-mix(in srgb,var(--g1) 11%,transparent) 78%,transparent 100%),
+    radial-gradient(ellipse calc(88vw + 70px) calc(var(--vh,100vh) * .44 + 70px) at 77vw calc(100px + var(--vh,100vh) * .673),color-mix(in srgb,var(--g2) 80%,transparent) 0,color-mix(in srgb,var(--g2) 58%,transparent) 28%,color-mix(in srgb,var(--g2) 32%,transparent) 54%,color-mix(in srgb,var(--g2) 11%,transparent) 78%,transparent 100%)!important}
+/* 원판 아래 흐림 상자의 좌우 끝이 세로선으로 보이지 않게 옆으로도 풀어 준다 */
+html.doc .dk-bl,html.doc .dk-bl2{-webkit-mask:linear-gradient(180deg,transparent 0,#000 50%),linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg,transparent 0,#000 50%),linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-composite:intersect}
+html.doc #mapF::before,html.doc #mapF::after{display:none!important}
+html.doc .m-top{top:calc(12px + var(--p,0) * 118px)!important}
+html.doc .m-strip{bottom:calc(10px + var(--p,0) * 186px)!important}
