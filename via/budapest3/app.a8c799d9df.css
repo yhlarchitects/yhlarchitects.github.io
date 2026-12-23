@@ -859,6 +859,15 @@ body:has(#rflow.hdoff) .fb,body:has(#rflow.hdoff) #fadeT{opacity:0!important;tra
 /* 읽는 글은 바탕 그림에 있다. 브라우저 글자는 읽어 주기용 */
 .pb-book .pb-pg{opacity:0}
 
+/* 책장 7차: 앞표지는 책 두께만큼 바깥에 선다. 닫힌 책은 보이는 면만 그리고, 면 끝은 천 색으로 반 화소 넓혀 이음매가 비치지 않는다 */
+.fc.f{transform:translateZ(calc(var(--T) / 2))}
+.bx:not(.opn) .fc{visibility:hidden}
+.bx:not(.opn) .fc.s,.bx.vf:not(.opn) .fc.f,.bx.vf:not(.opn) .fc.f>.o,.bx.vb:not(.opn) .fc.b,.bx.vu:not(.opn) .fc.un,.bx.vt:not(.opn) .fc.tp{visibility:inherit}
+.bx:not(.opn) .fc.f>.n{visibility:hidden}
+.bx:not(.opn) .fc.s,.bx:not(.opn) .fc.f>.o,.bx:not(.opn) .fc.b{border-radius:0;box-shadow:0 0 0 .5px var(--c);outline:1px solid transparent}
+/* 가로로 누인 폰에서는 안내 막대가 책을 가리지 않게 제목 맞은편에 뜬다 */
+@media (orientation:landscape) and (max-height:520px){body:has(#rflow.on:not(.rd-on)) #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px);left:auto;right:calc(env(safe-area-inset-right,0px) + 18px);transform:translateY(-12px) scale(.96)}body:has(#rflow.on:not(.rd-on)) #toast.on{transform:none}}
+
 /* 여행 카드: 엽서, 볼록한 바퀴(시안) */
 @font-face{font-family:EBG;src:url(pc/eb.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:EBG;src:url(pc/ebi.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
