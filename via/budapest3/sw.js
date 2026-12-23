@@ -1,15 +1,15 @@
 /* VIA budapest: 연결 없이 열리게 하는 서비스 워커. 범위는 /via/budapest/ 뿐이다. 한국어 index.html, 영어 en.html */
-const V='bp3u',SHELL=V+'-shell',IMG='bpv-1-img',FONT='bpv-1-font',TILE='bpv-1-tile',TILE_MAX=600;
+const V='bp3v',SHELL=V+'-shell',IMG='bpv-1-img',FONT='bpv-1-font',TILE='bpv-1-tile',TILE_MAX=600;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll([new Request('./',{cache:'reload'}),new Request('en.html',{cache:'reload'})].concat(APPF.map(f=>new Request(f,{cache:'reload'}))))).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^bp1t-/.test(k)).map(k=>caches.delete(k)));await self.clients.claim()})())});
-async function gone(){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('bp3u-')).map(k=>caches.delete(k)));await self.registration.unregister()}
+async function gone(){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('bp3v-')).map(k=>caches.delete(k)));await self.registration.unregister()}
 /* 화면: 연결이 되면 늘 새 판, 4초 안에 답이 없거나 끊겼으면 기기에 둔 판 */
 async function page(req,key){key=key||'./';const c=await caches.open(SHELL);
   try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);const r=await fetch(req,{signal:ctl.signal});clearTimeout(to);
     if(r.ok){await c.put(key,r.clone());prune(c)}else if(r.status===404||r.status===410)await gone();return r}
   catch(e){const m=await c.match(key);if(m)return m;throw e}}
 /* 바깥 CSS·JS: 이름에 해시가 있어 내용이 바뀌면 이름도 바뀐다. 새 화면이 안 쓰는 예전 이름은 지운다 */
-const APPF=['app3.445e18e335.js','app3.f99d4c7ddb.js','app4.d92a26d366.js','app.0b00d5d567.css','app.9c8939a410.js','app.a8c799d9df.css','app.562cb897e2.js','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
+const APPF=['app3.445e18e335.js','app3.f99d4c7ddb.js','app4.d92a26d366.js','app.a6fdb378b5.css','app.969e2486ec.js','app.58a5e855d7.css','app.1eb5b38603.js','app2.742bc0be7e.css','app2.860dbf935d.js','app2.abf29efd91.js'];
 async function prune(c){try{const t=(await Promise.all(['./','en.html'].map(k=>c.match(k).then(x=>x?x.text():'')))).join(' '),ks=await c.keys();for(const k of ks){const n=new URL(k.url).pathname.split('/').pop();if(/^app\d*\.[0-9a-f]{10}\.(css|js)$/.test(n)&&t.indexOf(n)<0)await c.delete(k)}}catch(e){}}
 async function first(name,req,cors){const c=await caches.open(name),m=await c.match(req.url);if(m)return m;
   const r=await fetch(cors?new Request(req.url,{mode:'cors',credentials:'omit'}):req);

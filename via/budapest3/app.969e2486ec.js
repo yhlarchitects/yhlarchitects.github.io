@@ -558,7 +558,8 @@ function gyOn(){if(GY.on)return;GY.on=1;
   addEventListener('touchstart',function(){GY.td=1},{passive:true});
   var up=function(e){if(!e.touches||!e.touches.length)GY.td=0};addEventListener('touchend',up,{passive:true});addEventListener('touchcancel',up,{passive:true});
   addEventListener('deviceorientation',function(e){if(e.gamma==null)return;
-    var g=e.gamma,b=e.beta||0;if(Math.abs(b)>90)g=-g;
+    var g=e.gamma,b=e.beta||0,an=((screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation||0)+360)%360;if(Math.abs(b)>90)g=-g;
+    if(an===90||an===270){var bt=Math.asin(Math.sin(b*Math.PI/180))*180/Math.PI;b=Math.abs(e.gamma);g=an===90?bt:-bt}if(GY.an!==an){GY.an=an;GY.b0=null}
     if(GY.b0==null)GY.b0=b;GY.b0+=(b-GY.b0)*.004;
     if(gyBusy())return;var ch=0;
     if(Math.abs(g-(GY.g||0))>=2){GY.g=g;GY.t=Math.max(-1,Math.min(1,g/22));ch=1}
@@ -1207,25 +1208,15 @@ function rfBuild(){if(BK.built)return;BK.built=true;
 function bkFan(){if(BK.fa1)BK.fa1.stop();var e=spr(.35);BK.fan=.25;bkPaint();BK.fa1=run(900,function(k){k=Math.max(0,(k-.12)/.88);BK.fan=.25+.75*e(k);bkPaint()},function(){BK.fan=1;BK.fa1=null;bkPaint()})}
 /* 책장 6차: 책을 세워 좌우로 넘긴다. 가운데 책은 책등, 왼쪽으로 넘어간 책은 앞표지, 오른쪽에서 올 책은 뒤표지가 돌아 보인다. 두께는 읽는 시간 */
 function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.62,innerHeight*.49,r.width*.3,430):Math.min(r.height*.5,innerHeight*.42,r.width*.8,400))/2),W=2*Math.round(H*.33),k=H/312,th=bkThk();
-  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=parseFloat(getComputedStyle(BK.els[0]).perspective)||1100;BK.gap=W*.075;BK.step=W*.62;
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=parseFloat(getComputedStyle(BK.els[0]).perspective)||1100;BK.sm=ls?.7:.5;BK.gap=W*(ls?.15:.09);BK.ex=W*(ls?.2:.1);BK.step=W*BK.sm+BK.T+BK.gap+BK.ex;
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){if(i!==BK.fi)el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkSs(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
-/* 가운데에서 d만큼 떨어진 책의 각(라디안)과 책등 깊이. 가운데 책만 앞으로 나온다 */
-function bkPh(d){var a=Math.abs(d),f=bkSs(a),g=Math.max(0,a-1);return (d<0?-1:1)*(.56*f+.16*(1-Math.exp(-g*.8)))*(.12+.88*BK.fan)}
-function bkZs(d){var a=Math.abs(d),h=1-Math.min(a,1);return BK.W*(-.62+.62*h*h*(3-2*h)*.45+.62*h*h*.55-.1*Math.max(0,a-1))}
-/* 책 한 권의 네 모서리 중 안쪽·바깥쪽 끝이 화면 어디에 오는지로 자리를 잡는다. 그래서 어느 각에서도 이웃 표지를 가리지 않는다 */
-function bkLay(o,TS,n){var W=BK.W,P=BK.P,S=[],m=Math.max(0,Math.min(n-1,Math.floor(o))),b=n<2?m:Math.min(n-1,m+1);if(b===m&&m>0)m--;var t=o-m;
-  for(var i=0;i<n;i++){var h=bkPh(i-o);S[i]={h:h,z:bkZs(i-o),s:Math.sin(h),c:Math.cos(h),x:0}}
-  /* 네 모서리: 책등 양끝과 앞마구리 양끝의 (가로 치우침, 깊이) */
-  function cr(q,T){return [[-T/2*q.c,T/2*q.s],[T/2*q.c,-T/2*q.s],[-W*q.s-T/2*q.c,-W*q.c+T/2*q.s],[-W*q.s+T/2*q.c,-W*q.c-T/2*q.s]]}
-  function ed(j,sd){var q=S[j],v=-1e9;cr(q,TS[j]).forEach(function(a){v=Math.max(v,sd*(q.x+a[0])*P/(P-q.z-a[1]))});return sd*v}
-  function put(j,e,sd){var q=S[j],v=-1e9;cr(q,TS[j]).forEach(function(a){v=Math.max(v,sd*(e*(P-q.z-a[1])/P-a[0]))});q.x=sd*v}
-  function go(c){S[m].x=c*(P-S[m].z)/P;var j;for(j=m+1;j<n;j++)put(j,ed(j-1,1)+BK.gap,1);for(j=m-1;j>=0;j--)put(j,ed(j+1,-1)-BK.gap,-1);
-    return n<2?c:(1-t)*c+t*S[m+1].x*P/(P-S[m+1].z)}
-  var c0=0,f0=go(0),c1=-f0,f1,k;for(k=0;k<5;k++){f1=go(c1);if(Math.abs(f1)<.02||f1===f0)break;var c=c1-f1*(c1-c0)/(f1-f0);c0=c1;f0=f1;c1=c}
+/* 커버플로우: c는 -1..1. 한 권 넘게 떨어진 책은 각이 모두 같고 간격 p로 미끄러지기만 한다. 가운데를 지나는 책만 돌며 앞으로 나온다. ex는 고른 책 둘레의 여백, yw는 기울기로 줄 전체가 도는 각 */
+function bkLay(o,TS,n){var W=BK.W,f=BK.fan,g=.45+.55*f,p=W*BK.sm*f+(BK.T+BK.gap)*g,ex=BK.ex*g,yw=BK.yw||0,ca=Math.cos(yw),sa=Math.sin(yw),S=[];
+  for(var i=0;i<n;i++){var d=i-o,c=Math.max(-1,Math.min(1,d)),h=Math.asin(Math.min(1,BK.sm*f)*c)+yw,x=d*p+c*ex,z=W*.9*bkSs(1-Math.abs(d));
+    S[i]={h:h,s:Math.sin(h),c:Math.cos(h),x:x*ca+z*sa,z:z*ca-x*sa}}
   return S}
-function bkPaint(){var W=BK.W,TS=BK.Ts,op=BK.open,n=BK.els.length,gk=GY?(BK.open>=0?Math.max(0,1-BK.pr*3):1):0,o=BK.o+(gk?GY.x*.45*gk:0),X;if(!n||!W)return;if(op<0&&BK.fi>=0)bkWipe();
-  o-=.055*Math.sin(2*Math.PI*o);
+function bkPaint(){var W=BK.W,TS=BK.Ts,op=BK.open,n=BK.els.length,gk=GY?(BK.open>=0?Math.max(0,1-BK.pr*3):1):0,o=BK.o,X;BK.yw=gk?-GY.x*.05*gk:0;if(!n||!W)return;if(op<0&&BK.fi>=0)bkWipe();
   X=bkLay(o,TS,n);
   BK.els.forEach(function(el,i){var d=i-o,ad=Math.abs(d),bx=el.firstChild,T=TS[i],Q=X[i],ph=Q.h,xr=Q.x*BK.P/(BK.P-Q.z),xi=Math.max(0,Math.abs(xr)-W*.75);
     if(xi>BK.hw&&i!==op){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}if(el._v!==1){el.style.visibility='';el._v=1}
@@ -1263,8 +1254,9 @@ function bkWipe(){var bx=BK.els[BK.fi].firstChild,F=bx._F;BK.fi=-1;bx._F=null;bx
   F.p.innerHTML='';F.n.innerHTML='';[F.f,F.p,F.s,F.o,F.b,F.n].forEach(function(e){e.style.transform='';e.style.visibility=''});
   bx.style.setProperty('--T',BK.Ts[BK.els.indexOf(bx.parentNode)]+'px');bx.style.removeProperty('--Tl');bkSh.style.opacity='0'}
 function bkTint(o,n){var a=Math.max(0,Math.min(n-1,Math.floor(o))),b=Math.min(n-1,a+1),f=Math.max(0,Math.min(1,o-a));function hx(h){return [1,3,5].map(function(k){return parseInt(h.substr(k,2),16)})}var A=hx(RFC[a%RFC.length][0]),B=hx(RFC[b%RFC.length][0]),c='rgb('+A.map(function(v,k){return Math.round(v+(B[k]-v)*f)}).join(',')+')';if(BK._sc!==c){rflow.style.setProperty('--sc',c);BK._sc=c}var sx=(50-(o-Math.round(o))*24).toFixed(1)+'%';if(BK._sx!==sx){rflow.style.setProperty('--sx',sx);BK._sx=sx}}
-function bkGo(t){t=Math.max(0,Math.min(BK.els.length-1,t));if(BK.anim)BK.anim.stop();var o0=BK.o,e=spr(.75),dur=Math.min(720,340+Math.abs(t-o0)*70);
-  BK.anim=run(dur,function(k){BK.o=o0+(t-o0)*e(k);bkPaint()},function(){BK.o=t;BK.anim=null;bkPaint()})}
+function bkGo(t,v){t=Math.max(0,Math.min(BK.els.length-1,t));if(BK.anim)BK.anim.stop();var o0=BK.o,D=t-o0,e,dur;
+  if(v!=null){var ta=v*D>0?Math.max(90,Math.min(260,D/v)):110,q=1-Math.exp(-5.5);dur=ta*5.5;e=function(k){return (1-Math.exp(-5.5*k))/q}}else{dur=Math.min(900,460+Math.abs(D)*70);e=eio}
+  BK.anim=run(dur,function(k){BK.o=o0+D*e(k);bkPaint()},function(){BK.o=t;BK.anim=null;bkPaint()})}
 function bkAt(x,y){var r=-1,m=9;BK.els.forEach(function(el,i){var d=Math.abs(i-BK.o);if(el._v===0||d>=m)return;[].some.call(el.querySelectorAll('.fc.s,.fc.f,.fc.b'),function(f){var q=f.getBoundingClientRect(),p=f.classList.contains('s')?5:0;if(x<q.left-p||x>q.right+p||y<q.top||y>q.bottom)return false;r=i;m=d;return true})});return r}
 function bkGesture(){var G=null,acc=0,at=0;
   rfSt.addEventListener('pointerdown',function(e){if(BK.open>=0||BK.busy)return;if(BK.anim){BK.anim.stop();BK.anim=null}try{rfSt.setPointerCapture(e.pointerId)}catch(_){}
@@ -1272,8 +1264,8 @@ function bkGesture(){var G=null,acc=0,at=0;
   rfSt.addEventListener('pointermove',function(e){if(!G)return;var dx=e.clientX-G.x;if(!G.moved){if(Math.hypot(dx,e.clientY-G.y)<7)return;G.moved=true}
     var n=BK.els.length,o=G.o-dx/BK.step;if(o<0)o*=.3;if(o>n-1)o=n-1+(o-n+1)*.3;BK.o=o;var t=performance.now();G.v=(e.clientX-G.lx)/Math.max(1,t-G.lt);G.lx=e.clientX;G.lt=t;bkPaint()});
   function up(){if(!G)return;var g=G;G=null;
-    if(!g.moved){var hi=bkAt(g.x,g.y);if(hi>=0)bkOpen(hi);return}
-    bkGo(Math.round(BK.o-g.v*260/BK.step))}
+    if(!g.moved){var hi=bkAt(g.x,g.y);if(hi>=0)bkOpen(hi);else bkGo(Math.round(BK.o));return}
+    var v=performance.now()-g.lt>70?0:-g.v/BK.step;bkGo(Math.round(BK.o+v*300),v)}
   rfSt.addEventListener('pointerup',up);rfSt.addEventListener('pointercancel',up);
   rfSt.addEventListener('wheel',function(e){e.preventDefault();if(BK.open>=0||BK.busy)return;var n=performance.now();if(n-at<160)return;acc+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     if(Math.abs(acc)>30){at=n;var t=Math.round(BK.o)+(acc>0?1:-1);acc=0;bkGo(t)}},{passive:false})}
