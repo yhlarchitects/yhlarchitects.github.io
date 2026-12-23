@@ -871,6 +871,12 @@ body:has(#rflow.hdoff) .fb,body:has(#rflow.hdoff) #fadeT{opacity:0!important;tra
 /* 책장 8차: 멀리서 본 원근. 앞마구리가 소실점으로 몰리지 않는다 */
 .bk{perspective:1900px}
 
+/* 시안 4: 천 무늬와 제본 홈을 표지 바탕에 직접 */
+#rflow .fc.f>.o.wv::before,#rflow .fc.f>.o::after,#rflow .fc.b.wv::before,#rflow .fc.b::after{content:none;display:none}
+#rflow .fc.f>.o{background:linear-gradient(90deg,rgba(0,0,0,.1),rgba(255,255,255,.12) 1.4%,rgba(255,255,255,0) 3.4%,rgba(0,0,0,.2) 4.8%,rgba(0,0,0,.1) 5.8%,rgba(255,255,255,.2) 7.2%,rgba(255,255,255,0) 9.5%,rgba(0,0,0,0) 97%,rgba(0,0,0,.1)),var(--wv) 0 0/47px 47px,var(--c)}
+#rflow .bx:not(.opn) .fc.tp{background:repeating-linear-gradient(0deg,#ece4d2 0 1px,#d3c9b4 1px 2px)}
+#rflow .fc.b{background:linear-gradient(270deg,rgba(0,0,0,.1),rgba(255,255,255,.12) 1.4%,rgba(255,255,255,0) 3.4%,rgba(0,0,0,.2) 4.8%,rgba(0,0,0,.1) 5.8%,rgba(255,255,255,.2) 7.2%,rgba(255,255,255,0) 9.5%,rgba(0,0,0,0) 97%,rgba(0,0,0,.1)),var(--wv) 0 0/47px 47px,var(--c)}
+
 /* 여행 카드: 엽서, 볼록한 바퀴(시안) */
 @font-face{font-family:EBG;src:url(pc/eb.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:EBG;src:url(pc/ebi.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
