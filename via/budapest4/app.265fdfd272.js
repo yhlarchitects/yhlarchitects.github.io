@@ -1188,7 +1188,7 @@ function bkWd(w,x,y,s){var h='',L=w[2];if(w[1])h+='<path d="'+w[1]+'"/>';for(var
 function bkLn(ws,sz,max){var s=sz/200,sp=BKD.sp[0]*s;function cut(m){var R=[],l=[],w=0;ws.forEach(function(a){var n=a[0]*s;if(l.length&&w+sp+n>m){R.push([l,w]);l=[];w=0}w+=(l.length?sp:0)+n;l.push(a)});if(l.length)R.push([l,w]);return R}
   var R=cut(max),n=R.length,m=max;while(n>1&&m>40&&cut(m-3).length===n)m-=3;return n>1?cut(m):R}/* 줄 수를 지키며 줄 길이를 고르게 */
 function bkTx(R,sz,x,y,lh,mid){var s=sz/200,sp=BKD.sp[0]*s,h='';R.forEach(function(r,k){var X=mid?x-r[1]/2:x;r[0].forEach(function(w){h+=bkWd(w,X,y+k*lh,s);X+=w[0]*s+sp})});return h}
-function bkThk(){var ms=RD.ch.map(mins),lo=Math.min.apply(0,ms),hi=Math.max.apply(0,ms);return ms.map(function(m){return 23+21*(m-lo)/Math.max(1,hi-lo)})}
+function bkThk(){var ms=RD.ch.map(mins),lo=Math.min.apply(0,ms),hi=Math.max.apply(0,ms);return ms.map(function(m){return 20+8*(m-lo)/Math.max(1,hi-lo)})}
 function bkSvg(w,h,b){return v7img('<svg viewBox="0 0 '+w+' '+h.toFixed(2)+'" fill="#17120f">'+b+'</svg>')}
 function spine(i,t){var b=BKD.b[i],u=t/24,sz=(BKD.ko?11.4:12.2)*u,s=b.s.slice(0,b.e?b.n-1:b.n).concat(b.e?[b.e]:[]),R=bkLn(b.t,sz,999),q=s.length?bkLn(s,sz,999):[],wd=BKD.num[i],A=BKD.a[i],ns=.055*u,ph,pw,y0,h,L=176-wd[0]*ns,w=R[0][1];
   if(w>L){sz*=L/w;R=bkLn(b.t,sz,999);w=R[0][1]}
@@ -1199,7 +1199,6 @@ function spine(i,t){var b=BKD.b[i],u=t/24,sz=(BKD.ko?11.4:12.2)*u,s=b.s.slice(0,
 function cover(i){var b=BKD.b[i],z=BKD.ko?21:23,T=bkLn(b.t,z,158),S=b.s.length?bkLn(b.s,BKD.ko?11:13,150):[],y=52,h=bkTx(T,z,108,y,z*1.14,1),m=BKD.m,s=.046,g=BKD.sp[0]*s,w=(m[0][0]+m[1][0])*s+g;
   h+=bkTx(S,BKD.ko?11:13,108,y+T.length*z*1.14+8,BKD.ko?16:16,1);h+=bkWd(m[0],108-w/2,288,s)+bkWd(m[1],108-w/2+m[0][0]*s+g,288,s);return bkSvg(206,312,h)}
 function rfBuild(){if(BK.built)return;BK.built=true;
-  rflow.querySelector('.rf-hd h2').innerHTML='<small></small><span>READING</span> <span>BUDAPEST</span>';
   var TH=bkThk();rfSt.innerHTML=RD.ch.map(function(c,i){var k=RFC[i%RFC.length];
     return '<div class="bk" data-i="'+i+'"><div class="bx" style="--c:'+k[0]+';--fc:'+k[1]+'">'+
       '<div class="fc b wv"></div><div class="fc e"></div><div class="fc tp"></div><div class="fc un"></div><div class="fc p"><div class="pg"><small>Ch. '+(i+1)+' · about '+mins(c)+' min</small><h4>'+esc(c.t)+'</h4>'+c.ps.filter(function(x){return !/^### /.test(x)}).slice(0,3).map(function(x){return '<p>'+esc(x.length>220?x.slice(0,220):x)+'</p>'}).join('')+'</div></div>'+
@@ -1210,16 +1209,15 @@ function rfBuild(){if(BK.built)return;BK.built=true;
 /* 화면을 돌리면 가운데 책은 제자리에 있고 양옆 책이 모였다가 펼쳐진다 */
 function bkFan(){if(BK.fa1)BK.fa1.stop();var e=spr(.35);BK.fan=.25;bkPaint();BK.fa1=run(900,function(k){k=Math.max(0,(k-.12)/.88);BK.fan=.25+.75*e(k);bkPaint()},function(){BK.fan=1;BK.fa1=null;bkPaint()})}
 /* 책장 6차: 책을 세워 좌우로 넘긴다. 가운데 책은 책등, 왼쪽으로 넘어간 책은 앞표지, 오른쪽에서 올 책은 뒤표지가 돌아 보인다. 두께는 읽는 시간 */
-function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.6,innerHeight*.6,r.width*.3,480):Math.min(r.height*.5,innerHeight*.42,r.width*.8,400))/2),W=2*Math.round(H*.33),k=H/312,th=bkThk();
-  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=2.6*k;BK.PS=H*2.7;BK.hh=r.height/2;BK.fy=ls?r.height/2-Math.max(22,r.height*.055):r.height/2-Math.max(176,r.height*.2);if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
+function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.62,innerHeight*.49,r.width*.3,430):Math.min(r.height*.5,innerHeight*.42,r.width*.8,400))/2),W=2*Math.round(H*.33),k=H/312,th=bkThk();
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=2.6*k;BK.PS=H*2.7;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){if(i!==BK.fi)el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkSs(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
-/* 시안 4: 책마다의 크기(1=가장 큰 책)와 기댄 각(도, +는 오른쪽 책에 기댐). u는 0 책등 … 1 표지 정면 */
-var BKS=[1,.93,.97,.88,1,.9,.96,.86,.95,1,.89,.97,.91,.95],BKN=[0,0,0,3.4,0,0,-2.8,0,0,0,3.8,0,0,-3];
+/* 시안 4: 책은 모두 같은 크기로 곧게 선다. u는 0 책등 … 1 표지 정면 */
 function bkSet(i){i=Math.max(0,Math.min(BK.els.length-1,i));BK.o=i;BK.rf=null;BK.u=BK.els.map(function(_,k){return k===i?1:0})}
 /* 책 i의 왼쪽 앞 모서리(책등과 표지가 만나는 선)는 늘 화면 면 위에 있다. a는 그 왼쪽에 보이는 책등 폭, b는 오른쪽에 보이는 표지 폭 */
 function bkLay(ui){var P=BK.PS,W=BK.W,g=BK.gap+(1-Math.min(1,BK.fan))*26,S=[],x=0,R=Math.PI/180,p=null;
-  BK.els.forEach(function(_,i){var z=BKS[i%14],T=BK.Ts[i],u=BK.u[i]*ui,r=(90-90*u)*R,s=Math.sin(r),c=Math.cos(r),q={z:z,ry:90-90*u,a:z*T*s*P/(P+T*c),b:z*W*c*P/(P+W*s),n:BKN[i%14]*Math.max(0,1-2.5*u),h:z*BK.H,x1:z*(T*s-W*c)/2,zz:-(W*s+T*c)/2};
+  BK.els.forEach(function(_,i){var z=1,T=BK.Ts[i],u=BK.u[i]*ui,r=(90-90*u)*R,s=Math.sin(r),c=Math.cos(r),q={z:z,ry:90-90*u,a:z*T*s*P/(P+T*c),b:z*W*c*P/(P+W*s),n:0,h:z*BK.H,x1:z*(T*s-W*c)/2,zz:-(W*s+T*c)/2};
     if(p)x+=g+Math.max(0,Math.min(p.h,q.h)*(Math.tan(p.n*R)-Math.tan(q.n*R)));
     q.l=x;x+=q.a+q.b;q.m=(q.l+x)/2;S.push(q);p=q});
   BK.S=S;return S}
@@ -1247,8 +1245,7 @@ function bkPaint(){var W=BK.W,TS=BK.Ts,op=BK.open,n=BK.els.length,o=BK.o;if(!n||
     bx.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,'+z.toFixed(2)+'px) rotateZ('+bz.toFixed(2)+'deg) scale3d('+sc.toFixed(5)+','+sy1.toFixed(5)+',1) rotateY('+ry.toFixed(2)+'deg)';
     var op1=fz.toFixed(3);if(el._o!==op1){el.style.opacity=op1;el._o=op1}
     var zi=String(i===op?200:100+Math.round(BK.u[i]*20));if(el._z!==zi){el.style.zIndex=zi;el._z=zi}});
-  bkTint(Math.max(0,Math.min(n-1,o)),n);var r=Math.max(0,Math.min(n-1,Math.round(o)));if(r!==BK.last){if(BK.last>=0)haptic(5);BK.last=r}
-  if(BK.hn!==r){BK.hn=r;rflow.querySelector('.rf-hd h2 small').textContent='CHAPTER '+(r+1)}}
+  bkTint(Math.max(0,Math.min(n-1,o)),n);var r=Math.max(0,Math.min(n-1,Math.round(o)));if(r!==BK.last){if(BK.last>=0)haptic(5);BK.last=r}}
 function bkE(k){k=Math.max(0,Math.min(1,k));return k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2}
 /* 연 책의 면들: 두께·접힌 각·그늘. 표지판이 종이 뭉치 절반을 안고 제본선에서 접힌다. 다 펼쳐 머리 위에서 볼 때는 두께가 눌려 읽기 화면과 같은 평면이 된다 */
 function bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy,co){var st=bx.style,F=bx._F;if(!F)return;st.setProperty('--T',Tf.toFixed(2)+'px');st.setProperty('--Tl',Tl.toFixed(2)+'px');st.setProperty('--sd',(.36*Math.pow(1-B,1.4)).toFixed(3));

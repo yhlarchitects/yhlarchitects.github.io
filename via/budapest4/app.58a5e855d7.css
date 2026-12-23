@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -870,17 +870,6 @@ body:has(#rflow.hdoff) .fb,body:has(#rflow.hdoff) #fadeT{opacity:0!important;tra
 
 /* 책장 8차: 멀리서 본 원근. 앞마구리가 소실점으로 몰리지 않는다 */
 .bk{perspective:1900px}
-
-/* 시안 4 책장 */
-#rflow{background:color-mix(in srgb,var(--sc) 36%,var(--bg))!important}
-#rflow .rf-hd{display:block;padding:calc(env(safe-area-inset-top,0px) + clamp(18px,7.5vh,84px)) 16px 0;text-align:center;pointer-events:none}
-#rflow .rf-hd h2{font-family:Optima,Candara,"Noto Sans",sans-serif;font-weight:400;font-size:min(16.5vw,92px);line-height:.94;letter-spacing:-.035em}
-#rflow .rf-hd h2 small{display:block;font-size:max(13px,.23em);line-height:1.2;letter-spacing:.01em;margin-bottom:.5em}
-#rflow .rf-hd h2 span{display:block}
-#rflow:not(.rd-on) .bk{will-change:auto}
-@media (orientation:landscape){#rflow .rf-hd{padding-top:calc(env(safe-area-inset-top,0px) + 4.5vh)}#rflow .rf-hd h2{font-size:min(10.6vh,104px);line-height:1}#rflow .rf-hd h2 small{font-size:max(12px,.2em);margin-bottom:.1em}#rflow .rf-hd h2 span{display:inline}
-body:has(#rflow.on:not(.rd-on)) #xDock{left:calc(env(safe-area-inset-left,0px) + 43px);bottom:calc(100% - env(safe-area-inset-top,0px) - 68px)}}
-body:has(#rflow.on) :is(.fb,#fadeT,#edgeT,#edgeB){opacity:0!important}
 
 /* 여행 카드: 엽서, 볼록한 바퀴(시안) */
 @font-face{font-family:EBG;src:url(pc/eb.woff2) format("woff2");font-weight:400 800;font-display:swap}
