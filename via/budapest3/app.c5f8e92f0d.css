@@ -830,6 +830,32 @@ body:has(#rflow.rd-on #pb.low) #xDock{left:auto;right:calc(env(safe-area-inset-r
 body:has(#rflow.rd-on #pb.low) #xDock #pbM{left:-25px;top:66px}
 body:has(#rflow.rd-on #pb.low) #xDock #pbP{left:-25px;top:-66px}
 
+/* 펼침 2차: 연 책의 면. 표지판·색지·종이가 읽기 화면과 같은 그림이다 */
+#pb{transition:opacity .14s linear}#pb.hid{transition:none}
+.bk-sh{position:absolute;left:calc(var(--px0) - var(--bw,0px));top:calc(var(--py0) - var(--br,0px));width:calc(var(--bw,0px) * 2);height:calc(var(--ph) + var(--br,0px) * 2);border-radius:3.5px;box-shadow:0 16px 34px rgba(0,0,0,.26);opacity:0;pointer-events:none}
+html:is([data-theme=dark],[data-theme=cobalt]) .bk-sh{box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.opn .fc.p,.opn .fc.bi,.opn .fc.f>.n,.opn .q{-webkit-transform-style:preserve-3d;transform-style:preserve-3d;overflow:visible}
+.opn .fc canvas,.opn .ff canvas{-webkit-backface-visibility:hidden;backface-visibility:hidden;position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;display:block}
+body:has(#rflow.hdoff) .fb,body:has(#rflow.hdoff) #fadeT{opacity:0!important;transition:opacity .3s linear}
+.opn .fc.p,.opn .fc.bi{left:0;top:0;width:100%;height:100%;background:none;box-shadow:none;border-radius:0}
+.opn .fc.sb{left:50%;-webkit-backface-visibility:visible;backface-visibility:visible;top:0;width:10px;height:100%;margin:0 0 0 -5px;box-shadow:none;border-radius:0}
+.opn .fc.bi{transform:translateZ(calc(var(--T) / -2 + .15px))}
+.ff{position:absolute;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+.opn .fc.f>.o{transform:translateZ(calc(var(--Tl) + .3px))}
+.opn .fc.f>.n{transform:rotateY(180deg) translateZ(calc(var(--Tl) * -1));background:none;border-radius:0}
+.opn .fc.f>.n::after,.opn .fc.bi::after,.opn .fc.p::after,.opn .q::after{content:'';display:block;position:absolute;inset:0;border-radius:0;background:#000;opacity:var(--sd,0);transform:translateZ(.08px);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.opn .fc.p::after{inset:.8% 1.3% .8% 0}.opn .q::after{inset:.8% 0 .8% 1.3%}.opn .fc.p:empty::after{display:none}
+.opn .q{inset:0;transform:rotateY(180deg)}
+.pb-fo{letter-spacing:0;font-variant-numeric:normal}
+.opn .fc.e{top:.8%;height:98.4%;width:calc(var(--T) - var(--Tl) - 1px);margin-left:calc((var(--T) - var(--Tl) - 1px) / -2);transform:translateZ(calc(var(--Tl) / -2)) rotateY(90deg) translateZ(calc(var(--W) * .487))}
+.opn .fc.tp,.opn .fc.un{left:0;width:98.7%;height:calc(var(--T) - var(--Tl) - 1px);margin-top:calc((var(--T) - var(--Tl) - 1px) / -2)}
+.opn .fc.tp{transform:translateZ(calc(var(--Tl) / -2)) rotateX(90deg) translateZ(calc(var(--H) * .492))}
+.opn .fc.un{transform:translateZ(calc(var(--Tl) / -2)) rotateX(-90deg) translateZ(calc(var(--H) * .492))}
+.opn .le{left:50%;top:.8%;height:98.4%;width:calc(var(--Tl) - 1px);margin-left:calc((var(--Tl) - 1px) / -2);transform:translateZ(calc(var(--Tl) / 2)) rotateY(90deg) translateZ(calc(var(--W) * .487));background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--bg) 93%,#fff 7%) 0 1px,color-mix(in srgb,var(--bg) 80%,#000 8%) 1px 2px)}
+.opn .lt,.opn .lu{left:0;width:98.7%;top:50%;height:calc(var(--Tl) - 1px);margin-top:calc((var(--Tl) - 1px) / -2);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--bg) 93%,#fff 7%) 0 1px,color-mix(in srgb,var(--bg) 80%,#000 8%) 1px 2px)}
+.opn .lt{transform:translateZ(calc(var(--Tl) / 2)) rotateX(90deg) translateZ(calc(var(--H) * .492))}
+.opn .lu{transform:translateZ(calc(var(--Tl) / 2)) rotateX(-90deg) translateZ(calc(var(--H) * .492))}
+
 /* 여행 카드: 엽서, 볼록한 바퀴(시안) */
 @font-face{font-family:EBG;src:url(pc/eb.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:EBG;src:url(pc/ebi.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
