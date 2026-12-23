@@ -1210,7 +1210,7 @@ function rfBuild(){if(BK.built)return;BK.built=true;
 function bkFan(){if(BK.fa1)BK.fa1.stop();var e=spr(.35);BK.fan=.25;bkPaint();BK.fa1=run(900,function(k){k=Math.max(0,(k-.12)/.88);BK.fan=.25+.75*e(k);bkPaint()},function(){BK.fan=1;BK.fa1=null;bkPaint()})}
 /* 책장 6차: 책을 세워 좌우로 넘긴다. 가운데 책은 책등, 왼쪽으로 넘어간 책은 앞표지, 오른쪽에서 올 책은 뒤표지가 돌아 보인다. 두께는 읽는 시간 */
 function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.62,innerHeight*.49,r.width*.3,430):Math.min(r.height*.5,innerHeight*.42,r.width*.8,400))/2),W=2*Math.round(H*.33),k=H/312,th=bkThk();
-  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=Math.max(20,21*k);BK.st=W/2+BK.gap+W*.12;BK.PS=H*2.5;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=ls?Math.max(60,56*k):44*k;BK.st=W/2+BK.gap+W*.12;BK.PS=H*3.4;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){if(i!==BK.fi)el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkSs(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 /* 시안 4: 책은 모두 같은 크기로 곧게 선다. u는 0 책등 … 1 표지 정면 */
@@ -1247,6 +1247,9 @@ function bkPaint(){var W=BK.W,H=BK.H,TS=BK.Ts,op=BK.open,n=BK.els.length,o=BK.o;
     var zi=String(i===op?200:100+Math.round(BK.u[i]*20));if(el._z!==zi){el.style.zIndex=zi;el._z=zi}});
   if(gl)bkDraw(gl,D,ex,ey);
   bkTint(Math.max(0,Math.min(n-1,o)),n);var r=Math.max(0,Math.min(n-1,Math.round(o)));if(r!==BK.last){if(BK.last>=0)haptic(5);BK.last=r}}
+function bkShade(Z,tx,ty,sx,sy){var b=BK.shb,e=bkSh.style;if(Z>=1||!BG){BK.sh=null;e.display='';e.opacity=bkSs((Z-.3)/.7).toFixed(3);e.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')';return}
+  if(e.display==='none'||!b){e.display='';BK.shb=b={x:bkSh.offsetLeft+bkSh.offsetWidth/2,y:bkSh.offsetTop+bkSh.offsetHeight/2,w:bkSh.offsetWidth/2,h:bkSh.offsetHeight/2}}e.display='none';var a=bkSs((Z-.3)/.7);
+  BK.sh=a>0?{x:b.x+tx,y:b.y+ty+rflow.getBoundingClientRect().top,w:b.w*sx,h:b.h*sy,s:sy,a:a}:null}
 /* ---- 입체 책 */
 var BG=null;
 function bkGL(){if(BG!==null)return BG;BG=false;var c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return BG;
@@ -1264,7 +1267,11 @@ function bkGLset(X){var g=X.g;X.dead=false;X.B=[];X.q=[];X.key='';
     'vec3 n=normalize(N);float s=.64+.36*clamp(dot(n,normalize(vec3(.2,-.5,.84)))/.84,0.,1.15);ao*=1.-.3*abs(n.x)*smoothstep(0.,1.,-w.z/D.x);o=vec4(min(c*s*ao,1.)*a,a);}');
   X.sh=pr('in vec3 p;in vec3 m;in float k;uniform vec3 O;uniform vec4 R;uniform vec3 D;'+cam+'out vec2 q;void main(){vec3 a=vec3(p.x*(D.x*.5+34.),D.y*.5,p.z*(D.z*.5+34.));q=a.xz;gl_Position=cam(vec3(a.x*R.x+a.z*R.y,a.y,a.z*R.x-a.x*R.y)+O);}',
     'in vec2 q;uniform vec3 D;uniform float a;out vec4 o;void main(){vec2 d=abs(q)-D.xz*.5;float r=length(max(d,0.))+min(max(d.x,d.y),0.);o=vec4(0.,0.,0.,a*pow(1.-smoothstep(-6.,30.,r),1.7));}');
-  if(!X.bk||!X.sh)return false;
+  var fv='uniform vec2 V;out vec2 s;void main(){vec2 c=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);s=vec2(c.x*.5+.5,.5-c.y*.5)*V;gl_Position=vec4(c,0.,1.);}';
+  X.bl=pr(fv,'in vec2 s;uniform vec2 V;uniform vec2 d;uniform vec4 A;uniform sampler2D F;out vec4 o;void main(){float r=A.w*smoothstep(A.y,A.z,abs(s.x-A.x));vec2 t=vec2(s.x,V.y-s.y)/V;vec4 c=vec4(0.);float w=0.;for(int i=-8;i<=8;i++){float q=float(i)/8.,k=exp(-2.*q*q);c+=k*texture(F,t+d*q*r/V);w+=k;}o=c/w;}');
+  X.bs=pr(fv,'in vec2 s;uniform vec4 Q;uniform vec2 a;out vec4 o;float e(float x){float t=tanh(1.2*x);return t;}void main(){vec2 p=s-Q.xy;float g=a.y*1.414;vec2 u=vec2(e((p.x+Q.z)/g)-e((p.x-Q.z)/g),e((p.y+Q.w)/g)-e((p.y-Q.w)/g))*.5;o=vec4(0.,0.,0.,a.x*u.x*u.y);}');
+  X.ev=g.createVertexArray();X.T=null;
+  if(!X.bk||!X.sh||!X.bl||!X.bs)return false;
   X.qv=g.createVertexArray();g.bindVertexArray(X.qv);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,0,-1,1,0,-1,-1,0,1,-1,0,1,1,0,-1,1,0,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.FLOAT,false,0,0);
   X.an=g.getExtension('EXT_texture_filter_anisotropic');g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);return true}
 /* 판의 두께와 종이가 들어간 깊이: 실제 양장 비례(판 약 2.5mm, 띠 약 3mm)보다 조금 도톰하게 */
@@ -1301,7 +1308,17 @@ function bkDraw(X,D,ex,ey){if(X.dead)return;bkSync(X);var g=X.g,c=X.c,k=Math.min
     D.forEach(function(d){var o=X.B[d.i],a=d.ry*Math.PI/180,z=d.rz*Math.PI/180;g.uniform3f(P.u.O,d.x,sh?0:d.y,d.z);g.uniform4f(P.u.R,Math.cos(a),Math.sin(a),Math.cos(z),Math.sin(z));g.uniform3f(P.u.D,BK.W,BK.H,BK.Ts[d.i]);
       if(sh){var f=d.a*Math.max(0,1-Math.abs(d.y)/160);if(f<=0)return;g.uniform1f(P.u.a,f*(dk?.5:.26));g.bindVertexArray(X.qv);g.drawArrays(g.TRIANGLES,0,6);return}
       g.uniform1f(P.u.a,d.a);g.uniform3fv(P.u.C,o.C);[['F',o.F],['S',o.S],['B',o.R]].forEach(function(t,i){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t[1]);g.uniform1i(P.u[t[0]],i)});g.bindVertexArray(o.M.a);g.drawArrays(g.TRIANGLES,0,o.M.n)});g.activeTexture(g.TEXTURE0)}
-  g.disable(g.DEPTH_TEST);each(X.sh,true);g.enable(g.DEPTH_TEST);each(X.bk,false)}
+  g.disable(g.DEPTH_TEST);each(X.sh,true);
+  if(BK.sh){/* 읽는 책의 그림자 */var h=BK.sh;g.useProgram(X.bs.p);g.uniform2f(X.bs.u.V,vw,vh);g.uniform4f(X.bs.u.Q,h.x,h.y+16*h.s,h.w,h.h);g.uniform2f(X.bs.u.a,h.a*(dk?.5:.26),17*h.s);g.bindVertexArray(X.ev);g.drawArrays(g.TRIANGLES,0,3)}
+  g.enable(g.DEPTH_TEST);each(X.bk,false);if(D.length)bkBlur(X,vw,vh)}
+/* 초점은 가운데 책: 화면 양옆으로 갈수록 흐려진다. 양옆 띠만 가로·세로로 한 번씩 */
+function bkBlur(X,vw,vh){var g=X.g,w=X.c.width,h=X.c.height,a=BK.W/2+BK.gap*.45,b=Math.max(a+60,Math.min(BK.hw,a+BK.W*1.9)),P=X.bl,k=w/vw,q=Math.max(0,Math.floor((BK.hw-a)*k)),R=BK.ls?5:7;if(q<2)return;
+  if(!X.T||X.T.w!==w||X.T.h!==h){if(X.T){g.deleteTexture(X.T.a);g.deleteTexture(X.T.b);g.deleteFramebuffer(X.T.f)}var mk=function(){var t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,w,h);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(function(p){g.texParameteri(g.TEXTURE_2D,p[0],p[1])});return t};
+    X.T={w:w,h:h,a:mk(),b:mk(),f:g.createFramebuffer()};g.bindFramebuffer(g.FRAMEBUFFER,X.T.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,X.T.b,0);g.bindFramebuffer(g.FRAMEBUFFER,null)}
+  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,X.T.a);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+  g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.enable(g.SCISSOR_TEST);g.useProgram(P.p);g.uniform1i(P.u.F,0);g.uniform2f(P.u.V,vw,vh);g.uniform4f(P.u.A,BK.hw,a,b,R);g.bindVertexArray(X.ev);
+  [[X.T.f,X.T.a,1,0],[null,X.T.b,0,1]].forEach(function(p){g.bindFramebuffer(g.FRAMEBUFFER,p[0]);g.bindTexture(g.TEXTURE_2D,p[1]);g.uniform2f(P.u.d,p[2],p[3]);[0,w-q].forEach(function(x){g.scissor(x,0,q,h);g.drawArrays(g.TRIANGLES,0,3)})});
+  g.disable(g.SCISSOR_TEST);g.enable(g.BLEND)}
 function bkE(k){k=Math.max(0,Math.min(1,k));return k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2}
 /* 연 책의 면들: 두께·접힌 각·그늘. 표지판이 종이 뭉치 절반을 안고 제본선에서 접힌다. 다 펼쳐 머리 위에서 볼 때는 두께가 눌려 읽기 화면과 같은 평면이 된다 */
 function bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy,co){var st=bx.style,F=bx._F;if(!F)return;st.setProperty('--T',Tf.toFixed(2)+'px');st.setProperty('--Tl',Tl.toFixed(2)+'px');st.setProperty('--sd',(.36*Math.pow(1-B,1.4)).toFixed(3));
@@ -1311,13 +1328,13 @@ function bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy,co){var st=bx.style,F=bx._
   var W=BK.W,D=BK.P-z-zs,w=bkSs(B*2-1),kr=(zs+Tf/2-.15)/D*w,kl=Tl/D*w;
   F.bi.style.transform='translate3d('+(kr*x/sc).toFixed(2)+'px,'+(kr*y/sy).toFixed(2)+'px,'+(.15-Tf/2).toFixed(2)+'px) scale('+(1+kr).toFixed(5)+')';
   F.n.style.transform='translate3d('+(kl*(W-x/sc)).toFixed(2)+'px,'+(kl*y/sy).toFixed(2)+'px,'+Tl.toFixed(2)+'px) rotateY(180deg) scale('+(1+kl).toFixed(5)+')';
-  var q=BK.P/D,mo=bkSs((.82-sc*q/BK.sZ)/.24).toFixed(3);if(BK.mo!==mo||BK.mi!==BK.mp){BK.mo=mo;BK.mi=BK.mp;BK.mp.forEach(function(c){c.style.opacity=mo})}bkSh.style.opacity=bkSs((Z-.3)/.7).toFixed(3);bkSh.style.transform='translate('+((x-sc*W/2*co)*q-BK.zx).toFixed(1)+'px,'+(y*q-BK.zy).toFixed(1)+'px) scale('+(sc*q/BK.sZ*Math.max(.02,co)*(.98+.02*Z)).toFixed(4)+','+(sc*q/BK.sZ*(.98+.02*Z)).toFixed(4)+')';
+  var q=BK.P/D,mo=bkSs((.82-sc*q/BK.sZ)/.24).toFixed(3);if(BK.mo!==mo||BK.mi!==BK.mp){BK.mo=mo;BK.mi=BK.mp;BK.mp.forEach(function(c){c.style.opacity=mo})}bkShade(Z,(x-sc*W/2*co)*q-BK.zx,y*q-BK.zy,sc*q/BK.sZ*Math.max(.02,co)*(.98+.02*Z),sc*q/BK.sZ*(.98+.02*Z));
   /* 책등 천: 두 표지판의 제본선 끝을 잇는다. 닫혔을 때는 책등 그 자리, 다 펼치면 종이 아래로 눕는다 */
   var c=cv*Math.PI/180,lx=-Tl*Math.sin(c),lz=zs+Tl*Math.cos(c),dz=lz+Tf/2;
   F.sb.style.visibility=F.s.style.visibility==='hidden'?'visible':'hidden';F.sb.style.transform='translate3d('+(lx/2-W/2).toFixed(2)+'px,0,'+((lz-Tf/2)/2).toFixed(2)+'px) rotateY('+(Math.atan2(-dz,lx)*180/Math.PI).toFixed(2)+'deg) scaleX('+((Math.sqrt(lx*lx+dz*dz)+1)/10).toFixed(4)+')'}
 function bkWipe(){var bx=BK.els[BK.fi].firstChild,F=bx._F;BK.fi=-1;bx._F=null;bx.classList.remove('opn');[].forEach.call(bx.querySelectorAll('.ox'),function(e){e.parentNode.removeChild(e)});BK.mp.forEach(function(c){[c,c.previousSibling].forEach(function(e){if(e)e.width=e.height=0})});BK.mp=[];
   F.p.innerHTML='';F.n.innerHTML='';[F.f,F.p,F.s,F.o,F.b,F.n].forEach(function(e){e.style.transform='';e.style.visibility=''});
-  bx.style.setProperty('--T',BK.Ts[BK.els.indexOf(bx.parentNode)]+'px');bx.style.removeProperty('--Tl');bkSh.style.opacity='0'}
+  bx.style.setProperty('--T',BK.Ts[BK.els.indexOf(bx.parentNode)]+'px');bx.style.removeProperty('--Tl');bkSh.style.display='none';BK.sh=null}
 function bkTint(o,n){var a=Math.max(0,Math.min(n-1,Math.floor(o))),b=Math.min(n-1,a+1),f=Math.max(0,Math.min(1,o-a));function hx(h){return [1,3,5].map(function(k){return parseInt(h.substr(k,2),16)})}var A=hx(RFC[a%RFC.length][0]),B=hx(RFC[b%RFC.length][0]),c='rgb('+A.map(function(v,k){return Math.round(v+(B[k]-v)*f)}).join(',')+')';if(BK._sc!==c){rflow.style.setProperty('--sc',c);BK._sc=c}var sx=(50-(o-Math.round(o))*24).toFixed(1)+'%';if(BK._sx!==sx){rflow.style.setProperty('--sx',sx);BK._sx=sx}}
 /* 자석: 끄는 동안 책은 가운데 자리 근처에서 붙들려 있다가 절반을 넘으면 다음 책으로 끌려간다. raw는 손가락, 값은 책 */
 function bkMag(r){var c=Math.round(r),f=(r-c)*2;return c+(f<0?-.5:.5)*Math.pow(Math.abs(f),1.55)}
