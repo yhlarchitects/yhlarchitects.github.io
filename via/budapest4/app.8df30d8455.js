@@ -1208,43 +1208,98 @@ function rfBuild(){if(BK.built)return;BK.built=true;
 function bkFan(){if(BK.fa1)BK.fa1.stop();var e=spr(.35);BK.fan=.25;bkPaint();BK.fa1=run(900,function(k){k=Math.max(0,(k-.12)/.88);BK.fan=.25+.75*e(k);bkPaint()},function(){BK.fan=1;BK.fa1=null;bkPaint()})}
 /* 책장 6차: 책을 세워 좌우로 넘긴다. 가운데 책은 책등, 왼쪽으로 넘어간 책은 앞표지, 오른쪽에서 올 책은 뒤표지가 돌아 보인다. 두께는 읽는 시간 */
 function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.62,innerHeight*.49,r.width*.3,430):Math.min(r.height*.5,innerHeight*.42,r.width*.8,400))/2),W=2*Math.round(H*.33),k=H/312,th=bkThk();
-  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=Math.max(16,15*k);BK.st=W/2+BK.gap+W*.12;BK.PS=H*2.7;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=Math.max(20,21*k);BK.st=W/2+BK.gap+W*.12;BK.PS=H*2.5;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){if(i!==BK.fi)el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkSs(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 /* 시안 4: 책은 모두 같은 크기로 곧게 선다. u는 0 책등 … 1 표지 정면 */
 function bkSet(i){i=Math.max(0,Math.min(BK.els.length-1,i));BK.o=i;BK.rf=null;bkTilt(0)}
-/* 보는 사람은 가운데 책 앞에 있다. 왼쪽 책은 책등과 앞표지, 오른쪽 책은 책등과 뒤표지가 보인다. 각은 가운데에서 떨어진 거리로만 정해져 손가락이 움직이는 만큼 돈다.
-   가운데 책도 책등이 살짝 보이게 7도 돌아 서 있고, 폰을 기울이면(gx) 모두 함께 돈다 */
-function bkTilt(gx){BK.u=[];BK.A=BK.els.map(function(_,i){var d=i-BK.o,k=Math.max(0,1-Math.abs(d)),e=k*.5+k*k*(3-2*k)*.5;BK.u[i]=k;return Math.max(.5,7*e+(d<0?79:101)*(1-e)-gx*(6+4*e))})}
-/* 책 i에서 눈에 가장 가까운 모서리는 늘 화면 면 위에 있다. 90도 전에는 책등과 앞표지가 만나는 선(표지가 오른쪽), 뒤에는 책등과 뒤표지가 만나는 선(뒤표지가 왼쪽). a는 책등, b는 표지의 보이는 폭 */
-function bkLay(ui){var P=BK.PS,W=BK.W,g=BK.gap+(1-Math.min(1,BK.fan))*26,S=[],x=0,R=Math.PI/180;
-  BK.els.forEach(function(_,i){var T=BK.Ts[i],ry=90+(BK.A[i]-90)*ui,s=Math.sin(ry*R),c=Math.cos(ry*R),f=c>=0?1:-1,k=c*f,q={z:1,n:0,h:BK.H,ry:ry,a:T*s*P/(P+T*k),b:W*k*P/(P+W*s),x1:(f*T*s-W*c)/2,zz:-(W*s+T*k)/2};
-    if(i)x+=g;q.l=x;q.e=f>0?q.a:q.b;x+=q.a+q.b;q.m=(q.l+x)/2;S.push(q)});
-  BK.S=S;return S}
+/* 책장의 책은 모두 책등을 앞으로 하고 나란히 선다(90도). 고른 책만 돌아 표지를 보인다. 옆면이 보이는 것은 카메라 하나의 원근 때문이다: 왼쪽 책은 앞표지, 오른쪽 책은 뒤표지 */
+function bkTilt(gx){BK.u=[];BK.A=BK.els.map(function(_,i){var k=Math.max(0,1-Math.abs(i-BK.o)),e=k*.5+k*k*(3-2*k)*.5;BK.u[i]=k;return 90+(12-gx*15-90)*e})}
+/* 책이 바닥에서 차지하는 네모만큼 자리를 준다. 그래서 돌아가는 동안에도 책끼리 뚫고 지나가지 않는다. 가장 앞으로 나온 모서리는 늘 z=0 */
+function bkLay(ui){var W=BK.W,g=BK.gap+(1-Math.min(1,BK.fan))*26,x=0,R=Math.PI/180;
+  BK.S=BK.els.map(function(_,i){var T=BK.Ts[i],ry=90+(BK.A[i]-90)*ui,s=Math.abs(Math.sin(ry*R)),c=Math.abs(Math.cos(ry*R)),hx=(W*c+T*s)/2,q={ry:ry,hx:hx,z:-(W*s+T*c)/2};
+    if(i)x+=g;q.m=x+hx;x+=hx*2;return q});return BK.S}
 /* 줄 위의 자리: 책 번호(실수) <-> 가로 좌표 */
 function bkRef(o){var S=BK.S,n=S.length;if(o<=0)return S[0].m+o*40;if(o>=n-1)return S[n-1].m+(o-n+1)*40;var a=Math.floor(o);return S[a].m+(S[a+1].m-S[a].m)*(o-a)}
-function bkPaint(){var W=BK.W,TS=BK.Ts,op=BK.open,n=BK.els.length,o=BK.o;if(!n||!W||!BK.u)return;if(op<0&&BK.fi>=0)bkWipe();bkTilt(GY.x*(op>=0?Math.max(0,1-BK.pr*3):1));
-  var S=bkLay(BK.ii<1&&!BK.outing?bkE((BK.ii-.56)/.44):1),rf=bkRef(o),fst=-1,ey=-GY.y*BK.H*.3*(op>=0?Math.max(0,1-BK.pr*3):1);
-  BK.els.forEach(function(el,i){var Q=S[i],bx=el.firstChild,T=TS[i],l=Q.l-rf,lean=Q.n*Math.PI/180;
-    if((l>BK.hw+30||l+Q.a+Q.b<-BK.hw-30)&&i!==op){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}if(el._v!==1){el.style.visibility='';el._v=1}
-    if(fst<0)fst=i;
-    var ex=l+Q.e,x=ex-Q.x1+Math.sin(lean)*Q.h/2,y=BK.fy-Math.cos(lean)*Q.h/2-Math.abs(Math.sin(lean))*T*Q.z/2,z=Q.zz,ry=Q.ry,sc=Q.z,sy1=Q.z,fz=1,cv=0,bz=Q.n,P=BK.PS,px=ex,py=y-Q.h/2+ey;
-    if(i===op){var A=BK.pr,B=BK.pc,Z=BK.pz,A1=Math.max(0,Math.min(1,A)),s0=1+(Q.z-1)*(1-A1),Tf=Math.max(.8,T*(1-.985*bkSs((Z-.45)/.55))),Tl=BK.fa?Math.max(.3,Math.min(Tf-.3,Tf*BK.fa)):0,zs=Tf/2-Tl;/* 줄에서 앞으로 나와 가운데로 떠오르고, 표지가 열리며 읽는 쪽이 된다. 닫을 때는 되돌린다 */
-      ry=Q.ry*(1-A1);sc=1+(BK.sS-1)*B;sc+=(BK.sZ-sc)*Z;cv=180*B;bz=Q.n*(1-A1);
-      var rr=ry*Math.PI/180,hw=W/2*sc,cx=x*(1-A),cz=z*(1-A)+40*A,
-        sx=BK.zx*Z,sy=BK.zy*Z,sz=(40-hw)*(1-B),
-        tx=sx+hw*Math.cos(rr),tz=sz-hw*Math.sin(rr);
-      sy1=sc*(1+((PB.H+2*PB.R)/(BK.H*BK.sZ)-1)*Z);sc*=s0;sy1*=s0;P+=(BK.P-P)*A1;px*=1-A1;py*=1-A1;
-      x=cx*(1-B)+tx*B;y=y*(1-A)*(1-B)+sy;z=cz*(1-B)+tz*B-zs*B*Z;bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy1,Math.cos(rr))}
+function bkPaint(){var W=BK.W,H=BK.H,TS=BK.Ts,op=BK.open,n=BK.els.length,o=BK.o;if(!n||!W||!BK.u)return;if(op<0&&BK.fi>=0)bkWipe();
+  var gk=op>=0?Math.max(0,1-BK.pr*3):1;bkTilt(GY.x*gk);
+  /* 카메라: 책보다 조금 위. 폰을 기울이면 눈이 움직인다 */
+  var S=bkLay(BK.ii<1&&!BK.outing?bkE((BK.ii-.56)/.44):1),rf=bkRef(o),fst=-1,ex=GY.x*H*.45*gk,ey=-H*(.74+GY.y*.4*gk),gl=bkGL(),D=[],R=Math.PI/180;BK.eye=[ex,ey];
+  BK.els.forEach(function(el,i){var Q=S[i],bx=el.firstChild,T=TS[i],x=Q.m-rf,y=0,z=Q.z,ry=Q.ry,sc=1,sy1=1,fz=1,cv=0,bz=0,P=BK.PS,px=ex,py=ey;Q.x=x;
+    var off=Math.abs(x)-Q.hx>BK.hw*1.6+60&&i!==op;
+    if(!off&&fst<0)fst=i;
+    if(i===op){var A=BK.pr,B=BK.pc,Z=BK.pz,A1=Math.max(0,Math.min(1,A)),Tf=Math.max(.8,T*(1-.985*bkSs((Z-.45)/.55))),Tl=BK.fa?Math.max(.3,Math.min(Tf-.3,Tf*BK.fa)):0,zs=Tf/2-Tl;/* 줄에서 앞으로 나와 가운데로 떠오르고, 표지가 열리며 읽는 쪽이 된다. 닫을 때는 되돌린다 */
+      ry=Q.ry*(1-A1);sc=1+(BK.sS-1)*B;sc+=(BK.sZ-sc)*Z;cv=180*B;
+      var rr=ry*R,hw=W/2*sc,cx=x*(1-A),cz=z*(1-A)+40*A,sx=BK.zx*Z,sy=BK.zy*Z,sz=(40-hw)*(1-B),tx=sx+hw*Math.cos(rr),tz=sz-hw*Math.sin(rr);
+      sy1=sc*(1+((PB.H+2*PB.R)/(H*BK.sZ)-1)*Z);P+=(BK.P-P)*A1;px*=1-A1;py*=1-A1;
+      x=cx*(1-B)+tx*B;y=sy;z=cz*(1-B)+tz*B-zs*B*Z;bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy1,Math.cos(rr))}
     else if(op>=0)fz=Math.max(0,1-BK.pr*1.4);
-    if(BK.ii<1){/* 입장: 왼쪽 책부터 차례로 내려와 꽂히고, 다 꽂히면 고른 책이 돌아선다 */var rk=Math.min(i-fst,14),kk=BK.outing?Math.max(0,Math.min(1,(BK.ii-rk*.02)/.72)):Math.max(0,Math.min(1,(BK.ii-rk*(BK.ls?.018:.034))/.36)),u=1-kk*kk*(3-2*kk);
-      if(BK.outing){y+=260*u;fz*=Math.min(1,kk*2.2)}else{var bo=1-bkB(kk);y-=(innerHeight*.7+160)*bo;bz+=3*bo;fz*=Math.min(1,kk*6)}py=y-Q.h/2+ey}
-    if(i!==op){var vs=(Q.ry<89.6?' vf':Q.ry>90.4?' vb':'')+(ey<-2?' vt':'');if(bx._vs!==vs){bx._vs=vs;bx.className='bx'+vs}}else bx._vs=null;
+    if(BK.ii<1){/* 입장: 왼쪽 책부터 차례로 내려와 꽂히고, 다 꽂히면 고른 책이 돌아선다 */var rk=Math.min(i-Math.max(0,fst),14),kk=BK.outing?Math.max(0,Math.min(1,(BK.ii-rk*.02)/.72)):Math.max(0,Math.min(1,(BK.ii-rk*(BK.ls?.018:.034))/.36)),u=1-kk*kk*(3-2*kk);
+      if(BK.outing){y+=260*u;fz*=Math.min(1,kk*2.2)}else{var bo=1-bkB(kk);y-=(innerHeight*.7+160)*bo;bz=3*bo;fz*=Math.min(1,kk*6)}}
+    if(gl&&i!==op){if(!off&&fz>0)D.push({i:i,x:x,y:y,z:z,ry:ry,rz:bz,a:fz});if(el._v!==0){el.style.visibility='hidden';el._v=0}return}
+    if(off){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}if(el._v!==1){el.style.visibility='';el._v=1}
+    if(i!==op){var s=Math.sin(ry*R),c=Math.cos(ry*R),f=(ex-x)*s+(P-z)*c,vs=(f>T/2?' vf':f<-T/2?' vb':'')+' vt';if(bx._vs!==vs){bx._vs=vs;bx.className='bx'+vs}}else bx._vs=null;
     var pe=P.toFixed(1)+'px',po=(BK.hw+px).toFixed(2)+'px '+(BK.hh+py).toFixed(2)+'px';if(el._pe!==pe){el.style.webkitPerspective=el.style.perspective=pe;el._pe=pe}if(el._po!==po){el.style.webkitPerspectiveOrigin=el.style.perspectiveOrigin=po;el._po=po}
     bx.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,'+z.toFixed(2)+'px) rotateZ('+bz.toFixed(2)+'deg) scale3d('+sc.toFixed(5)+','+sy1.toFixed(5)+',1) rotateY('+ry.toFixed(2)+'deg)';
     var op1=fz.toFixed(3);if(el._o!==op1){el.style.opacity=op1;el._o=op1}
     var zi=String(i===op?200:100+Math.round(BK.u[i]*20));if(el._z!==zi){el.style.zIndex=zi;el._z=zi}});
+  if(gl)bkDraw(gl,D,ex,ey);
   bkTint(Math.max(0,Math.min(n-1,o)),n);var r=Math.max(0,Math.min(n-1,Math.round(o)));if(r!==BK.last){if(BK.last>=0)haptic(5);BK.last=r}}
+/* ---- 입체 책 */
+var BG=null;
+function bkGL(){if(BG!==null)return BG;BG=false;var c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return BG;
+  c.id='bkG';c.setAttribute('aria-hidden','true');rfSt.insertBefore(c,rfSt.firstChild);
+  c.addEventListener('webglcontextlost',function(e){e.preventDefault();if(BG)BG.dead=true});
+  c.addEventListener('webglcontextrestored',function(){bkGLset(BG);bkPaint()});
+  BG={c:c,g:g,B:[],q:[]};if(!bkGLset(BG)){c.remove();BG=false}return BG}
+function bkGLset(X){var g=X.g;X.dead=false;X.B=[];X.q=[];X.key='';
+  function pr(v,f){var p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(function(a){var s=g.createShader(a[0]);g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+a[1]);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(s));g.attachShader(p,s)});g.bindAttribLocation(p,0,'p');g.bindAttribLocation(p,1,'m');g.bindAttribLocation(p,2,'k');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;
+    var u={};for(var i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){var a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}return {p:p,u:u}}
+  /* 좌표는 CSS와 같다: x 오른쪽, y 아래, z 앞. 눈은 (E.x,E.y,P)에 있고 z=0인 면은 화면에 제 크기로 놓인다 */
+  var cam='uniform vec3 E;uniform vec4 V;vec4 cam(vec3 w){float d=E.z-w.z,q=d/E.z,f=E.z*5.,n=E.z*.15;vec2 s=V.xy*q+E.xy*q+(w.xy-E.xy);return vec4(s.x*2./V.z-q,q-s.y*2./V.w,(d*(f+n)-2.*f*n)/(f-n)/E.z,q);}\n';
+  X.bk=pr('in vec3 p;in vec3 m;in float k;uniform vec3 O;uniform vec4 R;uniform vec3 D;'+cam+'out vec2 t;out vec3 l;out vec3 w;out vec3 N;flat out int K;vec3 ro(vec3 a){a=vec3(a.x*R.x+a.z*R.y,a.y,a.z*R.x-a.x*R.y);return vec3(a.x*R.z-a.y*R.w,a.x*R.w+a.y*R.z,a.z);}\nvoid main(){l=p;K=int(k+.5);N=ro(m);w=ro(p)+O;t=K==2?vec2(p.z/D.z+.5,p.y/D.y+.5):vec2(p.x/D.x+.5,p.y/D.y+.5);gl_Position=cam(w);}',
+    'in vec2 t;in vec3 l;in vec3 w;in vec3 N;flat in int K;uniform sampler2D F,S,B;uniform vec3 C;uniform vec3 D;uniform float a;out vec4 o;\nvoid main(){vec3 c;float ao=1.;if(K==0)c=texture(F,t).rgb;else if(K==1)c=texture(B,t).rgb;else if(K==2)c=texture(S,t).rgb;else if(K==3)c=C*1.03;else if(K==5)c=C*.72;else{float h=D.z*.5-D.z*.02,e=h-abs(l.z);float r=l.z*2.6,fw=clamp(1.6-fwidth(r)*1.1,0.,1.);c=vec3(.955,.925,.85)*(1.-.09*fw*(.5+.5*sin(r))*(.7+.3*sin(l.z*7.3)));ao=mix(.62,1.,smoothstep(0.,3.,e));}\n'+
+    'vec3 n=normalize(N);float s=.64+.36*clamp(dot(n,normalize(vec3(.2,-.5,.84)))/.84,0.,1.15);ao*=1.-.3*abs(n.x)*smoothstep(0.,1.,-w.z/D.x);o=vec4(min(c*s*ao,1.)*a,a);}');
+  X.sh=pr('in vec3 p;in vec3 m;in float k;uniform vec3 O;uniform vec4 R;uniform vec3 D;'+cam+'out vec2 q;void main(){vec3 a=vec3(p.x*(D.x*.5+34.),D.y*.5,p.z*(D.z*.5+34.));q=a.xz;gl_Position=cam(vec3(a.x*R.x+a.z*R.y,a.y,a.z*R.x-a.x*R.y)+O);}',
+    'in vec2 q;uniform vec3 D;uniform float a;out vec4 o;void main(){vec2 d=abs(q)-D.xz*.5;float r=length(max(d,0.))+min(max(d.x,d.y),0.);o=vec4(0.,0.,0.,a*pow(1.-smoothstep(-6.,30.,r),1.7));}');
+  if(!X.bk||!X.sh)return false;
+  X.qv=g.createVertexArray();g.bindVertexArray(X.qv);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,0,-1,1,0,-1,-1,0,1,-1,0,1,1,0,-1,1,0,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.FLOAT,false,0,0);
+  X.an=g.getExtension('EXT_texture_filter_anisotropic');g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);return true}
+/* 판의 두께와 종이가 들어간 깊이: 실제 양장 비례(판 약 2.5mm, 띠 약 3mm)보다 조금 도톰하게 */
+function bkMesh(X,W,H,T){var g=X.g,b=Math.max(2,H*.0105),e=Math.max(2.4,H*.014),v=[],N=[[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]];
+  function box(x0,x1,y0,y1,z0,z1,K){[[[x0,y0,z0],[x0,y1,z0],[x0,y0,z1],[x0,y1,z1]],[[x1,y0,z0],[x1,y1,z0],[x1,y0,z1],[x1,y1,z1]],[[x0,y0,z0],[x1,y0,z0],[x0,y0,z1],[x1,y0,z1]],[[x0,y1,z0],[x1,y1,z0],[x0,y1,z1],[x1,y1,z1]],[[x0,y0,z0],[x1,y0,z0],[x0,y1,z0],[x1,y1,z0]],[[x0,y0,z1],[x1,y0,z1],[x0,y1,z1],[x1,y1,z1]]].forEach(function(q,i){if(K[i]==null)return;[0,1,2,2,1,3].forEach(function(j){v.push.apply(v,q[j].concat(N[i],K[i]))})})}
+  var x=W/2,y=H/2,z=T/2;
+  box(-x,-x+b,-y,y,-z,z,[2,5,3,3,1,0]);/* 책등판 */box(-x+b,x,-y,y,z-b,z,[null,3,3,3,5,0]);/* 앞표지판 */box(-x+b,x,-y,y,-z,-z+b,[null,3,3,3,1,5]);/* 뒤표지판 */
+  box(-x+b,x-e,-y+e,y-e,-z+b,z-b,[null,4,4,4,null,null]);/* 종이 뭉치 */
+  var a=g.createVertexArray(),f=g.createBuffer();g.bindVertexArray(a);g.bindBuffer(g.ARRAY_BUFFER,f);g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);[[0,3,0],[1,3,12],[2,1,24]].forEach(function(q){g.enableVertexAttribArray(q[0]);g.vertexAttribPointer(q[0],q[1],g.FLOAT,false,28,q[2])});return {a:a,f:f,n:v.length/7}}
+function bkImg(s,w,h){return new Promise(function(ok){var m=new Image();m.onload=function(){ok(m)};m.onerror=function(){ok(null)};if(w&&/^data:image\/svg/.test(s))s=s.replace('%3Csvg%20','%3Csvg%20width%3D%22'+Math.round(w)+'%22%20height%3D%22'+Math.round(h)+'%22%20');m.src=s})}
+function bkTex(X,c,old){var g=X.g,t=old||g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(X.an)g.texParameterf(g.TEXTURE_2D,X.an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}
+function bkFace(w,h,k,col,f){var c=document.createElement('canvas'),g;c.width=Math.max(1,Math.round(w*k));c.height=Math.round(h*k);g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.fillStyle=col;g.fillRect(0,0,w,h);if(f)f(g);return c}
+function bkGrad(g,w,h,S,rv){var q=rv?g.createLinearGradient(w,0,0,0):g.createLinearGradient(0,0,w,0);S.forEach(function(s){q.addColorStop(s[0],s[1])});g.fillStyle=q;g.fillRect(0,0,w,h)}
+var BKH=[[0,'rgba(0,0,0,.1)'],[.014,'rgba(255,255,255,.12)'],[.034,'rgba(255,255,255,0)'],[.0341,'rgba(0,0,0,0)'],[.048,'rgba(0,0,0,.2)'],[.058,'rgba(0,0,0,.1)'],[.0581,'rgba(0,0,0,.08)'],[.066,'rgba(255,255,255,0)'],[.072,'rgba(255,255,255,.2)'],[.095,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']];
+/* 면 그림: 천 무늬 + 글자 + 제본 홈. 책 한 권씩, 가운데 책부터 */
+function bkBake(X,i){var el=BK.els[i],W=BK.W,H=BK.H,T=BK.Ts[i],k=Math.min(3,devicePixelRatio||1)*(BK.H<260?1.25:1),dn=el.classList.contains('done'),col=el.firstChild.style.getPropertyValue('--c').trim(),b=el.querySelector('.bkp'),eg=b.querySelector('.eg'),key=X.key;
+  if(!X.wv)X.wv=bkImg((/url\(["']?([^"')]+)/.exec(rfSt.style.getPropertyValue('--wv'))||[])[1]||'').then(function(m){if(!m)return null;/* 사파리는 그림으로 만든 무늬를 외부 그림으로 보고 WebGL에 못 올리게 막는다: 캔버스에 옮겨 쓴다 */var c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);return c});
+  return Promise.all([X.wv,bkImg(el.querySelector('.fc.f>.o img').src,W*k,H*k),bkImg(b.querySelector('.v7').src,H*k,T*k),eg?bkImg(eg.src):null]).then(function(m){if(X.key!==key||X.dead)return;
+    function wv(g,w,h){if(!m[0])return;var p=g.createPattern(m[0],'repeat');g.save();g.scale(47/m[0].width,47/m[0].height);g.fillStyle=p;g.fillRect(0,0,w*m[0].width/47,h*m[0].height/47);g.restore()}
+    var f=bkFace(W,H,k,col,function(g){wv(g,W,H);if(m[1])g.drawImage(m[1],0,0,W,H);bkGrad(g,W,H,BKH)}),r=bkFace(W,H,k,col,function(g){wv(g,W,H);bkGrad(g,W,H,BKH)}),
+      s=bkFace(T,H,k,col,function(g){g.save();g.translate(T,0);g.rotate(Math.PI/2);if(m[2])g.drawImage(m[2],0,0,H,T);if(m[3]){var y=eg.style,w=parseFloat(y.width)/100*H;g.drawImage(m[3],H-parseFloat(y.right)/100*H-w,parseFloat(y.top)/100*T,w,parseFloat(y.height)/100*T)}
+        if(dn){g.fillStyle='#17120f';g.beginPath();g.arc(H*.66+2,T/2,2,0,7);g.fill()}g.restore();wv(g,T,H);bkGrad(g,T,H,[[0,'rgba(0,0,0,.2)'],[.08,'rgba(0,0,0,.08)'],[.3,'rgba(0,0,0,0)'],[.45,'rgba(255,255,255,0)'],[.7,'rgba(255,255,255,.07)'],[.93,'rgba(255,255,255,.1)'],[1,'rgba(255,255,255,.2)']])});
+    var o=X.B[i]||(X.B[i]={});o.F=bkTex(X,f,o.F);o.R=bkTex(X,r,o.R);o.S=bkTex(X,s,o.S);o.dn=dn;o.ok=true})}
+function bkSync(X){var k=[BK.W,BK.H,BK.Ts.join(),Math.min(3,devicePixelRatio||1)].join('|');
+  if(X.key!==k){X.key=k;BK.els.forEach(function(el,i){var o=X.B[i]||(X.B[i]={}),q=bkMesh(X,BK.W,BK.H,BK.Ts[i]),c=el.firstChild.style.getPropertyValue('--c').trim();if(o.M){X.g.deleteVertexArray(o.M.a);X.g.deleteBuffer(o.M.f)}o.M=q;o.C=[1,3,5].map(function(j){return parseInt(c.substr(j,2),16)/255});
+      if(!o.F){var one=bkFace(1,1,1,c);o.F=bkTex(X,one);o.R=bkTex(X,one);o.S=bkTex(X,one)}});
+    X.q=BK.els.map(function(_,i){return i}).sort(function(a,b){return Math.abs(a-BK.o)-Math.abs(b-BK.o)})}
+  BK.els.forEach(function(el,i){var o=X.B[i];if(o.ok&&o.dn!==el.classList.contains('done')&&X.q.indexOf(i)<0)X.q.push(i)});
+  if(X.q.length&&!X.w){X.w=true;(function nx(){if(X.dead||!X.q.length){X.w=false;return}bkBake(X,X.q.shift()).catch(function(e){console.warn('책 그림',e&&e.message)}).then(function(){if(!BK.anim&&!BK.dg&&!BK.inA)bkPaint();setTimeout(nx,0)})})()}}
+function bkDraw(X,D,ex,ey){if(X.dead)return;bkSync(X);var g=X.g,c=X.c,k=Math.min(3,devicePixelRatio||1),r=rfSt.getBoundingClientRect(),vw=r.width,vh=innerHeight,top=-Math.round(r.top),dk=/dark|cobalt/.test(document.documentElement.getAttribute('data-theme')||'');
+  if(X.vw!==vw||X.vh!==vh||X.k!==k||X.top!==top){X.vw=vw;X.vh=vh;X.k=k;X.top=top;c.width=Math.round(vw*k);c.height=Math.round(vh*k);c.style.cssText='position:absolute;left:0;top:'+top+'px;width:'+vw+'px;height:'+vh+'px;pointer-events:none;z-index:50'}
+  g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  function each(P,sh){g.useProgram(P.p);g.uniform3f(P.u.E,ex,ey,BK.PS);g.uniform4f(P.u.V,BK.hw,BK.hh-top,vw,vh);
+    D.forEach(function(d){var o=X.B[d.i],a=d.ry*Math.PI/180,z=d.rz*Math.PI/180;g.uniform3f(P.u.O,d.x,sh?0:d.y,d.z);g.uniform4f(P.u.R,Math.cos(a),Math.sin(a),Math.cos(z),Math.sin(z));g.uniform3f(P.u.D,BK.W,BK.H,BK.Ts[d.i]);
+      if(sh){var f=d.a*Math.max(0,1-Math.abs(d.y)/160);if(f<=0)return;g.uniform1f(P.u.a,f*(dk?.5:.26));g.bindVertexArray(X.qv);g.drawArrays(g.TRIANGLES,0,6);return}
+      g.uniform1f(P.u.a,d.a);g.uniform3fv(P.u.C,o.C);[['F',o.F],['S',o.S],['B',o.R]].forEach(function(t,i){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t[1]);g.uniform1i(P.u[t[0]],i)});g.bindVertexArray(o.M.a);g.drawArrays(g.TRIANGLES,0,o.M.n)});g.activeTexture(g.TEXTURE0)}
+  g.disable(g.DEPTH_TEST);each(X.sh,true);g.enable(g.DEPTH_TEST);each(X.bk,false)}
 function bkE(k){k=Math.max(0,Math.min(1,k));return k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2}
 /* 연 책의 면들: 두께·접힌 각·그늘. 표지판이 종이 뭉치 절반을 안고 제본선에서 접힌다. 다 펼쳐 머리 위에서 볼 때는 두께가 눌려 읽기 화면과 같은 평면이 된다 */
 function bkOpenFaces(bx,Tf,Tl,zs,cv,A,B,Z,x,y,z,sc,sy,co){var st=bx.style,F=bx._F;if(!F)return;st.setProperty('--T',Tf.toFixed(2)+'px');st.setProperty('--Tl',Tl.toFixed(2)+'px');st.setProperty('--sd',(.36*Math.pow(1-B,1.4)).toFixed(3));
@@ -1268,9 +1323,10 @@ function bkRaw(o){var c=Math.round(o),f=(o-c)*2;return c+(f<0?-.5:.5)*Math.pow(M
 /* 고르기: 용수철이 책을 가운데로 당겨 살짝 지나쳤다 탁 붙는다. 끌다 놓으면(v: 줄의 속도 px/ms) 그 속도를 이어받는다 */
 function bkGo(t,v){t=Math.max(0,Math.min(BK.els.length-1,t));if(BK.anim){BK.anim.stop();BK.anim=null}
   var o0=BK.o,D=t-o0,n=Math.abs(D);if(n<.002){bkSet(t);bkPaint();return}
-  var w=(v!=null?17:13)/(1+.22*Math.max(0,n-1)),z=.74,wd=w*Math.sqrt(1-z*z),v0=v!=null?Math.max(0,Math.min(w,v*1000/BK.st/D)):0,q=(z*w-v0)/wd,ms=6.5/(z*w)*1000;BK.rf={t:t};
+  var w=(v!=null?17:13)/(1+.13*Math.max(0,n-1)),z=.74,wd=w*Math.sqrt(1-z*z),v0=v!=null?Math.max(0,Math.min(w,v*1000/BK.st/D)):0,q=(z*w-v0)/wd,ms=6.5/(z*w)*1000;BK.rf={t:t};
   BK.anim=run(ms,function(k){var s=k*ms/1000;BK.o=t-D*Math.exp(-z*w*s)*(Math.cos(wd*s)+q*Math.sin(wd*s));bkPaint()},function(){BK.anim=null;bkSet(t);bkPaint()})}
-function bkAt(x,y){var r=-1,m=99;BK.els.forEach(function(el,i){var d=Math.abs(i-BK.o);if(el._v===0||d>=m)return;[].some.call(el.querySelectorAll('.fc.s,.fc.f,.fc.b'),function(f){var q=f.getBoundingClientRect(),p=f.classList.contains('s')?5:0;if(x<q.left-p||x>q.right+p||y<q.top||y>q.bottom)return false;r=i;m=d;return true})});return r}
+function bkAt(cx,cy){var b=rfSt.getBoundingClientRect(),E=BK.eye,P=BK.PS,dx=cx-b.left-BK.hw-E[0],dy=cy-b.top-BK.hh-E[1],best=1e9,hit=-1;
+  BK.S.forEach(function(Q,i){var a=Q.ry*Math.PI/180,c=Math.cos(a),s=Math.sin(a),ox=E[0]-Q.x,oz=P-Q.z,o=[ox*c-oz*s,E[1],ox*s+oz*c],d=[dx*c+P*s,dy,dx*s-P*c],h=[BK.W/2+4,BK.H/2+4,BK.Ts[i]/2+4],t0=0,t1=1e9;for(var j=0;j<3;j++){if(Math.abs(d[j])<1e-6){if(Math.abs(o[j])>h[j])return;continue}var u=(-h[j]-o[j])/d[j],v=(h[j]-o[j])/d[j];t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v))}if(t0<=t1&&t0<best){best=t0;hit=i}});return hit}
 function bkGesture(){var G=null,acc=0,at=0;
   rfSt.addEventListener('pointerdown',function(e){if(BK.open>=0||BK.busy||G||BK.ii<1)return;try{rfSt.setPointerCapture(e.pointerId)}catch(_){}
     G={id:e.pointerId,x:e.clientX,y:e.clientY,s:BK.rf?BK.rf.t:Math.round(BK.o),moved:false,lx:e.clientX,lt:performance.now(),v:0}});
