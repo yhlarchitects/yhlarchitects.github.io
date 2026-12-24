@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -997,6 +997,17 @@ html.w5 .v-t{align-items:center;align-self:stretch;padding:0 2% 0 5%}html.w5 .v-
 html.w5 .rw.pend{min-height:calc(64px*var(--u));padding-block:calc(6px*var(--u))}html.w5 .rw.done{height:calc(80px*var(--u))}html.w5 .bp{height:calc(44px*var(--u))}html.w5 .gr{width:calc(46px*var(--u));height:calc(46px*var(--u))}
 html.w5 .v-h{width:42%;padding:0 0 0 3%}html.w5 .tog,html.w5 .sr,html.w5 .lb5{width:92%}html.w5 .car{align-self:stretch;margin:0!important;-webkit-mask:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent)}html.w5 .car.n2 .ci:not(.em5){height:calc(130px*var(--u));margin-top:calc(-65px*var(--u))}html.w5 .car.n1 .ci:not(.em5){height:calc(200px*var(--u));margin-top:calc(-100px*var(--u))}html.w5 .car.n2 .ci .ds{-webkit-line-clamp:1}
 html.w5 .ci{left:3%;width:91%}html.w5 .v5 .hd{align-self:stretch;flex:0 0 40%;padding:0 2% 0 5%}html.w5 .nb{flex:1;height:auto;max-height:92%;padding:0 6% 0 2%}
+/* 장소 사진: 카드 끝까지 채우고, 닫혀 있을 때는 흑백, 열면 컬러. 사진이 오기 전과 못 받았을 때는 유리 카드 */
+.ci{isolation:isolate}.ci>.pi{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .35s;background:#777}.ci.pt>.pi{opacity:1}
+.pi img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) brightness(var(--k,1));transition:filter .7s cubic-bezier(.3,.1,.2,1);-webkit-user-drag:none;pointer-events:none}
+.pi::after{content:"";position:absolute;inset:0;background:radial-gradient(76% 80% at 100% 12%,rgba(0,0,0,var(--t)) 62%,transparent),radial-gradient(140% 66% at 22% 100%,rgba(0,0,0,var(--o)) 68%,transparent)}
+.v5 .ci .nm.so:not(:has(+.ds)){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.v5 .ci .nm.so{margin-bottom:calc(23px*var(--u));font-weight:560;font-size:calc(17px*var(--u))}.v5 .ci.big .nm.so{font-size:calc(18.5px*var(--u));margin-bottom:calc(27px*var(--u))}
+.v5 .ci .nm.so:has(+.ds){margin-bottom:0}.v5 .ci .nm.so+.ds{white-space:nowrap;display:block}
+.v5 .n1 .ci .nm.so{font-size:calc(21px*var(--u))}
+.ci.pt :is(.nm,.r1,.ds,.mt5,.mt5 b){color:#fff}.ci.pt :is(.nm,.ds,.mt5){text-shadow:0 0 calc(5px*var(--u)) rgba(0,0,0,.45)}.ci .nm,.ci .mt5{transition:color .35s}
+body:has(#sheet.on) .ci.op .pi img{filter:grayscale(0) brightness(1)}
+.sheet .hero img{filter:grayscale(1);transition:filter .45s}.sheet.on .hero img{filter:grayscale(0);animation:col5 .9s cubic-bezier(.3,.1,.2,1) .1s backwards}@keyframes col5{from{filter:grayscale(1)}}
+.mc .im img{filter:grayscale(1)}
 /* ===== 다이얼 제안 셋 (?dial=a|b|c). 카드·전환 알약과 같은 흰 유리와 파란 알약 ===== */
 html.disc.dv5 body:has(#tripB) .dock>.dbar{position:relative;width:min(402px,100vw)!important;height:68px;gap:0!important;margin-bottom:4px!important;font-family:var(--vf)}
 html.dv5 .dock{padding-left:0!important;padding-right:0!important}
