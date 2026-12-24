@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -1052,3 +1052,17 @@ html.dv-d #dayD:focus-visible .wd-p{outline:2px solid #1f86ff;outline-offset:2px
 .wx2{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:12.5px;line-height:1;color:var(--v-soft);height:26px}
 body:has(#rflow.on) #wx,html:is(.mapfull,.calfull) #wx{opacity:0}
 #wxS{grid-template-columns:1fr 1fr}#wxS .th{width:calc((100% - 8px)/2)}#wxS[data-cur=off] .th{transform:translateX(100%)}.wxc{display:block;font-size:11px;color:var(--soft);margin:2px 0 0 4px}
+
+/* 긴 여행: 좁은 렌즈, 날짜판을 여는 점 */
+.lg5 .wd-p{width:88px}.wd-h{position:absolute;left:50%;top:73px;width:22px;height:10px;margin-left:-11px;fill:none;stroke:var(--v-soft);stroke-width:2.6;stroke-linecap:round}.bdon .wd-h{stroke:#1f86ff}
+html.disc.lg5.dv-d .dbar>#dayD.dial{inset:0 62px -18px}
+#stage{transition:scale .45s cubic-bezier(.22,1,.36,1),opacity .22s!important}.fast5 #stage{opacity:.16!important}.bdon #stage{opacity:0!important;pointer-events:none}
+#bd{position:fixed;left:0;right:0;z-index:12;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;opacity:0;transition:opacity .24s;font-family:var(--vf);color:var(--v-ink);display:flex;pointer-events:none;-webkit-mask:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}#bd[hidden]{display:none}#bd::-webkit-scrollbar{display:none}.bdon #bd{opacity:1;pointer-events:auto}
+.bd-in{margin:auto;width:min(364px,calc(100vw - 32px));padding:14px 0 26px}.bd-in p{margin:0 0 14px;text-align:center;font-size:17px;font-weight:500}
+.bd-w,.bd-g{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:5px}.bd-w span{font-size:11.5px;color:var(--v-soft)}
+.bd-in h4{margin:15px 0 7px 15px;font-size:14px;font-weight:500}
+#bd button{width:47px;height:47px;max-width:13vw;max-height:13vw;border-radius:50%;font:300 16px/1 var(--vf);color:var(--v-soft);transition:scale .2s;font-variant-numeric:tabular-nums}#bd button.has{color:var(--v-ink);background:var(--v-in);box-shadow:inset 0 0 11px 3px var(--v-rim),0 0 3px var(--v-rim2)}
+#bd button.red{color:#ff3b30}#bd button.now{font-weight:600}#bd button.on{color:#fff;font-weight:500;background:radial-gradient(62% 105% at 50% 46%,#1f86ff 0,#2b98ff 46%,#4fb7fe 82%,#6ccaff 100%);box-shadow:inset 0 0 9px 1.5px rgba(120,208,255,.72)}#bd button:active{scale:.93}
+/* 달력 칸 수와 넘기기 */
+.cal-row,.cal-cols{grid-template-columns:42px repeat(var(--cn,4),minmax(0,1fr))!important}
+#calNav{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 0 8px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}#calNav[hidden]{display:none}#calNav button{width:44px;height:36px;border-radius:99px;font-size:20px;line-height:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}#calNav button:disabled{opacity:.3}#calNav span{min-width:104px;text-align:center}
