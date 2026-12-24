@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -896,8 +896,7 @@ html.doc:has(#rflow.on) .card:not(.cur){visibility:hidden!important}
 html[data-theme=light].doc:not(:has(#rflow.on)){background:#e2e2e2!important}
 html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){--bg:#e2e2e2;--edge:#e2e2e2}
 #stage{perspective:none!important}
-.card.v5{display:block;border-radius:calc(56px*var(--u,1));background:var(--v-bg);color:var(--v-ink);font-family:var(--vf);font-weight:300;letter-spacing:-.012em;overflow:hidden;
-  box-shadow:inset 0 0 calc(26px*var(--u,1)) calc(5px*var(--u,1)) var(--v-rim2),inset 0 0 calc(12px*var(--u,1)) calc(1px*var(--u,1)) var(--v-rim2),0 0 calc(6px*var(--u,1)) var(--v-rim2);will-change:transform,opacity}
+.card.v5{display:block;border-radius:0;background:none;color:var(--v-ink);font-family:var(--vf);font-weight:300;letter-spacing:-.012em;overflow:visible;box-shadow:none;will-change:transform,opacity}
 .card.v5::after{display:none}
 .v5 b{font-weight:400}.v5 em,.v5 i{font-style:normal}.v5 button{letter-spacing:inherit;font-weight:inherit}
 .sc5{position:absolute;inset:0;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
@@ -912,13 +911,13 @@ html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){-
 .mt5{font-size:calc(12px*var(--u));color:var(--v-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mt5 b{color:var(--v-ink)}
 .v5 .ic{width:calc(18px*var(--u));height:calc(18px*var(--u));flex:none}
 /* 1 저장 알약과 확인 줄 */
-.v-t{flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:0 6% calc(24px*var(--u))}
+.v-t{flex:none;display:flex;align-items:flex-end;justify-content:center;padding:0 3% calc(30px*var(--u))}:is(.k-check,.k-flight) .sc5{justify-content:center}
 .v5 h3{margin:0;font-weight:560;color:var(--v-ink);text-align:center;word-break:keep-all;text-wrap:balance}
 .v5 .ttl{font-size:calc(37px*var(--u));line-height:1.14;letter-spacing:-.035em}
 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .02em .1em;margin:-.06em -.02em -.1em}.w>i{display:inline-block}
 .hd .w{overflow:visible}
-.v-a{flex:none;display:flex;flex-direction:column;align-items:center;gap:calc(13px*var(--u));padding:0 0 calc(34px*var(--u))}
-.rw{width:92%;border-radius:999px;display:flex;align-items:center;gap:calc(14px*var(--u));color:var(--v-ink);cursor:pointer;transition:scale .2s;text-align:left}
+.v-a{flex:none;display:flex;flex-direction:column;align-items:center;gap:calc(13px*var(--u))}
+.rw{width:97%;border-radius:999px;display:flex;align-items:center;gap:calc(14px*var(--u));color:var(--v-ink);cursor:pointer;transition:scale .2s;text-align:left}
 .rw>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(5px*var(--u))}
 .rw b{font-size:calc(15px*var(--u));line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rw small{font-size:calc(12.5px*var(--u));line-height:1.2;color:var(--v-soft)}
@@ -933,14 +932,17 @@ html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){-
 .rd{width:calc(18px*var(--u));height:calc(18px*var(--u));margin:calc(-9px*var(--u));background:#d5e6ff}
 .rr{width:calc(61px*var(--u));height:calc(61px*var(--u));margin:calc(-30.5px*var(--u));border:1.5px solid rgba(225,240,255,.9)}
 /* 2 전환 알약과 도는 카드 */
-.v-h{flex:none;padding:calc(30px*var(--u)) 0 0;display:flex;flex-direction:column;align-items:center;gap:calc(13px*var(--u));position:relative;z-index:3}
+.v-h{flex:none;padding:calc(22px*var(--u)) 0 0;display:flex;flex-direction:column;align-items:center;gap:calc(13px*var(--u));position:relative;z-index:3}
 .tog{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:1.6%;width:73%}
 .v5 .tog .gp{height:calc(45px*var(--u));font-size:calc(13.5px*var(--u));color:var(--v-ink)}
 .bl{position:absolute;left:0;top:0;width:49.2%;height:100%;border-radius:999px;will-change:transform;pointer-events:none}
 .bl i{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(13.5px*var(--u));font-weight:400;transition:opacity .08s}
 .car{flex:1;min-height:0;position:relative}
-.ci{position:absolute;left:9.5%;width:81%;top:50%;height:calc(130px*var(--u));margin-top:calc(-65px*var(--u));border-radius:calc(46px*var(--u));padding:calc(25px*var(--u)) calc(27px*var(--u)) 0;color:var(--v-ink);cursor:pointer;display:flex;flex-direction:column;text-align:left;will-change:transform,opacity}
-.k-day .car,.k-mine .car{margin-bottom:calc(34px*var(--u));margin-top:calc(4px*var(--u))}
+.ci{--u:var(--uc);position:absolute;left:2.5%;width:95%;top:50%;height:calc(130px*var(--u));margin-top:calc(-65px*var(--u));border-radius:calc(46px*var(--u));padding:calc(25px*var(--u)) calc(27px*var(--u)) 0;color:var(--v-ink);cursor:pointer;display:flex;flex-direction:column;text-align:left;will-change:transform,opacity}
+.k-day .car,.k-mine .car{margin-bottom:calc(6px*var(--u));margin-top:calc(8px*var(--u))}
+/* 한 장이나 두 장뿐이면 카드가 커지고 설명을 다 보여 준다 */
+.car.n2 .ci:not(.em5){height:calc(178px*var(--u));margin-top:calc(-89px*var(--u))}.car.n1 .ci:not(.em5){height:calc(236px*var(--u));margin-top:calc(-118px*var(--u))}
+.v5 :is(.n1,.n2) .ci .ds{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.v5 .n1 .ci .ds{-webkit-line-clamp:6;font-size:calc(13px*var(--u));line-height:1.45}.v5 .n1 .ci .nm{font-size:calc(19px*var(--u))}.v5 .n1 .ci .bd{-webkit-line-clamp:7}
 .ci .nm{font-size:calc(15.5px*var(--u));line-height:1.25;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .ci .ds{font-size:calc(11.8px*var(--u));line-height:1.35;color:var(--v-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:calc(3px*var(--u)) 0 calc(23px*var(--u));flex:none}
 .ci.em5{justify-content:center;padding-top:0}.ci.em5 .nm{margin:0}.ci.em5 .ds{white-space:normal;margin-bottom:0}
@@ -969,13 +971,14 @@ html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){-
 .k-find .v-h{padding-top:calc(26px*var(--u));gap:calc(11px*var(--u))}
 .k-find .tog{width:84%}
 .lb5{width:84%;display:flex;justify-content:space-between;font-size:calc(13px*var(--u));color:var(--v-ink);margin-top:calc(5px*var(--u))}.lb5 small{color:var(--v-soft);font-size:calc(12px*var(--u))}
-.k-find .car{margin-bottom:calc(20px*var(--u))}
-.ci.big{left:6%;width:88%;height:calc(166px*var(--u));margin-top:calc(-83px*var(--u));border-radius:calc(52px*var(--u));padding-top:calc(27px*var(--u))}
+.k-find .car{margin-bottom:calc(4px*var(--u))}
+.ci.big{--u:var(--uf);left:2.5%;width:95%;height:calc(166px*var(--u));margin-top:calc(-83px*var(--u));border-radius:calc(52px*var(--u));padding-top:calc(27px*var(--u))}
 .ci .bd{font-size:calc(14px*var(--u));line-height:1.42;color:var(--v-tx);margin-top:calc(12px*var(--u));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}.ci .bd b{color:var(--v-ink)}
 .ci .ft{font-size:calc(11.5px*var(--u));color:var(--v-soft);margin-top:auto;margin-bottom:calc(20px*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .v5 mark{color:inherit;background:linear-gradient(var(--v-mk),var(--v-mk)) 0 0/100% 100% no-repeat;padding:.14em 0;animation:mk5 .26s cubic-bezier(.3,.6,.3,1) .3s backwards}@keyframes mk5{from{background-size:0 100%}}
+.k-find .car{-webkit-mask:linear-gradient(180deg,transparent,#000 var(--mf,4px));mask:linear-gradient(180deg,transparent,#000 var(--mf,4px))}
 /* 5 흐르는 알약 벽 */
-.wl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(12px*var(--u))}
+.wl{position:absolute;inset:0 calc((var(--W) - min(100vw,var(--W) + 180px))/2);overflow:hidden;-webkit-mask:linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);display:flex;flex-direction:column;justify-content:center;gap:calc(12px*var(--u))}
 .wr{display:flex;width:max-content;flex:none;will-change:transform}.ws{display:flex;gap:calc(13px*var(--u));padding-right:calc(13px*var(--u))}
 .v5 .wp{height:calc(52px*var(--u));padding:0 calc(21px*var(--u)) 0 calc(18px*var(--u));display:flex;align-items:center;gap:calc(9px*var(--u));font-size:calc(14.5px*var(--u));white-space:nowrap;flex:none}
 .wp.mn .ic{color:#1f8cff;stroke-width:2.2}.v5 .wp.on{color:#fff;font-weight:400}.v5 .wp.ca{color:var(--v-ink);font-weight:500}.v5 .wp.ca .ic{stroke-width:2.2}
@@ -985,5 +988,35 @@ html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){-
 html.w5 .sc5{flex-direction:row;align-items:center}
 html.w5 .v-t{align-items:center;align-self:stretch;padding:0 2% 0 5%}html.w5 .v-a{width:56%;padding:0;gap:calc(9px*var(--u))}
 html.w5 .rw.pend{min-height:calc(64px*var(--u));padding-block:calc(6px*var(--u))}html.w5 .rw.done{height:calc(80px*var(--u))}html.w5 .bp{height:calc(44px*var(--u))}html.w5 .gr{width:calc(46px*var(--u));height:calc(46px*var(--u))}
-html.w5 .v-h{width:42%;padding:0 0 0 3%}html.w5 .tog,html.w5 .sr,html.w5 .lb5{width:92%}html.w5 .car{align-self:stretch;margin:0!important}
+html.w5 .v-h{width:42%;padding:0 0 0 3%}html.w5 .tog,html.w5 .sr,html.w5 .lb5{width:92%}html.w5 .car{align-self:stretch;margin:0!important;-webkit-mask:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent)}html.w5 .car.n2 .ci:not(.em5){height:calc(130px*var(--u));margin-top:calc(-65px*var(--u))}html.w5 .car.n1 .ci:not(.em5){height:calc(200px*var(--u));margin-top:calc(-100px*var(--u))}html.w5 .car.n2 .ci .ds{-webkit-line-clamp:1}
 html.w5 .ci{left:3%;width:91%}html.w5 .v5 .hd{align-self:stretch;flex:0 0 40%;padding:0 2% 0 5%}html.w5 .nb{flex:1;height:auto;max-height:92%;padding:0 6% 0 2%}
+/* ===== 다이얼 제안 셋 (?dial=a|b|c). 카드·전환 알약과 같은 흰 유리와 파란 알약 ===== */
+html.disc.dv5 body:has(#tripB) .dock>.dbar{position:relative;width:min(402px,100vw)!important;height:68px;gap:0!important;margin-bottom:4px!important;font-family:var(--vf)}
+html.dv5 .dock{padding-left:0!important;padding-right:0!important}
+html.disc.dv5 .dbar>#dayD.dial{position:absolute!important;inset:0 60px;width:auto!important;height:auto!important;perspective:420px}
+html.dv5 #dayD .dk{top:0;left:0;right:0;height:100%;opacity:1;-webkit-mask:none!important;mask:none!important;transform-origin:50% 90px!important}
+html.dv5 #dayD:focus-visible{outline:none!important}
+html.disc.dv5 body:has(#tripB) .dbar>button{position:absolute;margin:0!important;width:50px!important;height:50px!important;color:var(--v-ink);border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--v-in)!important;
+  box-shadow:inset 0 0 12px 3px var(--v-rim),0 0 3px var(--v-rim2)!important;z-index:2;transition:scale .22s}
+html.dv5 .dbar>button:active{scale:.94}html.dv5 .dbar>button *{transform:none!important}
+html.dv5 .dbar>button svg :is(path,circle){stroke-width:1.35px!important}
+.da-p,.db-b,.dc-b{color:#fff;background:radial-gradient(62% 105% at 50% 46%,#1f86ff 0,#2b98ff 46%,#4fb7fe 82%,#6ccaff 100%);box-shadow:inset 0 0 9px 1.5px rgba(120,208,255,.72)}
+html.dv5 #dayD :is(span,b){font-family:var(--vf);font-weight:400;font-size:14px;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+/* A 한 몸 띠: 긴 유리 알약 하나 안에 책·날짜·수집. 날짜 띠가 파란 알약 밑을 지나간다 */
+html.disc.dv-a body:has(#tripB) .dock>.dbar::before{content:"";position:absolute;inset:3px 14px;border-radius:99px;background:var(--v-in);box-shadow:inset 0 0 18px 5px var(--v-rim),0 0 3px var(--v-rim2)}
+html.disc.dv-a body:has(#tripB) .dbar>button{top:9px;background:none!important;box-shadow:none!important}html.dv-a #bRead{left:21px}html.dv-a #bNote{right:21px}
+html.disc.dv-a .dbar>#dayD.dial{inset:3px 72px}
+.da-s{position:absolute;inset:0;overflow:hidden;color:var(--v-tx);-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.da-l{position:absolute;left:50%;top:50%;will-change:transform}
+.da-p{position:absolute;left:50%;top:50%;width:98px;height:46px;margin:-23px 0 0 -49px;border-radius:99px;overflow:hidden}.da-w{position:absolute;inset:0}html.dv5 #dayD .da-w .da-l{font-weight:500;font-size:15px}
+/* B 구르는 알약: 몸통 없이 알약들이 큰 바퀴를 따라 굴러온다. 책·수집은 그 바퀴의 양끝 */
+html.dv-b #bRead{left:9px;top:20px}html.dv-b #bNote{right:9px;top:20px}
+.db-p{position:absolute;left:50%;top:4px;width:102px;height:48px;margin-left:-51px;border-radius:99px;display:grid;place-items:center;background:var(--v-in);box-shadow:inset 0 0 14px 4px var(--v-rim),0 0 3px var(--v-rim2);color:var(--v-ink);will-change:transform,opacity}
+.db-b{position:absolute;inset:0;border-radius:99px}.db-p span{position:relative}html.dv5 #dayD .db-p span{font-size:15px}.db-p.on{color:#fff}html.dv5 #dayD .db-p.on span{font-weight:500}
+/* C 활 홈: 일곱 칸이 늘 보이는 활 모양 홈을 파란 구슬이 미끄러진다. 책·수집은 활의 양끝을 잇는 원 */
+html.disc.dv-c .dbar>#dayD.dial{inset:0 57px}
+html.disc.dv-c body:has(#tripB) .dbar>button{width:46px!important;height:46px!important;top:29px}html.dv-c #bRead{left:8px}html.dv-c #bNote{right:8px}
+.dc-t{position:absolute;left:50%;top:-6px;width:440px;height:100px;margin-left:-220px;fill:none;stroke-linecap:round;overflow:visible}
+.dc-t .g0{stroke:var(--v-rim2);stroke-width:49;filter:blur(1.5px)}.dc-t .g1{stroke:var(--v-rim);stroke-width:46}.dc-t .g2{stroke:var(--v-in);stroke-width:31;filter:blur(5px)}
+.dc-l,.dc-b{position:absolute;left:50%;top:24px;will-change:transform}.dc-l{color:var(--v-tx)}html.dv5 #dayD .dc-l{font-size:12.5px}html.dv5:lang(en) #dayD .dc-l{font-size:11px}
+.dc-b{width:78px;height:38px;margin:-19px 0 0 -39px;border-radius:99px;display:grid;place-items:center}html.dv5 #dayD .dc-b b{font-size:14.5px;font-weight:500}
