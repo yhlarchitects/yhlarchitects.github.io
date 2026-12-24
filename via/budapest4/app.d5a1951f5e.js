@@ -37,7 +37,7 @@ var MOT={
   function(j){return HALF(150+j(10),150,108,V7.lem,0)+C(150+j(10),64+j(6),20,V7.cob)}],
  /* 밤: 터지는 별 다각 + 삼각 + 원 + 조각 */
  night:[function(j){var c=[150+j(14),76+j(8)],pts=[];for(var i=0;i<14;i++){var a=Math.PI*2*i/14,R=i%2?26:62;pts.push(c[0]+Math.cos(a)*R,c[1]+Math.sin(a)*R)}
-   return PG(pts,V7.fuc)+PGN([30,150,70+j(6),96,104,150],V7.lem)+C(246+j(8),40+j(6),18,V7.san)+PGN([232,150,262,112,284,140],V7.orc)},
+   return PGN(pts,V7.fuc)+PGN([30,150,70+j(6),96,104,150],V7.lem)+C(246+j(8),40+j(6),18,V7.san)+PGN([232,150,262,112,284,140],V7.orc)},
   function(j){return C(206+j(10),70+j(6),48,V7.lem)+'<circle cx="'+(226+j(10)).toFixed(1)+'" cy="'+(58+j(6)).toFixed(1)+'" r="40" style="fill:var(--c)"/>'+PGN([40,140,96+j(8),36,120,140],V7.fuc)}],
  /* 이동: 노란 차 + 바퀴 둘 + 강 띠 / 날개 삼각과 원 */
  move:[function(j){var x=56+j(10);return '<rect x="-10" y="132" width="320" height="40" fill="'+V7.blu+'"/>'+PGN([x,46,x+184,40,x+188,112,x+4,116],V7.lem)+C(x+44,118,15,V7.for)+C(x+144,116,15,V7.for)},
@@ -157,7 +157,7 @@ var W,H,CY,TOPY,BOTY;
 /* 카드셋의 자: 목록에서의 자리 Y·높이 h, 글과 사진의 [목록 자리, 목록 배율, 가득 찼을 때 자리] */
 var KM={x:6,w:380,gap:6,top:90,bot:100,vw:0,vh:0,C:[]},GOI=-1,TWO=false;
 function size(){var vw=innerWidth,vh=innerHeight,hd=$('header'),hb=hd.getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top,sf=(parseFloat(getComputedStyle(hd).paddingTop)||14)-14,D=window.DOC||{t:0,b:0},wide=vw>=700;
-  KM.vw=vw;KM.vh=vh;KM.hr=null;KM.w=W=wide?Math.min(vw-48,640):vw-12;KM.x=(vw-W)/2;KM.top=hb+14;KM.bot=db+14;KM.fa=vh-db+4;H=Math.round(Math.min(W*.62,Math.max(168,(vh-KM.top-KM.bot)*.86)));KM.dt=D.t;KM.db=D.b;CY=KM.top+(vh-KM.top-KM.bot)/2;
+  KM.vw=vw;KM.vh=vh;KM.hr=null;KM.w=W=wide?Math.min(vw-48,640):vw-12;KM.x=(vw-W)/2;KM.top=hb+14;KM.bot=db+14;KM.f0=vh-db+4;stage.style.setProperty('--kdb',D.b+'px');tsPlace();H=Math.round(Math.min(W*.62,Math.max(168,(vh-KM.top-KM.bot)*.86)));KM.dt=D.t;KM.db=D.b;CY=KM.top+(vh-KM.top-KM.bot)/2;
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');
   /* 모든 카드가 같은 규격(W x H). 글은 왼쪽 아래, 사진은 카드 전체. 가득 차면 사진은 화면 위를 끝까지 채우고 글은 그 아래로 */
   var fh=vh+D.t+D.b,cw=Math.min(vw-44,600),ph=Math.round(D.t+(wide?vh*.54:Math.min(vw*.88,vh*.5)+sf)),lx=KM.x+20,fx=(vw-cw)/2;
@@ -167,7 +167,7 @@ function size(){var vw=innerWidth,vh=innerHeight,hd=$('header'),hb=hd.getBoundin
   KM.C=M.map(function(m,i){var o={Y:y,h:H},T=m[0]*.87+4+m[1]*.68+5+m[2]*.87,k=Math.min(1,(H-34)/T),a=H-17-T*k,b=cards[i]._q[3]?ph+22:D.t+sf+66;
     o.e=[a,.87*k,b];a+=(m[0]*.87+4)*k;b+=m[0]+6;o.t=[a,.68*k,b];a+=(m[1]*.68+5)*k;b+=m[1]+8;o.n=[a,.87*k,b];b+=m[2]+22;o.s=Math.min(H,T*k+92);
     o.d=b;y+=H+KM.gap;return o});
-  KM.max=Math.max(0,y-KM.gap+KM.bot-vh);var sp=sc.firstChild;if(sp)sp.style.height=(KM.max+sc.clientHeight)+'px';
+  KM.max=Math.max(0,y-KM.gap+KM.bot-vh);var sp=sc.firstChild;if(sp)sp.style.height=(KM.max+tsMore()+sc.clientHeight)+'px';
   cards.forEach(function(el,i){if(i===KZ.i)return;kIdle(el,i)})}
 /* 목록의 카드 한 장 */
 function kIdle(el,i){el.style.width=W+'px';el.style.height=KM.C[i].h+'px';kClip(el,W,KM.C[i].h,27);kParts(el,i,0,0)}
@@ -189,6 +189,15 @@ function kClip(el,w,h,r){var k=w.toFixed(1)+'|'+h.toFixed(1)+'|'+r.toFixed(1);if
 function slotY(i){var o=KM.C[Math.max(0,Math.min(KM.C.length-1,i))];if(!o||i<=0)return 0;return Math.round(Math.max(0,Math.min(KM.max,o.Y-KM.top-Math.max(0,KM.vh-KM.top-KM.bot-o.h)/2)))}
 function scTo(i){i=Math.max(0,Math.min(cards.length-1,i));sc.scrollTop=slotY(i);GOI=i}
 
+/* 알림 막대가 떠 있는 동안: 카드는 다이얼 뒤로 들어갈 때처럼 막대 위에서 먼저 사라지고, 그만큼 더 내려 볼 수 있다. x 0 없음 … 1 떠 있음 */
+var TS={x:0,on:false,a:null,fa:0,fl:58};
+function tsPlace(){var t=$('#toast');if(TS.on){var vh=innerHeight,h=t.offsetHeight,sf=(parseFloat(getComputedStyle($('header')).paddingTop)||14)-14;TS.sd=vh<=480;/* 가로: 책장처럼 제목 맞은편. 올라온 카드는 막대 아래에서 사라진다 */root.classList.toggle('tsd',TS.sd);
+    var sb=parseFloat(getComputedStyle($('.dock')).paddingBottom)||0;TS.fl=TS.sd?58:36;TS.fa=TS.sd?KM.f0:Math.min(KM.f0,vh-174-sb-h-4-TS.fl);TS.t=sf+14+h+4}
+  if(!TS.on&&!TS.x){TS.fa=KM.f0;TS.fl=58;TS.sd=false}KM.fa=KM.f0+(TS.fa-KM.f0)*TS.x;KM.fl=58+(TS.fl-58)*TS.x}
+function tsMore(){return Math.max(0,KM.f0-KM.fa)}
+function tsRun(){var on=$('#toast').classList.contains('on');if(on===TS.on){if(on)tsPlace();return}TS.on=on;root.classList.toggle('tson',on);var x0=TS.x,x1=on?1:0;if(TS.a)TS.a.stop();
+  TS.a=run(on?260:420,function(k){TS.x=x0+(x1-x0)*(k*k*(3-2*k));tsPlace();var sp=sc.firstChild;if(sp&&KM.max!=null)sp.style.height=(KM.max+tsMore()+sc.clientHeight)+'px';layout()},function(){TS.a=null;if(!TS.on)root.classList.remove('tsd')})}
+new MutationObserver(tsRun).observe($('#toast'),{attributes:true,attributeFilter:['class'],childList:true});
 function layout(){var st=sc.scrollTop,n=cards.length,a=KZ.i,z=KZ.z,vh=KM.vh,C=KM.C;if(!n||C.length!==n)return;
   /* 제목은 움직이지 않는다. 첫 카드가 덮은 만큼만 가려져, 유리 카드 너머나 카드 틈으로 글자가 비치지 않는다 */
   var hd=KM.hd||(KM.hd=document.querySelector('header .hd'));if(!(F.a||CF.a)){if(KM.hr==null){var hb0=hd.getBoundingClientRect(),h1b=hd.querySelector('h1').getBoundingClientRect();KM.hh=[hb0.top,hb0.bottom];KM.hr=h1b.right>KM.x}var cv=KM.hr?Math.max(0,KM.hh[1]-(C[0].Y-st)-5):0;if(a===0)cv=0;cv=Math.min(cv,KM.hh[1]-KM.hh[0]+60);if(KM.cv!==cv){KM.cv=cv;hd.style.webkitClipPath=hd.style.clipPath=cv?'inset(-60px -40px '+cv.toFixed(1)+'px -40px)':''}}
@@ -200,7 +209,7 @@ function layout(){var st=sc.scrollTop,n=cards.length,a=KZ.i,z=KZ.z,vh=KM.vh,C=KM
   var zc=Math.max(-.2,Math.min(1,z)),R=null,ns=1,s=KZ.s,pc=0;
   if(a>=0){var o=C[a],y0=o.Y-st;R={x:KM.x*(1-zc),y:y0*(1-zc)-KM.dt*zc+KZ.dy*4*zc*(1-zc),w:W+(KM.vw-W)*zc,h:o.h+(vh+KM.dt+KM.db-o.h)*zc};ns=1+.45*Math.max(0,zc);pc=R.y+R.h/2}
   /* 다이얼은 바탕이 없으므로, 그 뒤로 들어간 카드는 눈금 높이에서 투명해져 숫자와 겹치지 않는다 */
-  var mo=!F.a&&!CF.a,ma=a>=0?Math.min(1,Math.max(0,zc)*3):0,mask=function(el,y,h,k){var m='',A=(KM.fa-y)/k,B=A+58/k;if(mo&&ma<1&&B<h+24)m='linear-gradient(180deg,#000 '+A.toFixed(1)+'px,rgba(0,0,0,'+ma.toFixed(2)+') '+B.toFixed(1)+'px)';if(el._mk!==m){el._mk=m;el.style.webkitMaskImage=el.style.maskImage=m}};
+  var mo=!F.a&&!CF.a,ma=a>=0?Math.min(1,Math.max(0,zc)*3):0,mask=function(el,y,h,k){var m='',A=(KM.fa-y)/k,B=A+KM.fl/k;var ta=TS.sd&&TS.x?1-TS.x*(1-ma):1,tp=ta<1&&mo&&(TS.t-y)/k>-24,bt=mo&&ma<1&&B<h+24;if(tp||bt)m='linear-gradient(180deg,'+(tp?'rgba(0,0,0,'+ta.toFixed(2)+') '+((TS.t-y)/k).toFixed(1)+'px,#000 '+((TS.t+24-y)/k).toFixed(1)+'px':'#000 0')+(bt?',#000 '+A.toFixed(1)+'px,rgba(0,0,0,'+ma.toFixed(2)+') '+B.toFixed(1)+'px':'')+(tp||bt?')':'');if(el._mk!==m){el._mk=m;el.style.webkitMaskImage=el.style.maskImage=m}};
   for(var i=0;i<n;i++){var el=cards[i],q=C[i],y,sc1=1,x=KM.x;
     if(i===a){y=pc+(R.y-pc)*s;var A='translate3d('+R.x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+s.toFixed(4)+')';el.style.visibility='';el._v=1;el.style.width=R.w.toFixed(1)+'px';el.style.height=R.h.toFixed(1)+'px';el.style.transform=A;el._tr=A;mask(el,y,R.h,s);kClip(el,R.w,R.h,zc>.97?30*(1-zc)/.03:27+16*zc);kParts(el,i,Math.max(0,zc),KZ.sy);continue}
     if(a>=0){y=i<a?R.y-(C[a].Y-q.Y)*ns:R.y+R.h+(q.Y-C[a].Y-C[a].h)*ns;y=pc+(y-pc)*s;sc1=ns*s}else y=q.Y-st;
