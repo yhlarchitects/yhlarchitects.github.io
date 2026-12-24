@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -1043,3 +1043,12 @@ html.dv-d #dayD .dk{top:-14px;left:-40px;right:-40px;height:calc(var(--dkh) + 14
 .wd-r{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:1.5px solid rgba(225,240,255,.9);opacity:0}
 html.dv-d #bRead{left:14px;top:20px}html.dv-d #bNote{right:14px;top:20px}html.w5.dv-d #bRead,html.w5.dv-d #bNote{top:12px}
 html.dv-d #dayD:focus-visible .wd-p{outline:2px solid #1f86ff;outline-offset:2px}
+
+/* 날씨 */
+#wx{position:absolute;right:calc(env(safe-area-inset-right,0px) + 22px);top:calc(env(safe-area-inset-top,0px) + 14px);text-align:right;font-family:var(--vf);font-weight:300;color:var(--v-ink);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;transition:opacity .25s}#wx[hidden]{display:none}
+.wx1{display:flex;align-items:center;justify-content:flex-end;height:42px}.wxe{font:22px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:10px}
+.wx1 small{font-size:12px;color:var(--v-soft);margin-right:5px}.wx1 b{font-weight:300;font-size:27px;letter-spacing:-.03em;line-height:1}
+.wxr{display:flex;flex-direction:column;gap:3px;margin-left:9px;font-size:12px;line-height:1}.wxr i{font-style:normal}.wxr i+i{color:var(--v-soft)}
+.wx2{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:12.5px;line-height:1;color:var(--v-soft);height:26px}
+body:has(#rflow.on) #wx,html:is(.mapfull,.calfull) #wx{opacity:0}
+#wxS{grid-template-columns:1fr 1fr}#wxS .th{width:calc((100% - 8px)/2)}#wxS[data-cur=off] .th{transform:translateX(100%)}.wxc{display:block;font-size:11px;color:var(--soft);margin:2px 0 0 4px}
