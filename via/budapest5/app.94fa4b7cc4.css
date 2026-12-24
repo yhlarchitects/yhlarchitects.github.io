@@ -1027,3 +1027,19 @@ html.disc.dv-c body:has(#tripB) .dbar>button{width:46px!important;height:46px!im
 .dc-t .g0{stroke:var(--v-rim2);stroke-width:49;filter:blur(1.5px)}.dc-t .g1{stroke:var(--v-rim);stroke-width:46}.dc-t .g2{stroke:var(--v-in);stroke-width:31;filter:blur(5px)}
 .dc-l,.dc-b{position:absolute;left:50%;top:24px;will-change:transform}.dc-l{color:var(--v-tx)}html.dv5 #dayD .dc-l{font-size:12.5px}html.dv5:lang(en) #dayD .dc-l{font-size:11px}
 .dc-b{width:78px;height:38px;margin:-19px 0 0 -39px;border-radius:99px;display:grid;place-items:center}html.dv5 #dayD .dc-b b{font-size:14.5px;font-weight:500}
+
+/* D 유리 바퀴(기본): 카드와 같은 유리, 전환 알약과 같은 파란 렌즈 */
+html.disc.dv-d body:has(#tripB) .dock>.dbar{height:76px}html.disc.w5.dv-d body:has(#tripB) .dock>.dbar{height:62px}
+html.disc.dv-d .dbar>#dayD.dial{inset:0 62px;touch-action:none}
+html.dv-d #dayD .dk{top:-14px;left:-40px;right:-40px;height:calc(var(--dkh) + 14px);transform-origin:50% 104px!important;-webkit-mask:linear-gradient(180deg,#000 72%,rgba(0,0,0,.5) 90%,transparent)!important;mask:linear-gradient(180deg,#000 72%,rgba(0,0,0,.5) 90%,transparent)!important}
+.wd{position:absolute;left:50%;top:14px;width:312px;height:312px;margin-left:-156px;transition:scale .26s cubic-bezier(.22,1,.36,1)}#dayD:active .wd{scale:.975}
+.wd-g{position:absolute;inset:0;border-radius:50%;background:var(--v-in);box-shadow:inset 0 0 24px 8px var(--v-rim),0 0 3px var(--v-rim2)}
+.wd-c{position:absolute;left:50%;top:50%;width:0;height:0}
+.wd-k{position:absolute;left:-1.25px;top:-5.5px;width:2.5px;height:11px;border-radius:2px;background:var(--v-soft);will-change:transform}.wd-k.hot{background:#1f86ff}
+.wd-l{position:absolute;left:0;top:0;color:var(--v-tx);will-change:transform}
+.wd-p{position:absolute;left:50%;top:43px;width:100px;height:46px;translate:-50% -50%;border-radius:99px;overflow:hidden;transition:width .3s cubic-bezier(.22,1,.36,1);
+  background:radial-gradient(62% 105% at 50% 46%,#1f86ff 0,#2b98ff 46%,#4fb7fe 82%,#6ccaff 100%);box-shadow:inset 0 0 9px 1.5px rgba(120,208,255,.72)}
+.wd-p .wd-c{top:136px}html.dv5 #dayD .wd-l{font-size:15px}html.dv5 #dayD .wd-p .wd-l{color:#fff}
+.wd-r{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:1.5px solid rgba(225,240,255,.9);opacity:0}
+html.dv-d #bRead{left:14px;top:20px}html.dv-d #bNote{right:14px;top:20px}html.w5.dv-d #bRead,html.w5.dv-d #bNote{top:12px}
+html.dv-d #dayD:focus-visible .wd-p{outline:2px solid #1f86ff;outline-offset:2px}

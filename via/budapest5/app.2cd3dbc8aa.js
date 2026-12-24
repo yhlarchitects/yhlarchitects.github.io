@@ -327,19 +327,33 @@ setTimeout(function(){new MutationObserver(tb5).observe(toastEl,{attributes:true
     if(c.an){c.an.stop();c.an=null}carSet(c,Math.max(0,Math.min(c.L.length-1,c.pos+dy/c.S)));clearTimeout(wt);wt=setTimeout(function(){carGo(c,Math.round(c.pos),320)},110)},{passive:false})})();
 
 /* ===== 다이얼 제안 셋: 주소 뒤 ?dial=a|b|c 일 때만. 돌림·관성·화면 전환·설정은 원래 다이얼의 것을 그대로 쓴다 ===== */
-var DV5=(location.search.match(/[?&]dial=([abc])(?:&|$)/)||[])[1]||'';if(DV5)document.documentElement.classList.add('dv5','dv-'+DV5);
+var DV5=(location.search.match(/[?&]dial=(old|[abcd])(?:&|$)/)||[])[1]||'d';if(DV5==='old')DV5='';if(DV5)document.documentElement.classList.add('dv5','dv-'+DV5);
 /* 활 홈의 모양: 반지름 R인 활 위에 일곱 칸. 구슬 둘레만 PU만큼 벌어진다 */
 var DG={R:430,s:30,pu:25};
 function dgY(x){return DG.R-Math.sqrt(DG.R*DG.R-x*x)}
 function dgX(k,o){var n=(DD.L.length-1)/2;return (k-n)*DG.s+DG.pu*Math.max(-1,Math.min(1,k-o))+DG.pu*0}
 function dgB(o){return (o-(DD.L.length-1)/2)*DG.s}
 function dgPath(h){return 'M'+-h+' '+dgY(h).toFixed(2)+'A'+DG.R+' '+DG.R+' 0 0 1 '+h+' '+dgY(h).toFixed(2)}
+/* D 유리 바퀴(기본): 카드와 같은 유리로 만든 바퀴. 고른 날은 파란 알약 렌즈이고 날짜가 그 밑을 돌아 지나간다. 가장자리 홈은 가운데로 올수록 길고 짙어진다 */
+var WG={R:156,r:113,st:42,k:6,n:23};
+function wgPaint(el,o,L){var n=L.length,w=el.querySelectorAll('.wd-k'),s0=WG.st/WG.k,c=Math.round(o*WG.k),t=performance.now(),i=Math.max(0,Math.min(n-1,Math.round(o)));
+  w.forEach(function(e,j){var q=c+j-(WG.n-1)/2,a=q*s0-o*WG.st,m=Math.max(0,1-Math.abs(a)/16),big=q%WG.k===0;if(q<0||q>(n-1)*WG.k){e.style.opacity=0;return}
+    e.style.transform='rotate('+a.toFixed(2)+'deg) translateY(-'+(WG.R-8)+'px) scale('+(1+.35*m).toFixed(3)+','+((big?1:.62)+.34*m).toFixed(3)+')';
+    e.style.opacity=((big?.5:.24)+.5*m).toFixed(3);e.classList.toggle('hot',Math.abs(a)<s0/2)});
+  el.querySelectorAll('.wd-l').forEach(function(e,j){var a=(j%n-o)*WG.st;e.style.transform='translate(-50%,-50%) rotate('+a.toFixed(2)+'deg) translateY(-'+WG.r+'px)';
+    if(j<n){var d=Math.abs(j-o),b=Math.round(Math.max(0,Math.min(1,d-.9))*24)/10;e.style.opacity=Math.max(0,1-Math.max(0,d-.7)*.75).toFixed(3);if(e._b!==b){e._b=b;e.style.filter=b?'blur('+b+'px)':''}}});
+  var ln=el.querySelector('.wd-p'),sp=ln._t?Math.abs(o-ln._o)/Math.max(8,t-ln._t)*1000:0;ln._o=o;ln._t=t;
+  if(!window.RMO){ln.style.width=(100+Math.min(16,sp*2.6)).toFixed(1)+'px';clearTimeout(ln._w);ln._w=setTimeout(function(){ln.style.width=''},70)}
+  if(ln._i!==undefined&&ln._i!==i&&!window.RMO)ln.querySelector('.wd-r').animate([{transform:'scale(.35)',opacity:.75},{transform:'scale(1.9)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});ln._i=i;
+  var dk=el.closest('.dock'),h=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top)+(window.DOC?110:0);if(h>20&&h!==el._h){el._h=h;el.querySelector('.dk').style.setProperty('--dkh',h+'px')}}
 function dv5HTML(){var L=DD.L,sp=function(c){return L.map(function(x){return '<span class="'+c+'">'+esc(x.t)+'</span>'}).join('')};
+  if(DV5==='d')return '<div class="dk"><div class="wd"><div class="wd-g"></div><div class="wd-c">'+'<i class="wd-k"></i>'.repeat(WG.n)+sp('wd-l')+'</div><div class="wd-p"><i class="wd-r"></i><div class="wd-c">'+sp('wd-l')+'</div></div></div></div>';
   if(DV5==='a')return '<div class="dk"><div class="da-s">'+sp('da-l')+'</div><div class="da-p"><div class="da-w">'+sp('da-l')+'</div></div></div>';
   if(DV5==='b')return '<div class="dk">'+L.map(function(x){return '<div class="db-p"><i class="db-b"></i><span>'+esc(x.t)+'</span></div>'}).join('')+'</div>';
   var h=(L.length-1)/2*DG.s+DG.pu,p=dgPath(h);
   return '<div class="dk"><svg class="dc-t" viewBox="-220 -30 440 100" aria-hidden="true"><path class="g0" d="'+p+'"/><path class="g1" d="'+p+'"/><path class="g2" d="'+p+'"/></svg>'+L.map(function(x){return '<span class="dc-l">'+esc(x.t.split(' ')[0])+'</span>'}).join('')+'<div class="dc-b"><b></b></div></div>'}
 function dv5Paint(){var el=DD.el,o=DD.o,L=DD.L,n=L.length,i=Math.max(0,Math.min(n-1,Math.round(o)));el.setAttribute('aria-valuenow',i);el.setAttribute('aria-valuetext',L[i]?L[i].t:'');
+  if(DV5==='d'){wgPaint(el,o,L);return}
   if(DV5==='a'){el.querySelectorAll('.da-l').forEach(function(s,j){var k=j%n,d=k-o,a=Math.abs(d);s.style.transform='translate3d(calc(-50% + '+(d*DA).toFixed(2)+'px),-50%,0)';if(j<n)s.style.opacity=Math.max(0,1-Math.max(0,a-1)*.75).toFixed(3)});return}
   if(DV5==='b'){el.querySelectorAll('.db-p').forEach(function(s,k){var d=k-o,a=Math.abs(d),g=d<0?-1:1;if(a>1.9){s.style.visibility='hidden';return}s.style.visibility='';
       var m=Math.min(a,1),x=g*(m*DB+Math.max(0,a-1)*60),b=Math.round(m*16)/10,y=x*x/760;
