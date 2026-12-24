@@ -952,6 +952,7 @@ html[data-theme=light] body:not(:has(#rflow.on)) :is(#fadeT,#edgeT,#edgeB,.fb){-
 #stage{transition:scale .45s cubic-bezier(.22,1,.36,1)!important}
 #toast{height:auto;min-height:42px;box-sizing:border-box;width:max-content;max-width:min(388px,calc(100vw - 28px))}#toast.hm{bottom:var(--tbb,118px)}
 html.w5 #toast{max-width:min(620px,calc(100vw - 28px))}
+@media (orientation:landscape) and (max-height:520px){html.w5 body:has(#rflow.on:not(.rd-on)) #toast{max-width:min(560px,calc(100vw - 362px))}}
 #toast>span{padding:6px 0;line-height:1.36;text-wrap:balance;word-break:keep-all}#toast .tb{flex:none}
 /* 3 글자 고르기 */
 .v5 .hd{font-size:calc(50px*var(--u));line-height:1.12;letter-spacing:-.045em;padding:calc(14px*var(--u)) 8% 0;flex:1 1 0;min-height:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;column-gap:.24em}
