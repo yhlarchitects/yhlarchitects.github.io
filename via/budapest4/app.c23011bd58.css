@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -924,12 +924,16 @@ html.kz :is(header,.dock,.fb,#fadeT,#edgeT,#edgeB){opacity:var(--kz,1)!important
 html.kz :is(header,.dock) *{pointer-events:none!important}
 html.kfull #stage{z-index:45}
 /* ===== 시안 4 레버 ===== */
-html.disc body .dock>.dbar{align-items:center!important;gap:14px!important}
+html.disc body .dock>.dbar{align-items:flex-end!important;gap:min(14px,3vw)!important;--lw:min(240px,100vw - 146px)}
+@media (max-height:480px){html.disc body .dock>.dbar{--lw:176px}}
 html.disc body .dbar>button{margin-bottom:0}
-html.disc body .dbar>#dayD.dial{width:min(240px,calc(100vw - 160px))!important;height:calc(min(240px,100vw - 160px)*.388)!important;perspective:520px}
-@media (max-height:480px){html.disc body .dbar>#dayD.dial{width:200px!important;height:78px!important}}
+html.disc body .dbar>#dayD.dial{width:var(--lw)!important;height:calc(var(--lw)*.68)!important;margin:0 0 calc(-21px - env(safe-area-inset-bottom,0px))!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;overflow:visible!important;-webkit-clip-path:circle(calc(var(--lw)*.51) at 50% calc(var(--lw)*.5));clip-path:circle(calc(var(--lw)*.51) at 50% calc(var(--lw)*.5));perspective:520px}
 #dayD .lv{position:absolute;inset:0;transform-origin:50% 100%}
-#dayD .lv-s{position:absolute;inset:0;border-radius:22px;box-shadow:0 10px 22px -4px rgba(0,0,0,.26),0 2px 5px rgba(0,0,0,.12)}
-#dayD .lv-c{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-clip-path:var(--lvc);clip-path:var(--lvc)}
-html:is([data-theme=dark],[data-theme=cobalt]) #dayD .lv::after{content:none}
-#dayD:focus-visible .lv-s{outline:2px solid var(--aw-o);outline-offset:2px}
+#dayD .lv-c{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(180deg,#000 34%,transparent 60%);mask-image:linear-gradient(180deg,#000 34%,transparent 60%)}
+#dayD .lv-1{filter:blur(1.2px);-webkit-mask-image:linear-gradient(180deg,transparent 32%,rgba(0,0,0,.9) 54%,transparent 80%);mask-image:linear-gradient(180deg,transparent 32%,rgba(0,0,0,.9) 54%,transparent 80%)}
+#dayD .lv-2{filter:blur(3.2px);-webkit-mask-image:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.8) 74%,transparent 97%);mask-image:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.8) 74%,transparent 97%)}
+html.disc body #toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tb,182px))!important}
+@media (max-height:480px){html.disc body #toast{--tb:136px}}
+#dayD .lv-t{-webkit-mask-image:none;mask-image:none}
+html:is([data-theme=dark],[data-theme=cobalt]) #dayD .lv::after,#dayD::before,#dayD::after{content:none!important}
+#dayD:focus-visible{outline:none!important}#dayD:focus-visible .lv-t{filter:drop-shadow(0 0 3px var(--aw-o))}
