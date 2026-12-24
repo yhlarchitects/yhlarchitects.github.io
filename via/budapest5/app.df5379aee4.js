@@ -345,18 +345,23 @@ function dgB(o){return (o-(DD.L.length-1)/2)*DG.s}
 function dgPath(h){return 'M'+-h+' '+dgY(h).toFixed(2)+'A'+DG.R+' '+DG.R+' 0 0 1 '+h+' '+dgY(h).toFixed(2)}
 /* D 유리 바퀴(기본): 카드와 같은 유리로 만든 바퀴. 고른 날은 파란 알약 렌즈이고 날짜가 그 밑을 돌아 지나간다. 가장자리 홈은 가운데로 올수록 길고 짙어진다 */
 var WG={R:156,r:113,st:42,k:6,n:23};
+/* 옆 칸 글자가 멈출 각도: 칸 각도에서 시작해 알약에서 5px 떨어질 때까지 벌리고, 화면 아래로 넘치면 넘치지 않을 만큼만 좁힌다 */
+function wgFit(w,D){var hw=(LONG?88:100)/2-23,go=function(a){var r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=WG.r*s,y=WG.R-WG.r*c,g=99,b=0;
+    for(var i=0;i<=12;i++)for(var j=-1;j<2;j+=2){var u=(i/12-.5)*w,v=j*6,X=x+u*c-v*s,Y=y+u*s+v*c;g=Math.min(g,Math.hypot(Math.max(0,X-hw),Y-43)-23);b=Math.max(b,Y)}return [g,b]},a=WG.st;
+  while(a<60&&go(a)[0]<5)a+=.5;while(a>WG.st-8&&go(a)[1]>D-2&&go(a-.5)[0]>=3)a-=.5;return a-WG.st}
 function wgPaint(el,o,L){var n=L.length,w=el.querySelectorAll('.wd-k'),s0=WG.st/WG.k,c=Math.round(o*WG.k),t=performance.now(),i=Math.max(0,Math.min(n-1,Math.round(o)));
+  var D=innerHeight-el.getBoundingClientRect().top,B=el._B||(el._B=[].slice.call(el.querySelectorAll('.wd>.wd-c>.wd-l')));if(D>40&&D<200&&(el._D!==D||el._X.indexOf(null)>=0)){el._D=D;el._X=B.map(function(e){return e.offsetWidth?wgFit(e.offsetWidth,D):null})}
   w.forEach(function(e,j){var q=c+j-(WG.n-1)/2,a=q*s0-o*WG.st,m=Math.max(0,1-Math.abs(a)/16),big=q%WG.k===0;if(q<0||q>(n-1)*WG.k){e.style.opacity=0;return}
     e.style.transform='rotate('+a.toFixed(2)+'deg) translateY(-'+(WG.R-8)+'px) scale('+(1+.35*m).toFixed(3)+','+((big?1:.62)+.34*m).toFixed(3)+')';
     e.style.opacity=((big?.5:.24)+.5*m).toFixed(3);e.classList.toggle('hot',Math.abs(a)<s0/2)});
-  el.querySelectorAll('.wd-l').forEach(function(e,j){var a=(j%n-o)*WG.st;if(Math.abs(a)>100){if(e._v!==0){e.style.visibility='hidden';e._v=0}return}if(e._v!==1){e.style.visibility='';e._v=1}e.style.transform='translate(-50%,-50%) rotate('+a.toFixed(2)+'deg) translateY(-'+WG.r+'px)';
+  el.querySelectorAll('.wd-l').forEach(function(e,j){var dd=j%n-o,a=dd*WG.st+Math.max(-1,Math.min(1,dd))*(el._X&&el._X[j%n]||0);if(Math.abs(a)>100){if(e._v!==0){e.style.visibility='hidden';e._v=0}return}if(e._v!==1){e.style.visibility='';e._v=1}e.style.transform='translate(-50%,-50%) rotate('+a.toFixed(2)+'deg) translateY(-'+WG.r+'px)';
     if(j>=n&&LONG)e.style.opacity=Math.max(0,1-Math.max(0,Math.abs(j-n-o)-.5)*2.4).toFixed(3);if(j<n){var d=Math.abs(j-o),b=Math.round(Math.max(0,Math.min(1,d-.9))*24)/10;e.style.opacity=Math.max(0,1-Math.max(0,d-.7)*.75).toFixed(3);if(e._b!==b){e._b=b;e.style.filter=b?'blur('+b+'px)':''}}});
   var ln=el.querySelector('.wd-p'),sp=ln._t?Math.abs(o-ln._o)/Math.max(8,t-ln._t)*1000:0;ln._o=o;ln._t=t;
   if(!window.RMO){ln.style.width=((LONG?88:100)+Math.min(16,sp*2.6)).toFixed(1)+'px';clearTimeout(ln._w);ln._w=setTimeout(function(){ln.style.width=''},70)}
   if(ln._i!==undefined&&ln._i!==i&&!window.RMO)ln.querySelector('.wd-r').animate([{transform:'scale(.35)',opacity:.75},{transform:'scale(1.9)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});ln._i=i;
   var dk=el.closest('.dock'),h=Math.round((dk?dk.getBoundingClientRect().bottom:innerHeight)-el.getBoundingClientRect().top)+(window.DOC?110:0);if(h>20&&h!==el._h){el._h=h;el.querySelector('.dk').style.setProperty('--dkh',h+'px')}}
 function dv5HTML(){var L=DD.L,sp=function(c){return L.map(function(x){return '<span class="'+c+'">'+esc(x.t)+'</span>'}).join('')};
-  if(DV5==='d')return '<div class="dk"><div class="wd"><div class="wd-g"></div><div class="wd-c">'+'<i class="wd-k"></i>'.repeat(WG.n)+L.map(function(x){return '<span class="wd-l">'+esc(x.s||x.t)+'</span>'}).join('')+'</div>'+(LONG?'<svg class="wd-h" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 2h.01M8 2h.01M14 2h.01M20 2h.01M2 8h.01M8 8h.01M14 8h.01M20 8h.01"/></svg>':'')+'<div class="wd-p"><i class="wd-r"></i><div class="wd-c">'+sp('wd-l')+'</div></div></div></div>';
+  if(DV5==='d')return '<div class="dk"><div class="wd"><div class="wd-g"><b></b><div class="wd-c">'+'<i class="wd-k"></i>'.repeat(WG.n)+'</div></div><div class="wd-c">'+L.map(function(x){return '<span class="wd-l">'+esc(x.s||x.t)+'</span>'}).join('')+'</div>'+(LONG?'<svg class="wd-h" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 2h.01M8 2h.01M14 2h.01M20 2h.01M2 8h.01M8 8h.01M14 8h.01M20 8h.01"/></svg>':'')+'<div class="wd-p"><i class="wd-r"></i><div class="wd-c">'+sp('wd-l')+'</div></div></div></div>';
   if(DV5==='a')return '<div class="dk"><div class="da-s">'+sp('da-l')+'</div><div class="da-p"><div class="da-w">'+sp('da-l')+'</div></div></div>';
   if(DV5==='b')return '<div class="dk">'+L.map(function(x){return '<div class="db-p"><i class="db-b"></i><span>'+esc(x.t)+'</span></div>'}).join('')+'</div>';
   var h=(L.length-1)/2*DG.s+DG.pu,p=dgPath(h);
