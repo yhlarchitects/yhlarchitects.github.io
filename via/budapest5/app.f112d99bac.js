@@ -1602,7 +1602,7 @@ function rfBuild(){if(BK.built)return;BK.built=true;
 function bkFan(){if(BK.fa1)BK.fa1.stop();var e=spr(.35);BK.fan=.25;bkPaint();BK.fa1=run(900,function(k){k=Math.max(0,(k-.12)/.88);BK.fan=.25+.75*e(k);bkPaint()},function(){BK.fan=1;BK.fa1=null;bkPaint()})}
 /* 책장 6차: 책을 세워 좌우로 넘긴다. 가운데 책은 책등, 왼쪽으로 넘어간 책은 앞표지, 오른쪽에서 올 책은 뒤표지가 돌아 보인다. 두께는 읽는 시간 */
 function rfMeasure(){var r=rfSt.getBoundingClientRect(),ls=innerWidth>innerHeight,H=2*Math.round((ls?Math.min(r.height*.68,innerHeight*.56,r.width*.36,500):Math.min(r.height*.58,innerHeight*.5,r.width*.95,480))/2),W=2*Math.round(H*.277),k=H/372,th=bkThk();
-  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=Math.max(20,21*k);BK.st=W/2+BK.gap+W*.12;BK.PS=H*2.5;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
+  BK.H=H;BK.W=W;BK.Ts=th.map(function(t){return Math.round(t*k)});BK.T=Math.round(25*k);if(BK.ii==null)BK.ii=1;if(!BK.ie)BK.ie=spr(1.05);BK.gap=11*k;BK.sS=1;BK.sZ=1;BK.zx=0;BK.zy=0;BK.pz=BK.pz||0;BK.hw=r.width/2;BK.ls=ls;if(BK.fan==null)BK.fan=1;BK.P=1900;BK.gap=Math.max(28,(ls?54:44)*k);BK.st=W/2+BK.gap+W*.12;BK.PS=H*2.5;BK.hh=r.height/2;BK.fy=H/2;if(!BK.u||(!BK.anim&&!BK.dg&&BK.open<0))bkSet(Math.round(BK.o));
   rfSt.style.setProperty('--H',H+'px');rfSt.style.setProperty('--W',W+'px');BK.els.forEach(function(el,i){if(i!==BK.fi)el.firstChild.style.setProperty('--T',BK.Ts[i]+'px')});bkPaint()}
 function bkSs(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 /* 시안 4: 책은 모두 같은 크기로 곧게 선다. u는 0 책등 … 1 표지 정면 */
