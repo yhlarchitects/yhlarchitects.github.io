@@ -543,7 +543,7 @@ function fzMount(){var rf=document.getElementById('rflow');if(!rf||document.getE
 /* 책 밖의 빈 곳인가 */
 function pbOut(p){return p.y<-PB.R-2||p.y>PB.H+PB.R+2||p.x>PB.BW+2||(PB.D&&p.x<-PB.BW-2)}
 function bkVoid(y){var b=rfSt.getBoundingClientRect();return Math.abs(y-b.top-BK.hh)>BK.H/2+24}
-function rdFonts(){if(document.fonts&&document.fonts.load)['400 17px EBG','600 26px EBG'].concat(EN5?[]:['400 17px NMJ','700 26px NMJ']).forEach(function(f){document.fonts.load(f,EN5?'a':'가').catch(function(){})})}
+function rdFonts(){if(document.fonts&&document.fonts.load)['400 17px EBG','600 26px EBG'].concat(EN5?[]:['400 17px SDM','700 26px SDM']).forEach(function(f){document.fonts.load(f,EN5?'a':'가').catch(function(){})})}
 function nb5(s){return esc(s).replace(/\d+(?:,\d{3})+/g,'<span style="white-space:nowrap">$&</span>')}
 
 var cards=[],JIT=[],SLOT=92,cur=-1;
