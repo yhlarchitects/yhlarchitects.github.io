@@ -557,7 +557,7 @@ function goName5(p){if(p.id==='stay'){var m=/^\s*(?:주소|address)\s*[:：]\s*(
 function goA5(p,cl,t){return '<a class="'+cl+' bgo" data-g="'+esc(p.id)+'" href="https://go.bkk.hu/mobile-redirect/via" target="_blank" rel="noopener">'+t+'</a>'}
 function goBtns5(p){if(!p.lat||!p.lng)return '';
   return goA5(p,'pri go','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5l17-7.5-7.5 17-2.2-7.3z"/></svg>BudapestGO')+
-  '<a class="glass" href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'&travelmode=transit" target="_blank" rel="noopener">'+(EN5?'Google Maps':'구글맵')+'</a>'}
+  '<a class="glass" href="https://www.google.com/maps/dir/?api=1&destination='+(p.id==='stay'?encodeURIComponent(goName5(p)+', Budapest'):p.lat+','+p.lng)+'&travelmode=transit" target="_blank" rel="noopener">'+(EN5?'Google Maps':'구글맵')+'</a>'}
 function goHint5(p){return p.lat&&p.lng?'<p class="gh5">'+(EN5?'BudapestGO copies the destination and opens the app. Paste it into the search box.':'BudapestGO를 누르면 목적지를 복사하고 앱을 엽니다. 앱 검색창에 붙여 넣으십시오.')+' <a href="https://go.bkk.hu/?toName='+encodeURIComponent(GN5[p.id]||p.name)+'&toCoord='+p.lat+','+p.lng+'" target="_blank" rel="noopener">'+(EN5?'Open the route on the web':'웹에서 경로 열기')+'</a></p>':''}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.bgo');if(!a)return;var p=P[a.dataset.g];if(!p)return;var n=goName5(p);
   try{navigator.clipboard.writeText(n).catch(function(){})}catch(_){}
@@ -584,13 +584,13 @@ var BA5={'szechenyi-baths':EN5?[
   ['챙길 것',['수영복: 비키니와 수영 바지 모두 됩니다. 속옷, 레깅스, 스포츠 브라는 안 됩니다.','슬리퍼: 탕 안을 빼고 어디서나 꼭 신습니다.','목욕 가운: 가져간 것을 입습니다. 빌려주지 않습니다.','수건: 사우나에서는 꼭 깔고 앉습니다. 사면 6,900 Ft(약 18프랑)입니다.','수영모: 레인 수영장에서만 씁니다. 사면 2,100 Ft(약 5프랑)입니다.','카드: 정문 발매기는 카드만 됩니다. 유로는 받지 않습니다.']]
  ],'veli-bej-baths':EN5?[
   ['Price',['7,200 Ft per person, 14,400 Ft for two (about CHF 37).','Tickets only at the ticket office. No online sales or reservations. Card or cash.','Pools, saunas and steam rooms are included. Massage is extra.']],
-  ['When',['Dec 26, 6:00–12:00 or 15:00–21:00. Closed 12:00–15:00.','One ticket is valid for 3 hours: enter at 8:00, out by 11:00.','To use the full 3 hours in the morning, enter by 9:00. Leave the pools by 11:40.','Going over 3 hours costs 40 Ft per minute.']],
-  ['Getting in',['Go to Árpád fejedelem útja 7.','First come, first served. If it is full, you wait.','Buy 2 tickets at the ticket office and take your entry watches. A lost watch costs 5,000 Ft (about CHF 13).','If the wait is long, walk to Lukács next door. It opens at 10:00 on Dec 26.']],
+  ['When',['Dec 26, 6:00–12:00 or 15:00–21:00. Closed 12:00–15:00.','Tickets are sold until 20:00. Leave the pools by 20:40.','One ticket is valid for 3 hours. For the full 3 hours in the evening, enter by 17:40.','Going over 3 hours costs 40 Ft per minute.']],
+  ['Getting in',['Go to Árpád fejedelem útja 7.','First come, first served. If it is full, you wait.','Buy 2 tickets at the ticket office and take your entry watches. A lost watch costs 5,000 Ft (about CHF 13).','If the wait is long, Lukács is next door. It closes at 19:00 on Dec 26.']],
   ['Bring',['Swimsuit: required. Men and women bathe together.','Slippers: required. Disposable ones are 1,900 Ft (about CHF 5).','Towel: disposable ones are 1,100 Ft (about CHF 3).','Bathrobe: bring yours. The official page has no rule on robes.','Cash: 1,000 Ft deposit if you use the safe.']]
  ]:[
   ['가격',['1인 7,200 Ft, 둘이 14,400 Ft(약 37프랑)입니다.','매표소에서만 삽니다. 온라인 판매와 예약이 없습니다. 카드와 현금 모두 됩니다.','탕, 사우나, 증기실이 포함됩니다. 마사지는 따로 냅니다.']],
-  ['언제 들어가나',['26일 6:00~12:00 또는 15:00~21:00입니다. 12:00~15:00에는 닫습니다.','표 한 장으로 3시간입니다. 8:00에 들어가면 11:00까지 나옵니다.','오전에 3시간을 다 쓰려면 9:00까지 들어갑니다. 탕에서는 11:40까지 나옵니다.','3시간을 넘기면 1분에 40 Ft씩 더 냅니다.']],
-  ['들어가는 순서',['Árpád fejedelem útja 7로 갑니다.','선착순입니다. 안이 차면 기다립니다.','매표소에서 표 2장을 사고 입장 시계를 받습니다. 잃어버리면 5,000 Ft(약 13프랑)입니다.','오래 기다려야 하면 바로 옆 루카치로 갑니다. 26일은 10:00에 엽니다.']],
+  ['언제 들어가나',['26일 6:00~12:00 또는 15:00~21:00입니다. 12:00~15:00에는 닫습니다.','표는 20:00까지 팝니다. 탕에서는 20:40까지 나옵니다.','표 한 장으로 3시간입니다. 저녁에 3시간을 다 쓰려면 17:40까지 들어갑니다.','3시간을 넘기면 1분에 40 Ft씩 더 냅니다.']],
+  ['들어가는 순서',['Árpád fejedelem útja 7로 갑니다.','선착순입니다. 안이 차면 기다립니다.','매표소에서 표 2장을 사고 입장 시계를 받습니다. 잃어버리면 5,000 Ft(약 13프랑)입니다.','오래 기다려야 하면 바로 옆 루카치가 있습니다. 26일은 19:00에 닫습니다.']],
   ['챙길 것',['수영복: 꼭 입습니다. 남녀가 함께 씁니다.','슬리퍼: 꼭 신습니다. 일회용은 1,900 Ft(약 5프랑)입니다.','수건: 일회용은 1,100 Ft(약 3프랑)입니다.','목욕 가운: 가져갑니다. 공식 안내에 가운 규정은 없습니다.','현금: 금고를 쓰면 보증금 1,000 Ft를 냅니다.']]
  ]};
 function bath5(p){var b=BA5[p.id];return b?'<section class="st5 ba5 glass">'+b.map(function(x,i){var t=i===2?'ol':'ul';return '<h3>'+x[0]+'</h3><'+t+'>'+x[1].map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</'+t+'>'}).join('')+'</section>':''}
