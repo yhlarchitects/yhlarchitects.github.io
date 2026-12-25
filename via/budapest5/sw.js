@@ -1,8 +1,8 @@
 /* VIA budapest: 연결 없이 열리게 하는 서비스 워커. 범위는 /via/budapest/ 뿐이다. 한국어 index.html, 영어 en.html */
-const V='bp5j',SHELL=V+'-shell',IMG='bpv-1-img',FONT='bpv-1-font',TILE='bpv-1-tile',TILE_MAX=600;
+const V='bp5k',SHELL=V+'-shell',IMG='bpv-1-img',FONT='bpv-1-font',TILE='bpv-1-tile',TILE_MAX=600;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll([new Request('./',{cache:'reload'}),new Request('en.html',{cache:'reload'})].concat(APPF.map(f=>new Request(f,{cache:'reload'}))))).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^bp1t-/.test(k)).map(k=>caches.delete(k)));await self.clients.claim()})())});
-async function gone(){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('bp5j-')).map(k=>caches.delete(k)));await self.registration.unregister()}
+async function gone(){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('bp5k-')).map(k=>caches.delete(k)));await self.registration.unregister()}
 /* 화면: 연결이 되면 늘 새 판, 4초 안에 답이 없거나 끊겼으면 기기에 둔 판 */
 async function page(req,key){key=key||'./';const c=await caches.open(SHELL);
   try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);const r=await fetch(req,{signal:ctl.signal});clearTimeout(to);
