@@ -246,7 +246,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -1050,7 +1050,7 @@ html.disc.dv-c body:has(#tripB) .dbar>button{width:46px!important;height:46px!im
 .dc-l,.dc-b{position:absolute;left:50%;top:24px;will-change:transform}.dc-l{color:var(--v-tx)}html.dv5 #dayD .dc-l{font-size:12.5px}html.dv5:lang(en) #dayD .dc-l{font-size:11px}
 .dc-b{width:78px;height:38px;margin:-19px 0 0 -39px;border-radius:99px;display:grid;place-items:center}html.dv5 #dayD .dc-b b{font-size:14.5px;font-weight:500}
 
-/* D 유리 바퀴(기본): 카드와 같은 유리, 전환 알약과 같은 파란 렌즈 */
+/* D 유리 바퀴(기본): 카드와 같은 유리, 렌즈 없음 */
 html.disc.dv-d body:has(#tripB) .dock>.dbar{height:76px}
 html.disc.dv-d .dbar>#dayD.dial{inset:0 62px;touch-action:none}
 html.dv-d #dayD .dk{top:-14px;left:-40px;right:-40px;height:calc(var(--dkh) + 14px);transform-origin:50% 104px!important;-webkit-mask:none!important;mask:none!important}
@@ -1059,18 +1059,12 @@ html.dv-d #dayD .dk{top:-14px;left:-40px;right:-40px;height:calc(var(--dkh) + 14
 .wd-c{position:absolute;left:50%;top:50%;width:0;height:0}
 .wd-k{position:absolute;left:-1.25px;top:-5.5px;width:2.5px;height:11px;border-radius:2px;background:var(--v-soft);will-change:transform}.wd-k.hot{background:var(--v-ink)}
 .wd-l{position:absolute;left:0;top:0;color:var(--v-tx);will-change:transform}
-.wd-p{position:absolute;left:50%;top:43px;width:78px;height:34px;translate:-50% -50%;border-radius:99px;overflow:hidden;transition:width .3s cubic-bezier(.22,1,.36,1),--lc .4s;--lc:#b06bd8;
-  background:linear-gradient(180deg,var(--l1),var(--l2) 34%,var(--l3) 78%,var(--l2));box-shadow:0 0 0 .75px var(--l0),0 1px 0 .75px var(--l4),0 3px 6px -1px rgba(0,0,0,.2),0 9px 16px -5px rgba(0,0,0,.16)}
-.wd-p::before{content:"";position:absolute;inset:3px;border-radius:99px;background:linear-gradient(180deg,var(--l5),var(--l6));box-shadow:0 -.6px 0 var(--l4),0 .6px 1px var(--l4)}
-.wd-p::after{content:"";position:absolute;inset:0;border-radius:99px;background:radial-gradient(30% 11% at 50% 7%,color-mix(in srgb,var(--lc) 62%,transparent),transparent),radial-gradient(44% 62% at 50% 0,color-mix(in srgb,var(--lc) 30%,transparent),transparent);pointer-events:none}
-.wd-p .wd-c{z-index:1}
-@property --lc{syntax:'<color>';inherits:true;initial-value:#b06bd8}
-html.dv5{--l0:rgba(0,0,0,.17);--l1:#bcbcbc;--l2:#cfcfcf;--l3:#e0e0e0;--l4:rgba(255,255,255,.72);--l5:#dbdbdb;--l6:#cdcdcd}
-html.dv5[data-theme=dark]{--l0:rgba(0,0,0,.5);--l1:#1a1310;--l2:#3a2f29;--l3:#54473e;--l4:rgba(255,240,222,.2);--l5:#443832;--l6:#352b26}
-html.dv5[data-theme=cobalt]{--l0:rgba(4,10,50,.5);--l1:#14205f;--l2:#2c3f9c;--l3:#4a5fc4;--l4:rgba(214,222,255,.3);--l5:#3549ac;--l6:#293b94}
-html.dv5[data-theme=pink]{--l0:rgba(90,20,45,.22);--l1:#cf93a6;--l2:#e2aabb;--l3:#f3c9d5;--l4:rgba(255,246,249,.75);--l5:#eebccb;--l6:#e0a9ba}
+.wd-p{position:absolute;left:50%;top:43px;width:78px;height:34px;translate:-50% -50%;border-radius:99px}
+html.dv5{--l4:rgba(255,255,255,.72);}
+html.dv5[data-theme=dark]{--l4:rgba(255,240,222,.2);}
+html.dv5[data-theme=cobalt]{--l4:rgba(214,222,255,.3);}
+html.dv5[data-theme=pink]{--l4:rgba(255,246,249,.75);}
 .wd-p .wd-c{top:130px}html.dv5 #dayD .wd-l{font-size:12px}html.dv5 #dayD .wd-p .wd-l{font-size:13px;font-weight:500;color:var(--v-ink)}
-.wd-r{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:1.5px solid var(--l4);opacity:0}
 html.dv-d #bRead{left:14px;top:20px}html.dv-d #bNote{right:14px;top:20px}
 html.dv-d #dayD:focus-visible .wd-p{outline:2px solid #1f86ff;outline-offset:2px}
 
@@ -1081,7 +1075,7 @@ html.dv-d #dayD:focus-visible .wd-p{outline:2px solid #1f86ff;outline-offset:2px
 body:has(#rflow.on) #wx,html:is(.mapfull,.calfull) #wx{opacity:0}
 #wxS{grid-template-columns:1fr 1fr}#wxS .th{width:calc((100% - 8px)/2)}#wxS[data-cur=off] .th{transform:translateX(100%)}.wxc{display:block;font-size:11px;color:var(--soft);margin:2px 0 0 4px}
 
-/* 긴 여행: 좁은 렌즈, 날짜판을 여는 점 */
+/* 긴 여행: 좁은 가운데 칸, 날짜판을 여는 점 */
 .lg5 .wd-p{width:66px}.wd-h{position:absolute;left:50%;top:73px;width:22px;height:10px;margin-left:-11px;fill:none;stroke:var(--v-soft);stroke-width:2.6;stroke-linecap:round}.bdon .wd-h{stroke:#1f86ff}
 html.disc.lg5.dv-d .dbar>#dayD.dial{inset:0 62px -18px}
 #stage{transition:scale .45s cubic-bezier(.22,1,.36,1),opacity .22s!important}.fast5 #stage{opacity:.16!important}.bdon #stage{opacity:0!important;pointer-events:none}
@@ -1094,9 +1088,9 @@ html.disc.lg5.dv-d .dbar>#dayD.dial{inset:0 62px -18px}
 /* 달력 칸 수와 넘기기 */
 .cal-row,.cal-cols{grid-template-columns:42px repeat(var(--cn,4),minmax(0,1fr))!important}
 #calNav{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 0 8px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}#calNav[hidden]{display:none}#calNav button{width:44px;height:36px;border-radius:99px;font-size:20px;line-height:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}#calNav button:disabled{opacity:.3}#calNav span{min-width:104px;text-align:center}
-/* 설정이 열릴 때: 다이얼은 제자리에서 옅어지고 돋보기만 떠오른다(--lf 0→1) */
+/* 설정이 열릴 때: 다이얼은 제자리에서 옅어진다(--lf 0→1) */
 html.dv-d #dayD .dk{transform:none!important;opacity:1!important}
-.wd-p{transform:translateY(calc(var(--lf,0)*-9px)) scale(calc(1 + var(--lf,0)*.16))}.wd-g,.wd>.wd-c{opacity:calc(1 - var(--lf,0)*.6)}
+.wd-g,.wd>.wd-c,.wd-p{opacity:calc(1 - var(--lf,0)*.6)}
 /* 날짜 창 */
 html.disc.dv5 .dsub .dw-win.n{width:35px!important;height:25px!important;border-radius:11px!important;background:linear-gradient(180deg,var(--n1),var(--n2) 38%)!important;box-shadow:inset 0 0 0 .6px var(--n3),inset 0 1.2px 1px -.2px var(--n4),inset 0 4px 5px -2px var(--n3),0 .8px 0 var(--l4)!important}
 html.disc.dv5 .dsub .dw-win.n .dw-it{font-size:15.5px!important}
@@ -1104,3 +1098,22 @@ html.dv5{--n1:#c9c9c9;--n2:#d9d9d9;--n3:rgba(0,0,0,.17);--n4:rgba(0,0,0,.42)}
 html.dv5[data-theme=dark]{--n1:#0b0706;--n2:#191210;--n3:rgba(0,0,0,.5);--n4:rgba(0,0,0,.8)}
 html.dv5[data-theme=cobalt]{--n1:#0b1448;--n2:#121e60;--n3:rgba(0,0,30,.4);--n4:rgba(0,0,30,.65)}
 html.dv5[data-theme=pink]{--n1:#d59cae;--n2:#e6b2c1;--n3:rgba(90,20,45,.2);--n4:rgba(90,20,45,.45)}
+
+
+/* ===== 책 읽기: 본문 글꼴과 글자 크기 다이얼 ===== */
+@font-face{font-family:NMJ;src:url(pc/nmR.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NMJ;src:url(pc/nmB.woff2) format("woff2");font-weight:700;font-display:swap}
+.pb-pg{font-family:EBG,NMJ,Garamond,"AppleMyungjo",serif}
+.pb-col{line-height:1.74;letter-spacing:0}html:lang(en) .pb-col{line-height:1.44}
+.pb-hd h2{font-weight:700;letter-spacing:0;line-height:1.3}html:lang(en) .pb-hd h2{font-weight:600;line-height:1.16}
+.pb-hd small,.pb-see b{font-weight:400;font-size:.82em}.pb-col h3{font-weight:700}html:lang(en) .pb-col h3{font-weight:600;font-size:1.12em}
+.pb-fo{font-size:13px;font-weight:400}
+/* 닫기 단추는 화면에 없다. 빈 곳을 누르면 돌아간다. 화면 읽기 프로그램에만 남긴다 */
+#rflow .rf-hd h2{pointer-events:none}
+#rflow .rf-x,.pb-top{position:absolute!important;left:0!important;top:0!important;bottom:auto!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0;pointer-events:none!important}
+#fzD{position:absolute;z-index:9;left:var(--fzx);top:var(--fzy);width:var(--fzw);height:30px;touch-action:none;cursor:grab;outline:none;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rflow.rd-full #fzD{opacity:1;visibility:visible;transition:opacity .3s,visibility 0s}
+#fzD::before{content:"";position:absolute;inset:-9px -8px -7px -12px}
+.fz-w{position:absolute;inset:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 34%,#000 66%,transparent);mask:linear-gradient(90deg,transparent,#000 34%,#000 66%,transparent)}
+.fz-w i{position:absolute;left:50%;top:8px;height:14px;width:1px;margin-left:-.5px;background:var(--ink);opacity:.62;will-change:transform}
+#fzD:focus-visible .fz-w{outline:2px solid #1f86ff;outline-offset:2px}
