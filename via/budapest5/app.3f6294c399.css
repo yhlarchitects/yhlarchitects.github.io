@@ -1131,3 +1131,4 @@ html.dv5[data-theme=pink]{--n1:#d59cae;--n2:#e6b2c1;--n3:rgba(90,20,45,.2);--n4:
 .st5 .stl5{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;color:var(--ink);text-underline-offset:3px}
 .gh5 a{color:var(--ink);font-weight:650;text-underline-offset:3px}
 .m-strip{flex-wrap:wrap;row-gap:8px}.m-strip .m-t{flex:1 1 150px}.m-strip a.m-go{flex:1 1 40%;justify-content:center}
+#mapFull .m-attr,.m-attr{margin-bottom:42px}
