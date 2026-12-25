@@ -550,6 +550,28 @@ function nb5(s){return esc(s).replace(/\d+(?:,\d{3})+/g,'<span style="white-spac
 /* 홈 화면 앱: 켜진 뒤 화면 높이가 늘어나면 다시 맞춘다 */
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){var ih5=innerHeight;[120,500,1400,3000].forEach(function(t){setTimeout(function(){if(innerHeight!==ih5){ih5=innerHeight;dispatchEvent(new Event('resize'))}},t)})}
 
+/* 길 찾기: 구글 지도 대신 BudapestGO. go.bkk.hu/mobile-redirect/ 는 아이폰에서 BudapestGO 앱이 가로채 연다(목적지를 넘기는 공개 형식은 없어 이름을 복사해 둔다). 웹 화면은 목적지까지 채워 연다 */
+var GN5={stay:'Oktogon',airport:'Liszt Ferenc Airport 2'},MK5='bp5-stay-memo';
+function memo5(){try{return localStorage.getItem(MK5)||''}catch(_){return ''}}
+function goName5(p){if(p.id==='stay'){var m=/^\s*(?:주소|address)\s*[:：]\s*(.+)$/im.exec(memo5());if(m)return m[1].trim()}return GN5[p.id]||p.name}
+function goA5(p,cl,t){return '<a class="'+cl+' bgo" data-g="'+esc(p.id)+'" href="https://go.bkk.hu/mobile-redirect/via" target="_blank" rel="noopener">'+t+'</a>'}
+function goBtns5(p){if(!p.lat||!p.lng)return '';
+  return goA5(p,'pri go','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5l17-7.5-7.5 17-2.2-7.3z"/></svg>BudapestGO')+
+  '<a class="glass bgw" href="https://go.bkk.hu/?toName='+encodeURIComponent(GN5[p.id]||p.name)+'&toCoord='+p.lat+','+p.lng+'" target="_blank" rel="noopener">'+(EN5?'Route on the web':'웹에서 경로')+'</a>'}
+function goHint5(p){return p.lat&&p.lng?'<p class="gh5">'+(EN5?'BudapestGO copies the destination and opens the app. Paste it into the search box.':'BudapestGO를 누르면 목적지를 복사하고 앱을 엽니다. 앱 검색창에 붙여 넣으십시오.')+'</p>':''}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.bgo');if(!a)return;var p=P[a.dataset.g];if(!p)return;var n=goName5(p);
+  try{navigator.clipboard.writeText(n).catch(function(){})}catch(_){}
+  toast(EN5?'Copied: '+n:'복사했습니다: '+n)},true);
+/* 숙소: 들어가고 나오는 순서. 이 앱은 누구나 볼 수 있으므로 주소·문 번호는 싣지 않고 이 폰에만 적어 둔다 */
+function stay5(p){if(p.id!=='stay')return '';
+  var I=EN5?['Finish the pre-check-in form.','Message the host about 30 minutes before you arrive.','Three doors, each with its own code: building, shared hallway, your room.']:['사전 체크인 양식을 냅니다.','도착 30분 전에 호스트에게 메시지를 보냅니다.','문은 세 개이고 번호가 다 다릅니다. 건물 문, 공용 문, 방문 순서입니다.'],
+  G=EN5?['Lift the door handle up to lock the door.','Check that it is locked before you leave.']:['문손잡이를 위로 들어 올려야 잠깁니다.','잠겼는지 확인하고 나섭니다.'],
+  X=EN5?['Out by 10:00 on Dec 28.','Turn off the lights, heating or air conditioning, and cooker.','Close the windows.','Rubbish in the indoor bins, used dishes in the sink. No other cleaning.','Lock the door. Return any keys as instructed.','If you leave early, message the host.']:['28일 10:00까지 나옵니다.','조명, 난방·에어컨, 조리기를 끕니다.','창문을 닫습니다.','쓰레기는 실내 쓰레기통에, 쓴 그릇은 싱크대에 둡니다. 다른 청소는 하지 않아도 됩니다.','문을 잠급니다. 받은 열쇠가 있으면 안내대로 돌려줍니다.','일찍 나가면 호스트에게 메시지를 보냅니다.'],
+  L=function(t,a){return '<h3>'+t+'</h3><ol>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'};
+  return '<section class="st5 glass">'+L(EN5?'Check in':'체크인',I)+'<label for="stm5">'+(EN5?'Address and door codes':'주소와 문 번호')+'</label><textarea id="stm5" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(EN5?'Paste them here. Saved only on this phone.':'여기에 붙여 넣으십시오. 이 폰에만 저장됩니다.')+'">'+esc(memo5())+'</textarea>'+
+    '<a class="stl5" href="https://www.airbnb.com/guest/messages" target="_blank" rel="noopener">'+(EN5?'Open Airbnb messages':'에어비앤비 메시지 열기')+'</a>'+L(EN5?'Going out':'외출할 때',G)+L(EN5?'Check out':'체크아웃',X)+'</section>'}
+document.addEventListener('input',function(e){if(e.target.id!=='stm5')return;try{if(e.target.value)localStorage.setItem(MK5,e.target.value);else localStorage.removeItem(MK5)}catch(_){toast(EN5?'Could not save on this phone':'이 폰에 저장하지 못했습니다')}});
+
 var cards=[],JIT=[],SLOT=92,cur=-1;
 /* 덱 원판 회전 */
 var SPIN={on:0,ph:0,k:0,dir:1,TH:36,run:null,e:spr(1.15)},SEGI=0;
@@ -770,11 +792,11 @@ function placeBlock(p){if(!p)return '';var kv='';
   if(p.area)kv+='<div><dt>Area</dt><dd>'+esc(p.area)+'</dd></div>';
   if(p.look)kv+='<div><dt>Look for</dt><dd>'+esc(p.look)+'</dd></div>';
   if(p.ask)kv+='<div><dt>Ask</dt><dd>'+esc(p.ask)+'</dd></div>';
-  var s=(kv?'<dl class="kv glass">'+kv+'</dl>':'')+(p.desc?'<p class="body">'+esc(p.desc)+'</p>':'');
+  var s=stay5(p)+(kv?'<dl class="kv glass">'+kv+'</dl>':'')+(p.desc?'<p class="body">'+esc(p.desc)+'</p>':'');
   var pd=placeDay(p.id),mn=isMine(p.id);
   s+='<div class="lbl">Day in '+esc(T().name)+'</div><div class="seg2 dsel" data-p="'+esc(p.id)+'">'+[{id:'',t:'No date'}].concat(dselL(pd)).map(function(o){return '<button class="glass" data-d="'+o.id+'" aria-pressed="'+(mn&&pd===o.id)+'">'+o.t+'</button>'}).join('')+'</div>';
-  s+='<div class="acts">'+(p.lat&&p.lng?'<a class="pri go" href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'&travelmode=transit" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5l17-7.5-7.5 17-2.2-7.3z"/></svg>Directions</a>':'')+(p.gm?'<a class="glass" href="'+esc(p.gm)+'" target="_blank" rel="noopener">Map</a>':'')+'<button class="glass pkb'+(mn?' on':'')+'" data-p="'+esc(p.id)+'" aria-pressed="'+mn+'" aria-label="'+(mn?'Saved to trip, tap to remove':'Add to trip')+'">'+(mn?'Saved ✓':'Save +')+'</button>'+
-    (p.src||[]).map(function(r){return '<a class="glass" href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a>'}).join('')+'</div>';
+  s+='<div class="acts">'+goBtns5(p)+'<button class="glass pkb'+(mn?' on':'')+'" data-p="'+esc(p.id)+'" aria-pressed="'+mn+'" aria-label="'+(mn?'Saved to trip, tap to remove':'Add to trip')+'">'+(mn?'Saved ✓':'Save +')+'</button>'+
+    (p.src||[]).map(function(r){return '<a class="glass" href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a>'}).join('')+'</div>'+goHint5(p);
   return s}
 function quoteHTML(){return '<div class="qbig"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p><cite>- '+esc(QT.a)+' (<i lang="hu">'+esc(QT.w)+'</i>, '+esc(QT.y)+')</cite></div>'}
 function refreshQuoteCard(){var i=deck.findIndex(function(x){return x.k==='quote'});if(i<0)return;cards[i].querySelector('.sc5').innerHTML=sceneHTML(deck[i]);cards[i].querySelector('.ph').className='ph big all'}
@@ -1056,7 +1078,7 @@ function select(k,anim){var o=M.pins[k];
   if(!o){M.sel=-1;mS.innerHTML='<span class="m-empty">Nothing to pin on the map for this day</span>';draw();return}
   M.sel=k;var p=o.p;
   mS.innerHTML='<span class="m-n" style="--c:'+(COL[p.cat]||'#ccc')+'">'+o.n+'</span><span class="m-t"><b>'+esc(p.ko)+'</b><small>'+(o.t?esc(o.t)+' · ':'')+esc(p.name)+'</small></span>'+
-    '<button class="m-go" id="mCard">Card</button>'+(p.gm?'<a class="m-go pri" href="'+esc(p.gm)+'" target="_blank" rel="noopener">Directions</a>':'');
+    '<button class="m-go" id="mCard">Card</button>'+goA5(p,'m-go pri','BudapestGO');
   $('#mCard').onclick=function(){goFull(o.i,false);setTimeout(function(){flipTo(0)},30)};
   if(anim)panTo(o.x,o.y+18/(256*Math.pow(2,M.z)));else draw()}
 function anim(dur,fn,done){cancelAnimationFrame(M.pan);var t0=performance.now();
