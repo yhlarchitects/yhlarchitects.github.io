@@ -646,7 +646,7 @@ function size(){
   if(W&&n&&n.tagName==='INPUT'&&stage.contains(n)){V5.rz=1;return}
   var hb=$('header').getBoundingClientRect().bottom,db=vh-$('.dock').getBoundingClientRect().top,avail=vh-hb-db,w5=vw>vh&&avail<430;root.classList.toggle('w5',w5);
   if(w5){H=Math.round(avail-14);W=Math.min(Math.round(vw*.8),Math.round(H*2.5),760);V5.u=Math.min(1.1,W/640,H/262)}
-  else{H=Math.round(Math.min(avail-30,760));W=Math.round(Math.min(vw-26,H*.72,460));V5.u=Math.min(W/360,H/566)}
+  else{H=Math.round(Math.min(avail-30,760));W=Math.round(Math.min(vw-20,460));V5.u=Math.min(W/360,H/566)}
   CY=hb+(avail-(w5?0:16))/2;SLOT=Math.round(Math.max(120,H*.36));
   root.style.setProperty('--W',W+'px');root.style.setProperty('--H',H+'px');root.style.setProperty('--cy',CY+'px');root.style.setProperty('--slot',SLOT+'px');root.style.setProperty('--u',V5.u.toFixed(4));root.style.setProperty('--uc',(V5.u*(w5?1:1.17)).toFixed(4));root.style.setProperty('--uf',(V5.u*(w5?1:1.06)).toFixed(4));
   var sp=2*CY-vh;sc.style.scrollPaddingTop=Math.max(0,sp)+'px';sc.style.scrollPaddingBottom=Math.max(0,-sp)+'px';
@@ -911,7 +911,7 @@ function listOpen(){SHTOP=1;var nw5=curFull();var h='<h2>'+(mode==='place'?'Plac
     var t=x.k==='item'?esc(x.it.t):(x.k==='place'?String(i+1).padStart(2,'0'):'');
     var n=x.k==='item'?esc(x.it.h||(x.p?x.p.ko:''))+(x.p?'<small>'+esc(x.p.name)+'</small>':''):(x.k==='place'?esc(x.p.ko)+'<small>'+esc(x.p.name)+(mode==='mine'?' · '+esc(x.tag):'')+'</small>':(x.k==='empty'?'<small>Nothing saved yet</small>':x.top.replace(/<[^>]+>/g,'')));
     var xb=x.k==='item'?'<span class="x" role="button" data-d="'+x.day+'" data-j="'+x.j+'" aria-label="Remove from this day">×</span>':(mode==='mine'&&x.p?'<span class="x" role="button" data-x="'+esc(x.p.id)+'" aria-label="Remove '+esc(x.p.ko)+'">×</span>':'');
-    h+='<button class="row'+(i===nw5?' now':'')+'" data-i="'+i+'"><span class="sw" style="--c:'+x.c+'"></span><span class="t">'+t+'</span><span class="n">'+n+'</span>'+xb+'</button>'});
+    h+='<button class="row'+(i===nw5?' now':'')+'" data-i="'+i+'"><span class="sw" style="--c:'+(TC5[x.cat]||x.c)+'"></span><span class="t">'+t+'</span><span class="n">'+n+'</span>'+xb+'</button>'});
   show(h);sin.querySelectorAll('.row').forEach(function(b){b.onclick=function(e){var x=e.target.closest('.x');
     if(x){e.stopPropagation();if(x.dataset.d)removeItem(x.dataset.d,+x.dataset.j);else removePlace(x.dataset.x);
       b.style.transition='opacity .3s,transform .4s var(--ease)';b.style.opacity='0';b.style.transform='translateX(-30px)';
@@ -1132,7 +1132,7 @@ function fit(){var L=M.pins;if(!L.length){M.x=nx(19.05);M.y=ny(47.5);M.z=13;retu
   M.z=Math.max(11,Math.min(16,zx,zy));var S=256*Math.pow(2,M.z);M.x=(a+b)/2;M.y=(c+d)/2+18/S}
 function mapSync(keep){if(!deck.length)return;var key=mode+cat+TR.cur+REV+(mode==='plan'?mapDay():'');
   if(key!==M.key){M.key=key;M.pins=mapPins();mapBox();fit();
-    mP.innerHTML=M.pins.map(function(o,k){return '<button class="m-pin" data-k="'+k+'" style="--c:'+(COL[o.p.cat]||'#ccc')+'" aria-label="'+esc(o.p.ko)+'">'+o.n+'</button>'}).join('');
+    mP.innerHTML=M.pins.map(function(o,k){return '<button class="m-pin" data-k="'+k+'" style="--c:'+(TC5[o.p.cat]||'#17a4ff')+'" aria-label="'+esc(o.p.ko)+'">'+o.n+'</button>'}).join('');
     var lab=mode==='place'?(cat==='all'?'Places · ':CAT[cat]+' · ')+M.pins.length:mode==='mine'?'My route · '+M.pins.length:dayOf(mapDay()).short+' · '+M.pins.length+(M.pins.length===1?' place':' places');$('#mLab').textContent=lab;keep=false}
   var k=-1,cf5=curFull();M.pins.forEach(function(o,j){if((o.i===cf5||(o.also||[]).indexOf(cf5)>=0)&&k<0)k=j});
   if(k>=0)select(k,!!keep);else if(!M.pins[M.sel]||!keep)select(0,false);else draw()}
@@ -1156,7 +1156,7 @@ var mraf=0;function mreq(){if(!mraf)mraf=requestAnimationFrame(function(){mraf=0
 function select(k,anim){var o=M.pins[k];
   if(!o){M.sel=-1;mS.innerHTML='<span class="m-empty">Nothing to pin on the map for this day</span>';draw();return}
   M.sel=k;var p=o.p;
-  mS.innerHTML='<span class="m-n" style="--c:'+(COL[p.cat]||'#ccc')+'">'+o.n+'</span><span class="m-t"><b>'+esc(p.ko)+'</b><small>'+(o.t?esc(o.t)+' · ':'')+esc(p.name)+'</small></span>'+
+  mS.innerHTML='<span class="m-n" style="--c:'+(TC5[p.cat]||'#17a4ff')+'">'+o.n+'</span><span class="m-t"><b>'+esc(p.ko)+'</b><small>'+(o.t?esc(o.t)+' · ':'')+esc(p.name)+'</small></span>'+
     '<div class="acts">'+goBtns5(p)+'<button class="glass" id="mCard">Card</button></div>';
   $('#mCard').onclick=function(){goFull(o.i,false);setTimeout(function(){flipTo(0)},30)};
   if(anim)panTo(o.x,o.y+18/(256*Math.pow(2,M.z)));else draw()}
@@ -1270,7 +1270,7 @@ function sortAll(){var t=T();DAYS.forEach(function(d){t.days[d.id]=sortDay(t.day
 var calEl=$('#cal'),cG=$('#calGrid'),cS=$('#calSc'),fan=$('#fan'),cScr=$('#calScrim'),CAL={on:false,ghost:null,tap:null};
 calEl.style.setProperty('--hr',HR+'px');
 function evName(it){var p=it.place&&P[it.place];return it.h||(p?p.ko:'Plan')}
-function evCol(it){var p=it.place&&P[it.place],c=p?p.cat:(it.k==='free'?'cafe':'move');return{c:COL[c]||'#ccc',dark:!!DARKC[c]}}
+function evCol(it){var p=it.place&&P[it.place],c=p?p.cat:(it.k==='free'?'cafe':'move');return{c:TC5[c]||'#17a4ff',dark:!!DARKC[c]}}
 function yOf(m){return (m-H0*60)/60*HR}
 function yC(m){return 'calc(var(--hr) * '+((m-H0*60)/60).toFixed(4)+')'}
 function calDraw(){var t=T(),tod=new Date(),todS=tod.getFullYear()+'-'+String(tod.getMonth()+1).padStart(2,'0')+'-'+String(tod.getDate()).padStart(2,'0');
@@ -1286,7 +1286,7 @@ function calDraw(){var t=T(),tod=new Date(),todS=tod.getFullYear()+'-'+String(to
       var s0=j>=0?tm(t.days[d.id][j].t):f.s,e0=s0+(f.e-f.s);if(j>=0)fj[j]=1;
       g+='<div class="ev fix" style="--c:'+f.c+';top:'+yC(s0)+';height:max(22px,calc(var(--hr) * '+((e0-s0)/60).toFixed(4)+' - 2px))">'+esc(f.h)+'<small>'+hm(s0)+'-'+hm(e0)+'</small></div>'});
     t.days[d.id].forEach(function(it,j){var m=tm(it.t);if(m<0||fj[j])return;var c=evCol(it),du=durOf(it);
-      g+='<div class="ev'+(c.dark?' dark':'')+'" style="--c:'+c.c+';top:'+yC(m)+';height:max(20px,calc(var(--hr) * '+(du/60).toFixed(4)+' - 2px))" data-d="'+d.id+'" data-j="'+j+'">'+esc(evName(it))+'<small>'+hm(m)+'-'+hm(m+du)+'</small><span class="rs" aria-hidden="true"></span></div>'});
+      var n5=Math.max(1,Math.floor((Math.max(20,HR*du/60-2)-6)/13));g+='<div class="ev'+(n5<3?' s5':'')+(c.dark?' dark':'')+'" style="--n:'+(n5<3?n5:n5-1)+';--c:'+c.c+';top:'+yC(m)+';height:max(20px,calc(var(--hr) * '+(du/60).toFixed(4)+' - 2px))" data-d="'+d.id+'" data-j="'+j+'"><span class="en5'+(n5<2?' o':'')+'">'+esc(evName(it))+'</span><small>'+hm(m)+'-'+hm(m+du)+'</small><span class="rs" aria-hidden="true"></span></div>'});
     if(DATE[d.id]===todS){var nm=tod.getHours()*60+tod.getMinutes();if(nm>=H0*60)g+='<div class="nowl" style="top:'+yC(nm)+'"></div>'}
     g+='</div>'});
   cG.innerHTML=g+'</div>';CAL.ghost=null}
@@ -1350,7 +1350,7 @@ function fanDraw(){var pool=T().pool,L=FAN.f==='pool'?pool.map(function(id){retu
   var ch=(pool.length?[{id:'pool',label:'Saved '+pool.length}]:[]).concat([{id:'all',label:'All'}]).concat(D.categories);
   fan.innerHTML='<h3>'+esc(dayOf(FAN.d).short)+' · '+hm(FAN.m)+'</h3><p class="hu">Tap a card to add it. You can drag it afterwards.</p>'+
     '<div class="fan-ch">'+ch.map(function(c){return '<button class="glass" data-f="'+c.id+'" aria-pressed="'+(c.id===FAN.f)+'">'+esc(c.label)+'</button>'}).join('')+'</div>'+
-    '<div class="fan-row">'+L.map(function(p){var on=isMine(p.id);return '<button class="mc'+(DARKC[p.cat]?' dark':'')+'" style="--c:'+(COL[p.cat]||'#ccc')+'" data-p="'+esc(p.id)+'"><span class="im">'+(p.photo?'<img src="'+IMG+esc(p.photo.f)+'" alt="" loading="lazy">':art(p.id,p.cat))+'</span>'+(on?'<i>✓</i>':'')+'<b>'+esc(p.ko)+'</b><span>'+esc(CAT[p.cat]||'')+' · '+esc(p.area||'')+'</span></button>'}).join('')+'</div>'+
+    '<div class="fan-row">'+L.map(function(p){var on=isMine(p.id);return '<button class="mc'+(DARKC[p.cat]?' dark':'')+'" style="--c:'+(TC5[p.cat]||'#17a4ff')+'" data-p="'+esc(p.id)+'"><span class="im">'+(p.photo?'<img src="'+IMG+esc(p.photo.f)+'" alt="" loading="lazy">':art(p.id,p.cat))+'</span>'+(on?'<i>✓</i>':'')+'<b>'+esc(p.ko)+'</b><span>'+esc(CAT[p.cat]||'')+' · '+esc(p.area||'')+'</span></button>'}).join('')+'</div>'+
     '<div class="fan-free"><input id="fanT" maxlength="40" enterkeyhint="done" aria-label="Write your own" placeholder="Write your own · e.g. café with a book" value="'+esc(FAN.draft||'')+'"><select id="fanDu" aria-label="Length">'+[[30,'30 min'],[60,'1 h'],[90,'1.5 h'],[120,'2 h'],[180,'3 h']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(FAN.du||60)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><button id="fanW">Add</button></div>'+
     '<div class="acts"><button class="glass" id="fanX">Close</button></div>';
   fan.querySelectorAll('.fan-ch button').forEach(function(b){b.onclick=function(){FAN.f=b.dataset.f;fanDraw();fanDeal()}});

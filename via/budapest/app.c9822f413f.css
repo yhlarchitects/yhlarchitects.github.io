@@ -1143,3 +1143,77 @@ html.dv5 #mapF{--edge:var(--v-bg)}
 html.dv5.mapfull #toast{translate:0 -48px}
 html.dv5:lang(en) #mapF .m-strip{padding-inline:14px}html.dv5:lang(en) #mapF .m-strip .acts{gap:6px}html.dv5:lang(en) #mapF .m-strip .acts :is(a,button){padding:0 12px}
 @media (max-width:380px){html.dv5 #mapF .m-strip{padding-inline:14px}html.dv5 #mapF .m-strip .acts{gap:6px}html.dv5 #mapF .m-strip .acts :is(a,button){padding:0 12px}}
+/* ===== 한 벌로: 알림·지도·달력·시트·단추가 모두 본 화면의 재질을 쓴다 =====
+   바탕 단추 = 근처 알약, 켜진 단추 = 일정의 파란 알약, 판 = 일정 카드, 색 = 카드의 번호 꼬리표. 글꼴은 Pretendard 하나 */
+:root{--vf:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;--font:var(--vf);
+  --u-pill:inset 0 0 11px 2px var(--v-rim),0 0 3px var(--v-rim2);
+  --u-card:inset 0 0 0 .75px var(--c-ln),inset 0 0 17px 1px var(--c-hz),0 8px 20px -9px var(--c-sh);
+  --u-blue:radial-gradient(62% 105% at 50% 46%,#1f86ff 0,#2b98ff 46%,#4fb7fe 82%,#6ccaff 100%);--u-bsh:inset 0 0 9px 1.5px rgba(120,208,255,.72);
+  --u-tag:inset 0 0 8px 1px rgba(255,255,255,.34)}
+html.dv5 :is(body,button,input,select,textarea,#wx,.dk-lb,#cal,.sheet,.fan,#toast,#pk){font-family:var(--vf)}
+html.dv5 .dial .dl-it,html.dv5 #seg .dw-it{font-family:var(--vf)!important}
+html.dv5 .tg5{font:500 calc(12.5px*var(--k))/1 var(--vf);font-variant-numeric:tabular-nums}
+/* 카드 폭: 화면 양옆에 12px만 남긴다 */
+html:not(.w5) .v5 .ci{left:.5%;width:99%}html:not(.w5) .v5 .ci:not(.big){padding-inline:calc(29px*var(--u))}
+/* 단추 */
+html.dv5 :is(.sheet,.fan,.cal-hd,#calNav,.cal-trips) :is(button.glass,a.glass),html.dv5 .cal-trips button,html.dv5 #calNav button,html.dv5 #mapF .m-strip .acts :is(a,button),html.dv5 .offr button{
+  background:var(--v-in);border:0;color:var(--v-ink);font-weight:500;letter-spacing:-.01em;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--u-pill);transition:scale .22s}
+html.dv5 :is(.sheet,.fan,#cal,#mapF .acts) :is(button,a):active{scale:.965}
+html.dv5 :is(.sheet .acts .pri,.sheet .seg2 button[aria-pressed=true],.sheet .chips button[aria-pressed=true],.nt5 .nadd[aria-pressed=true],.sheet .pkb.on,.fan-ch button[aria-pressed=true],.fan .acts .pri,.fan-free button,.cal-trips button.on,#mapF .m-strip .acts .pri,#toast .tb,.sheet button.glass[aria-pressed=true]){
+  background:var(--u-blue)!important;color:#fff!important;border:0;font-weight:500;box-shadow:var(--u-bsh)!important}
+html.dv5 .trow .ta button.warn{background:#ff6a4d!important;color:#fff!important}
+/* 알림 */
+html.dv5 #toast,html.dv5 #pk{background:var(--c-in);border:0;color:var(--v-ink);font-weight:500;letter-spacing:-.01em;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--u-card)}
+html.dv5 #toast{font-size:13.5px;min-height:50px;border-radius:26px;padding:0 20px;gap:12px}
+html.dv5 #toast.ask{padding:0 9px 0 20px}
+html.dv5 #toast .tb{height:34px;min-width:42px;padding:0 14px;font-size:13px}
+html.dv5 #pk.arm{background:var(--u-blue);color:#fff;box-shadow:var(--u-bsh)}html.dv5 #pk.out.arm{background:#ff6a4d}
+html.dv5 #bNight{transition:scale .22s,opacity .25s!important}html.dv5:not(.w5) body:has(#toast.on) #bNight{opacity:0;pointer-events:none}
+/* 시트 */
+html.dv5 .scrim,html.dv5 .cal-scrim{background:color-mix(in srgb,var(--v-bg) 46%,transparent)}
+html.dv5 :is(.sheet,.fan){background:var(--v-bg);border:0;color:var(--v-ink);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:40px;box-shadow:inset 0 0 0 .75px var(--c-ln),inset 0 0 20px 3px var(--c-hz),0 18px 44px -16px var(--c-sh)}
+html.dv5 .sheet :is(.kv,.st5,.fl,.nt5,.see),html.dv5 .sheet .row.now{background:var(--c-in);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--u-card);border-radius:28px}
+html.dv5 .sheet .kv{padding:6px 18px}html.dv5 .sheet :is(.nt5,.st5){padding:18px 18px 16px}
+html.dv5 .sheet .row{padding:11px 10px}html.dv5 .sheet .row.now{border-radius:22px}
+html.dv5 .sheet .row .sw{width:26px;height:15px;border-radius:99px;box-shadow:var(--u-tag)}
+html.dv5 .sheet .row .t{font-weight:500}html.dv5 .sheet .row .x{color:var(--v-soft)}
+html.dv5 .sheet :is(.lbl,.grp,.kv dt){font-weight:500;color:var(--v-soft)}html.dv5 .sheet :is(.trow .tsel b,.ck b){font-weight:560}
+html.dv5 .sheet .hero{border-radius:32px;background:var(--c-in);box-shadow:var(--u-card)}
+html.dv5 .sheet .hero:has(>:is(svg,img.v7)){height:150px}html.dv5 .sheet .hero>:is(svg,img.v7){filter:grayscale(1) contrast(.6) brightness(1.15);mix-blend-mode:multiply;opacity:.5;animation:none}
+html:is([data-theme=dark],[data-theme=cobalt]).dv5 .sheet .hero>:is(svg,img.v7){mix-blend-mode:normal;opacity:.16}
+html.dv5 .nt5 .nh b{font-weight:560}html.dv5 .nt5 .nh span{font-weight:400}html.dv5 .nt5 .nh i{background:#5b6cf0;color:#fff;font-weight:500;box-shadow:var(--u-tag);padding:4px 11px}
+html.dv5 .sheet :is(textarea,input),html.dv5 .fan :is(input,select){background:var(--v-in);border:0;color:var(--v-ink);border-radius:22px;padding-inline:16px;box-shadow:inset 0 1px 3px var(--n3),0 0 3px var(--v-rim2)}
+html.dv5 .sheet .ck[aria-checked=true] i{background:#50b784;border-color:#50b784}html.dv5 .sheet .ck[aria-checked=true] i svg{stroke:#fff}
+/* 고르는 칸: 본 화면의 일정·근처와 같다 */
+html.dv5 .tsw{background:var(--v-in);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--u-pill)}
+html.dv5 .tsw .th{background:var(--u-blue);box-shadow:var(--u-bsh)}html.dv5 .tsw button{font-weight:500;color:var(--v-tx)}html.dv5 .tsw button[aria-pressed=true]{color:#fff}
+/* 달력 */
+html.dv5 .cal-dh{font-weight:400;color:var(--v-soft)}html.dv5 .cal-dh b{font-weight:560;color:var(--v-ink);margin-bottom:3px}
+html.dv5 .cal-dh.today,html.dv5 .cal-dh.today b{color:#ff3b30}
+html.dv5 .cal-dh.today b{width:42px;margin:0 auto 1px;border-radius:12px;padding:2px 0 3px;background:linear-gradient(180deg,var(--n1),var(--n2) 38%);box-shadow:inset 0 0 0 .6px var(--n3),inset 0 1.2px 1px -.2px var(--n4),inset 0 4px 5px -2px var(--n3),0 .8px 0 var(--l4)}
+html.dv5 :is(.ev,.chip-ev),html.dv5 :is(.ev,.chip-ev).dark{background:var(--c-in);color:var(--v-ink);font-weight:500;border-radius:12px;box-shadow:inset 0 0 0 .75px var(--c-ln),inset 0 0 8px 0 var(--c-hz),0 3px 8px -4px var(--c-sh)}
+html.dv5 .ev{padding:4px 4px 2px 7px;font-size:11px;letter-spacing:-.02em}
+html.dv5 .ev:not(.fix)::before,html.dv5 .chip-ev::before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:3.5px;border-radius:9px;background:var(--c)}
+html.dv5 .ev:not(.fix){padding-left:12px}html.dv5 .chip-ev{position:relative;padding-left:12px}
+.en5{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--n,9);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}.en5.o{display:block;white-space:nowrap;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 12px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 12px),transparent)}.ev.s5 small{display:none!important}
+html.dv5 .ev small{font-weight:400;color:var(--v-soft);opacity:1}
+html.dv5 .ev.fix{background:var(--u-blue);color:#fff;box-shadow:var(--u-bsh)}html.dv5 .ev.fix small{color:rgba(255,255,255,.85)}
+html.dv5 .cal-trips button{height:38px;padding:0 17px;font-size:13.5px}html.dv5 .cal-trips{padding-block:4px 12px;margin-top:-4px}
+html.dv5 :is(.cal-x,.cal-add){height:46px;font-weight:500}html.dv5 .cal-add{width:46px;font-weight:300}
+html.dv5 :is(.cal-free,.cal-fc,.cal-col){border-color:color-mix(in srgb,var(--v-ink) 7%,transparent)}
+html.dv5 .mc{color:var(--v-ink);background:var(--c-in);border-radius:24px;box-shadow:var(--u-card)}html.dv5 .mc.dark{color:var(--v-ink)}html.dv5 .mc b{font-weight:560;left:12px}html.dv5 .mc span:not(.im){left:12px}html.dv5 .mc .im{border-radius:18px;background:var(--v-in)}html.dv5 .mc .im>:is(svg,img.v7){filter:grayscale(1) contrast(.6) brightness(1.15);opacity:.5}html.dv5 .mc i{background:var(--u-blue)}
+html.dv5 .fan h3{font-weight:750;font-size:22px}
+/* 지도 */
+html.dv5 #mTiles img{filter:grayscale(1) contrast(.82) brightness(1.04)}
+html:is([data-theme=dark],[data-theme=cobalt]).dv5 #mTiles img{filter:invert(1) grayscale(1) brightness(.78) contrast(.86)}
+html.dv5 .m-pin{width:34px;height:25px;margin:-12.5px 0 0 -17px;border-radius:99px;background:var(--c);color:#fff;font:500 13px/1 var(--vf);box-shadow:var(--u-tag),0 0 0 1.5px rgba(255,255,255,.85),0 4px 10px -2px rgba(0,0,0,.35)}
+html.dv5 .m-pin.sel{background:var(--u-blue);box-shadow:var(--u-bsh),0 0 0 2.5px #fff,0 8px 18px -3px rgba(20,90,190,.55)}
+html.dv5 .m-n{width:auto;min-width:46px;height:27px;padding:0 13px;border-radius:99px;background:var(--c);color:#fff;font-weight:500;font-size:13.5px;box-shadow:var(--u-tag)}
+html.dv5 .m-t b{font-weight:560;font-size:17px}html.dv5 .m-t small{color:var(--v-soft);font-size:12.5px}
+html.dv5 #mapF :is(.m-lab,.m-btn){height:46px;padding:0 20px;font-weight:500;font-size:14px}
+html.dv5 #mapF .m-strip{border-radius:44px;padding:20px 22px 18px}
+html.dv5 #mapF .m-zoom button{width:46px;height:50px;color:var(--v-ink)}html.dv5 #mapF .m-zoom svg path{stroke-width:1.6}
+html.dv5 #mapF .m-attr{margin-bottom:76px;background:color-mix(in srgb,var(--v-bg) 78%,transparent);color:var(--v-tx)}
+/* 영어는 글이 길다: 줄을 넘기지 않게 */
+html.dv5:lang(en) .cal-hd h2,html.dv5:lang(en) .cal-name-in{font-size:30px;letter-spacing:-1px;line-height:1.3}
+html.dv5:lang(en) .trow .ta{gap:3px}html.dv5:lang(en) .trow .ta button{padding:0 8px;font-size:11.5px;letter-spacing:-.02em}html.dv5:lang(en) .trow .tsel b{font-size:15.5px;white-space:nowrap}
