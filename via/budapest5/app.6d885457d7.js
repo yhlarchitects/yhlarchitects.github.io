@@ -595,7 +595,12 @@ var BA5={'szechenyi-baths':EN5?[
  ]};
 function bath5(p){var b=BA5[p.id];return b?'<section class="st5 ba5 glass">'+b.map(function(x,i){var t=i===2?'ol':'ul';return '<h3>'+x[0]+'</h3><'+t+'>'+x[1].map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</'+t+'>'}).join('')+'</section>':''}
 /* 지도 핀: 장소로 등록하지 않고 직접 쓴 일정도 제목에 아래 말이 있으면 핀을 찍고 동선에 잇는다(좌표: OpenStreetMap). 고를 수 있는 일정과 이동 카드는 뺀다 */
-var SP5=[{re:/차오 사이공/,id:'sp-ciao',cat:'food',ko:EN5?"Ciao Saigon":"차오 사이공",name:"Ciao Saigon",lat:47.49516,lng:19.0665},
+var SP5=[{re:/라디오/,id:'sp-radio',cat:'cafe',ko:EN5?"Magyar Rádió, Bródy Sándor utca 5-7":"옛 라디오 방송국",name:"Magyar Rádió, Bródy Sándor utca 5-7",lat:47.49226,lng:19.06451},
+{re:/M4 푀밤/,id:'sp-m4fovam',cat:'cafe',ko:EN5?"Fővám tér":"M4 푀밤 광장 역",name:"Fővám tér",lat:47.48612,lng:19.05753},
+{re:/M4 겔레르트/,id:'sp-m4gellert',cat:'cafe',ko:EN5?"Szent Gellért tér":"M4 겔레르트 광장 역",name:"Szent Gellért tér",lat:47.48297,lng:19.05464},
+{re:/펄루하즈/,id:'sp-faluhaz',cat:'cafe',ko:EN5?"Faluház, Szőlő utca 66":"펄루하즈",name:"Faluház, Szőlő utca 66",lat:47.54156,lng:19.03724},
+{re:/박물관 철책/,id:'sp-muzeum',cat:'cafe',ko:EN5?"Magyar Nemzeti Múzeum":"국립박물관",name:"Magyar Nemzeti Múzeum",lat:47.4911,lng:19.0625},
+{re:/차오 사이공/,id:'sp-ciao',cat:'food',ko:EN5?"Ciao Saigon":"차오 사이공",name:"Ciao Saigon",lat:47.49516,lng:19.0665},
 {re:/베셸레니/,id:'sp-flood1',cat:'cafe',ko:EN5?"Ferenciek tere 9":"1838년 홍수 부조",name:"Ferenciek tere 9",lat:47.49318,lng:19.05647},
 {re:/홍수: 대리석/,id:'sp-flood2',cat:'cafe',ko:EN5?"Szerb utca":"1838년 홍수 지도",name:"Szerb utca",lat:47.48908,lng:19.05709},
 {re:/M4 두 역/,id:'sp-moricz',cat:'cafe',ko:EN5?"Móricz Zsigmond körtér":"M4 모리츠 광장역",name:"Móricz Zsigmond körtér",lat:47.47693,lng:19.0474},
