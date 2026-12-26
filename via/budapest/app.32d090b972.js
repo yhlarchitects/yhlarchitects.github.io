@@ -850,6 +850,33 @@ function placeBlock(p){if(!p)return '';var kv='';
   return s}
 function quoteHTML(){return '<div class="qbig"><q lang="hu">'+huLines(QT.hu)+'</q><p>'+esc(QT.ko)+'</p><cite>- '+esc(QT.a)+' (<i lang="hu">'+esc(QT.w)+'</i>, '+esc(QT.y)+')</cite></div>'}
 function refreshQuoteCard(){var i=deck.findIndex(function(x){return x.k==='quote'});if(i<0)return;cards[i].querySelector('.sc5').innerHTML=sceneHTML(deck[i]);cards[i].querySelector('.ph').className='ph big all'}
+/* 밤문화: 날마다 여는 곳을 모아 두고 그날 일정에 바로 넣고 뺀다. 넣은 것(ng)은 새 일정을 받아도 남는다 */
+var NTD='';
+function ntHas(d,id){return (T().days[d]||[]).some(function(it){return it.place===id})}
+/* 밤 일정을 넣으면 그날 「자기」 카드를 그 뒤로 미루고, 다 빼면 제자리로 */
+function ntBed(t,d){var L=t.days[d]||[],b=L.filter(function(it){return !it.place&&/(자기|bed|sleep)$/i.test(it.h||'')})[0];
+  if(b){var end=-1;L.forEach(function(it){if(it.ng&&it.t)end=Math.max(end,tm(it.t)+durOf(it)+30)});
+    if(b.ot==null)b.ot=b.t||'';if(end<0||end<=tm(b.ot)){if(b.ot)b.t=b.ot;delete b.ot}else if(end>=1440)delete b.t;else b.t=hm(end)}
+  t.days[d]=sortDay(L)}
+function ntKeep(o,n){DAYS.forEach(function(d){var c=0;((o.days||{})[d.id]||[]).forEach(function(it){if(it.ng&&P[it.place]&&!n.days[d.id].some(function(y){return y.place===it.place})){n.days[d.id].push(it);n.pool=n.pool.filter(function(q){return q!==it.place});c=1}});if(c)ntBed(n,d.id)})}
+function ntPut(d,id){var t=T(),q=P[id].nt[d],on=!ntHas(d,id);
+  if(on){t.pool=t.pool.filter(function(x){return x!==id});t.days[d].push({place:id,t:q.t,d:q.d,p:q.p,ng:1})}else t.days[d]=t.days[d].filter(function(it){return it.place!==id});
+  ntBed(t,d);saveTR();haptic(on?[10,40,14]:12);refresh();
+  toast(on?(EN5?'Added to '+dayOf(d).short+' at '+q.t:dayOf(d).short+' '+q.t+'에 넣었습니다'):(EN5?'Removed from '+dayOf(d).short:dayOf(d).short+' 일정에서 뺐습니다'))}
+function ntOpen(d,keep){var W=D.night;if(!W)return;var st=keep?sin.scrollTop:0,ds=Object.keys(W.ord);
+  if(!d||ds.indexOf(d)<0){var u=ddToday();d=ds.indexOf(NTD)>=0?NTD:ds.indexOf(u)>=0?u:ds[0]}NTD=d;
+  var h='<h2>'+(EN5?'Nightlife':'밤문화')+'</h2><div class="seg2" id="ntSeg">'+ds.map(function(k){return '<button class="glass" data-d="'+k+'" aria-pressed="'+(k===d)+'">'+esc(dayOf(k).short)+'</button>'}).join('')+'</div><p class="body" id="ntTip">'+esc((W.tip[d]||'').replace(/(\d):(\d)/g,'$1:\u2060$2'))+'</p>';
+  W.ord[d].forEach(function(id){var p=P[id],q=p&&p.nt&&p.nt[d];if(!q)return;var on=ntHas(d,id);
+    h+='<div class="nt5 glass'+(q.o?'':' off')+'" data-p="'+id+'"><div class="nh"><b>'+esc(p.ko)+'</b><span>'+esc(q.h)+'</span>'+(q.b?'<i>'+(EN5?'Pick':'추천')+'</i>':q.c?'<i>'+(EN5?'Late':'늦은 밤')+'</i>':'')+'</div><p>'+esc(q.w)+'</p><p class="ns">'+esc(p.area)+' · '+esc(q.s)+'</p><div class="acts">'+
+      (q.o||on?'<button class="glass nadd" aria-pressed="'+on+'">'+(on?(EN5?'Added ✓':'넣음 ✓'):(EN5?'Add ':'넣기 ')+esc(q.t||''))+'</button>':'')+
+      '<a class="glass" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent((p.gm.split('query=')[1]||'').replace(/\+/g,' '))+'&travelmode=transit" target="_blank" rel="noopener">'+(EN5?'Google Maps':'구글맵')+'</a><button class="glass nmore">'+(EN5?'Details':'자세히')+'</button></div></div>'});
+  show(h);sin.scrollTop=st;
+  sin.querySelectorAll('#ntSeg button').forEach(function(b){b.onclick=function(){ntOpen(b.dataset.d)}});
+  sin.querySelectorAll('.nt5').forEach(function(c){var id=c.dataset.p,a=c.querySelector('.nadd');if(a)a.onclick=function(){ntPut(d,id);ntOpen(d,true)};
+    c.querySelector('.nmore').onclick=function(){var p=P[id];openX({k:'place',p:p,id:p.id,cat:p.cat,c:COL[p.cat],img:img5(null,p)})}})}
+setTimeout(function(){var r=document.getElementById('bRead'),b=document.createElement('button');if(!D.night||!r||!r.parentNode)return;b.id='bNight';b.className=r.className;b.setAttribute('aria-label',EN5?'Nightlife':'밤문화');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15L12 13z"/><path d="M12 13v6.5M8 19.5h8M8 8.6h8"/></svg>';
+  b.addEventListener('click',function(){ntOpen()});r.parentNode.appendChild(b)},0);
 function openX(x){if(!x)return;var h='';stage.querySelectorAll('.ci.op').forEach(function(e){e.classList.remove('op')});var o5=curEl();if(o5&&o5.classList.contains('ci'))o5.classList.add('op');
   if(x.k==='item'){var p=x.p,d=dayOf(x.day);
     h=heroHTML(x)+credit(p,x.it)+'<h2>'+esc(x.it.h||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(x.it.p)+'</p>':'')+(p?placeBlock(p):goFree5(x))}
@@ -1459,7 +1486,7 @@ function cloudPull(){if(!window.fetch||DEMO)return;
     if(t&&SN_NAMES.indexOf(t.name)>=0&&t.name!==SNK.name){t.name=SNK.name;saveTR();mineLabel()}
     var again=!!t&&t.rev===j.rev&&drop<lost;
     if(t?(t.rev||0)>=j.rev&&!again:seen>=j.rev)return;
-    var nt=emptyTrip('cloud',t?t.name:SNK.name);nt.arch=t?!!t.arch:false;nt.rev=j.rev;nt.days=nd;nt.pool=pool;
+    var nt=emptyTrip('cloud',t?t.name:SNK.name);nt.arch=t?!!t.arch:false;nt.rev=j.rev;nt.days=nd;nt.pool=pool;if(t)ntKeep(t,nt);
     var at=t?TR.list.indexOf(t):-1;if(t)TR.list[at]=nt;else TR.list.unshift(nt);
     if(!saveTR()){if(t)TR.list[TR.list.indexOf(nt)]=t;else TR.list.splice(TR.list.indexOf(nt),1);return}
     try{localStorage.setItem('bp2-cloud-drop',j.rev+':'+drop)}catch(e){}
