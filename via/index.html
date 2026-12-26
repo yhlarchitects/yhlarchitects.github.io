@@ -73,7 +73,6 @@ var TRIPS=[
   {id:'sicily',name:'Sicily',from:'2026-12-30',to:'2027-01-03',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Palermo_Cathedral_Facade.jpg/960px-Palermo_Cathedral_Facade.jpg',c:'#b08a5a'}
 ];
 var Q=new URLSearchParams(location.search),FROM=Q.get('from')||'';
-if(FROM==='budapest3'){TRIPS.forEach(function(t){if(t.id==='budapest2')t.id='budapest3'})}
 var TODAY=new Date();TODAY.setHours(0,0,0,0);
 function md(s){var d=new Date(s+'T12:00:00');return (d.getMonth()+1)+'.'+d.getDate()}
 var $=function(s){return document.querySelector(s)},root=document.documentElement,stage=$('#stage'),sc=$('#scroller');
@@ -133,7 +132,7 @@ sc.addEventListener('click',function(e){if(!P)return;var moved=Math.abs(e.client
 sc.addEventListener('keydown',function(e){if(e.key==='Enter')open(cur)});
 /* 시작 위치: 앱에서 왔으면 그 도시, 아니면 다가오는 첫 여행 */
 size();
-var start=TRIPS.findIndex(function(t){return t.id===FROM||(FROM==='budapest3'&&t.id==='budapest3')});
+var start=TRIPS.findIndex(function(t){return t.id===FROM});
 if(start<0)start=Math.max(0,TRIPS.findIndex(function(t){return new Date(t.to+'T23:59:00')>=TODAY}));
 sc.scrollTop=start*SLOT;layout();
 /* 도착: 앱 화면이 줄어들어 카드 자리에 앉는다 */
