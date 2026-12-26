@@ -1,11 +1,11 @@
 (() => {
   'use strict';
   const films = VIDEO-CATALOG;
-  const filmOrder = ['yakushima', 'manhattan', 'nordhavn', 'amk-library'];
+  const filmOrder = ['yakushima', 'manhattan', 'nordhavn'];
   // Where the screen's crop is anchored for each film (CSS object-position).
   // A portrait phone shows one narrow column of a landscape film; name that column here.
   // Films without an entry stay centred.
-  const filmPosition = { 'amk-library': '35.9% 50%' };
+  const filmPosition = {};
   const positionOf = film => filmPosition[film.id] || '50% 50%';
   const anchorOf = element => (element.style.objectPosition || '50% 50%').split(/\s+/).map(part => parseFloat(part) / 100);
   const orderedFilms = [
