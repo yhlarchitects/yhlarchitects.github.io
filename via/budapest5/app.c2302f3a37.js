@@ -559,7 +559,7 @@ function goBtns5(p){if(!p.lat||!p.lng)return '';
   return goA5(p,'pri go','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5l17-7.5-7.5 17-2.2-7.3z"/></svg>BudapestGO')+
   '<a class="glass" href="https://www.google.com/maps/dir/?api=1&destination='+(p.id==='stay'?encodeURIComponent(goName5(p)+', Budapest'):p.lat+','+p.lng)+'&travelmode=transit" target="_blank" rel="noopener">'+(EN5?'Google Maps':'구글맵')+'</a>'}
 function goHint5(p){return p.lat&&p.lng?'<p class="gh5">'+(EN5?'BudapestGO copies the destination and opens the app. Paste it into the search box.':'BudapestGO를 누르면 목적지를 복사하고 앱을 엽니다. 앱 검색창에 붙여 넣으십시오.')+' <a href="https://go.bkk.hu/?toName='+encodeURIComponent(GN5[p.id]||p.name)+'&toCoord='+p.lat+','+p.lng+'" target="_blank" rel="noopener">'+(EN5?'Open the route on the web':'웹에서 경로 열기')+'</a></p>':''}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.bgo');if(!a)return;var p=P[a.dataset.g];if(!p)return;var n=goName5(p);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.bgo');if(!a)return;var p=P[a.dataset.g]||SP5.filter(function(x){return x.id===a.dataset.g})[0];if(!p)return;var n=goName5(p);
   try{navigator.clipboard.writeText(n).catch(function(){})}catch(_){}
   toast(EN5?'Copied: '+n:'복사했습니다: '+n)},true);
 /* 숙소: 들어가고 나오는 순서. 이 앱은 누구나 볼 수 있으므로 주소·문 번호는 싣지 않고 이 폰에만 적어 둔다 */
@@ -594,6 +594,25 @@ var BA5={'szechenyi-baths':EN5?[
   ['챙길 것',['수영복: 꼭 입습니다. 남녀가 함께 씁니다.','슬리퍼: 꼭 신습니다. 일회용은 1,900 Ft(약 5프랑)입니다.','수건: 일회용은 1,100 Ft(약 3프랑)입니다.','목욕 가운: 가져갑니다. 공식 안내에 가운 규정은 없습니다.','현금: 금고를 쓰면 보증금 1,000 Ft를 냅니다.']]
  ]};
 function bath5(p){var b=BA5[p.id];return b?'<section class="st5 ba5 glass">'+b.map(function(x,i){var t=i===2?'ol':'ul';return '<h3>'+x[0]+'</h3><'+t+'>'+x[1].map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</'+t+'>'}).join('')+'</section>':''}
+/* 지도 핀: 장소로 등록하지 않고 직접 쓴 일정도 제목에 아래 말이 있으면 핀을 찍고 동선에 잇는다(좌표: OpenStreetMap). 고를 수 있는 일정과 이동 카드는 뺀다 */
+var SP5=[{re:/차오 사이공/,id:'sp-ciao',cat:'food',ko:EN5?"Ciao Saigon":"차오 사이공",name:"Ciao Saigon",lat:47.49516,lng:19.0665},
+{re:/베셸레니/,id:'sp-flood1',cat:'cafe',ko:EN5?"Ferenciek tere 9":"1838년 홍수 부조",name:"Ferenciek tere 9",lat:47.49318,lng:19.05647},
+{re:/홍수: 대리석/,id:'sp-flood2',cat:'cafe',ko:EN5?"Szerb utca":"1838년 홍수 지도",name:"Szerb utca",lat:47.48908,lng:19.05709},
+{re:/M4 두 역/,id:'sp-moricz',cat:'cafe',ko:EN5?"Móricz Zsigmond körtér":"M4 모리츠 광장역",name:"Móricz Zsigmond körtér",lat:47.47693,lng:19.0474},
+{re:/치타델라/,id:'sp-citadella',cat:'cafe',ko:EN5?"Citadella":"치타델라",name:"Citadella",lat:47.48698,lng:19.04626},
+{re:/인터컨티넨탈|호텔/,id:'sp-hotel',cat:'cafe',ko:EN5?"InterContinental Budapest":"호텔",name:"InterContinental Budapest",lat:47.4973,lng:19.04785},
+{re:/노이만/,id:'sp-neumann',cat:'cafe',ko:EN5?"Bajcsy-Zsilinszky út 62":"폰 노이만 생가",name:"Bajcsy-Zsilinszky út 62",lat:47.50671,lng:19.05474},
+{re:/두 기념비/,id:'sp-szabadsag',cat:'cafe',ko:EN5?"Szabadság tér":"자유 광장",name:"Szabadság tér",lat:47.50313,lng:19.05031},
+{re:/지그몬디/,id:'sp-zsigmondy',cat:'cafe',ko:EN5?"Zsigmondy Vilmos":"지그몬디 흉상",name:"Zsigmondy Vilmos",lat:47.5173,lng:19.08327},
+{re:/라트 죄르지/,id:'sp-rath',cat:'cafe',ko:EN5?"Ráth György-villa":"라트 죄르지 빌라",name:"Ráth György-villa",lat:47.50899,lng:19.07404},
+{re:/뮈베스/,id:'sp-muvesz',cat:'cafe',ko:EN5?"Művész Kávéház, Andrássy út 29":"뮈베스 카페",name:"Művész Kávéház, Andrássy út 29",lat:47.5026,lng:19.05987},
+{re:/스파이시/,id:'sp-spicyfish',cat:'food',ko:EN5?"Spicy Fish, Király utca 17":"스파이시 피시",name:"Spicy Fish, Király utca 17",lat:47.49943,lng:19.05925},
+{re:/민터/,id:'sp-trefort',cat:'cafe',ko:EN5?"Trefort utca 8":"민터 김나지움",name:"Trefort utca 8",lat:47.49401,lng:19.06437},
+{re:/오페레타/,id:'sp-operett',cat:'cafe',ko:EN5?"Budapesti Operettszínház":"오페레타 극장",name:"Budapesti Operettszínház",lat:47.50419,lng:19.06056},
+{re:/멘자/,id:'sp-menza',cat:'food',ko:EN5?"Menza, Liszt Ferenc tér 2":"멘자",name:"Menza, Liszt Ferenc tér 2",lat:47.50408,lng:19.06254},
+{re:/리스트 박물관/,id:'sp-lisztmus',cat:'cafe',ko:EN5?"Liszt Ferenc Emlékmúzeum":"리스트 박물관",name:"Liszt Ferenc Emlékmúzeum",lat:47.50696,lng:19.06649}];
+SP5.forEach(function(p){p.gm='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' Budapest')});
+function spot5(it){if(!it||it.place)return null;var h=String(it.h||'');if(/고를 수 있음/.test(h))return null;return SP5.filter(function(x){return x.re.test(h)})[0]||null}
 
 var cards=[],JIT=[],SLOT=92,cur=-1;
 /* 덱 원판 회전 */
@@ -1068,7 +1087,7 @@ function grow(to,done){cancelAnimationFrame(F.g);var p0=F.p,t0=performance.now()
 function mapDay(){var x=deck[cur]||{};return !x.day||x.day==='pre'?'d25':x.day}
 function mapPins(){var L=[];
   if(mode!=='plan')FULL.forEach(function(d,i){if(d.p&&d.p.lat)L.push({i:i,p:d.p,n:i+1})});
-  else{var day=mapDay(),n=0;FULL.forEach(function(d,i){if(d.k==='item'&&d.day===day&&d.p&&d.p.lat){n++;L.push({i:i,p:d.p,n:n,t:d.it.t})}})}
+  else{var day=mapDay(),n=0;FULL.forEach(function(d,i){if(d.k!=='item'||d.day!==day)return;var p=d.p||spot5(d.it),z=L[L.length-1];if(!p||!p.lat)return;if(z&&z.p===p){z.also=(z.also||[]).concat(i);return}n++;L.push({i:i,p:p,n:n,t:d.it.t})})}
   L.forEach(function(o){o.x=nx(+o.p.lng);o.y=ny(+o.p.lat)});return L}
 function fit(){var L=M.pins;if(!L.length){M.x=nx(19.05);M.y=ny(47.5);M.z=13;return}
   var a=1,b=0,c=1,d=0;L.forEach(function(o){a=Math.min(a,o.x);b=Math.max(b,o.x);c=Math.min(c,o.y);d=Math.max(d,o.y)});
@@ -1078,7 +1097,7 @@ function mapSync(keep){if(!deck.length)return;var key=mode+cat+TR.cur+REV+(mode=
   if(key!==M.key){M.key=key;M.pins=mapPins();mapBox();fit();
     mP.innerHTML=M.pins.map(function(o,k){return '<button class="m-pin" data-k="'+k+'" style="--c:'+(COL[o.p.cat]||'#ccc')+'" aria-label="'+esc(o.p.ko)+'">'+o.n+'</button>'}).join('');
     var lab=mode==='place'?(cat==='all'?'Places · ':CAT[cat]+' · ')+M.pins.length:mode==='mine'?'My route · '+M.pins.length:dayOf(mapDay()).short+' · '+M.pins.length+(M.pins.length===1?' place':' places');$('#mLab').textContent=lab;keep=false}
-  var k=-1,cf5=curFull();M.pins.forEach(function(o,j){if(o.i===cf5&&k<0)k=j});
+  var k=-1,cf5=curFull();M.pins.forEach(function(o,j){if((o.i===cf5||(o.also||[]).indexOf(cf5)>=0)&&k<0)k=j});
   if(k>=0)select(k,!!keep);else if(!M.pins[M.sel]||!keep)select(0,false);else draw()}
 function mapPx(){var S=256*Math.pow(2,M.z);return{S:S,x0:M.x*S-M.w/2,y0:M.y*S-M.h/2}}
 function draw(){var q=mapPx(),S=q.S,x0=q.x0,y0=q.y0,tz=Math.max(0,Math.min(19,Math.round(M.z))),N=Math.pow(2,tz),ts=S/N,need={},all=true;
