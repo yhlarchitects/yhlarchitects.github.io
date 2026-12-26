@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko" data-page="via-budapest6">
+<!-- forma-web: skip VIA 부다페스트 5의 화면 언어(회색 바탕, 유리 카드, 큰 제목)를 따르는 전망 안내 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e2e2e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budapest 6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Budapest 6 · 치타델라 360°</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#e2e2e2;--ink:#1a1a1a;--tx:#3a3a3a;--soft:#6a6a6a;--glass:rgba(255,255,255,.55);--rim:rgba(255,255,255,.9);--sel:#1f7fd0;--red:#cf2e24;--sky1:#cfdbe6;--sky2:#f3d9bd;--far:#a9b0b4;--near:#7d868b;--riv:#9fb4c2;--sh:0 10px 30px rgba(0,0,0,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1b1d;--ink:#f3f3f3;--tx:#d6d6d6;--soft:#a2a2a6;--glass:rgba(60,60,64,.6);--rim:rgba(255,255,255,.16);--sel:#5fb2f2;--red:#ff6a5f;--sky1:#26313d;--sky2:#5a3f33;--far:#59636b;--near:#89949b;--riv:#3c5566;--sh:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+body{max-width:640px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));overflow:hidden}
+header{padding:0 20px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:34px;font-weight:400;letter-spacing:-.02em;line-height:1.1}
+header p{font-size:14px;color:var(--soft);margin-top:3px}
+#hd{text-align:right;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#hd b{display:block;font-size:24px;font-weight:500;color:var(--ink)}
+#pan{position:relative;height:clamp(180px,31dvh,280px);margin-top:10px;overflow:hidden;touch-action:pan-y;cursor:grab;background:linear-gradient(var(--sky1),var(--sky2) 82%)}
+#pan svg{position:absolute;left:0;top:0;height:100%;will-change:transform}
+#pan text{font:500 12.5px "Pretendard Variable",Pretendard,sans-serif;fill:var(--ink)}
+#pan .w text{font-weight:700;fill:var(--sel)}
+#pan .w .sil{fill:var(--sel);stroke:var(--sel)}
+#pan .sil{fill:var(--near);stroke:var(--near);stroke-width:1.6}
+#pan .card{font-size:12px;fill:var(--soft)}
+#pan .ld{stroke:var(--soft);stroke-width:.8}
+#pan .w .ld{stroke:var(--sel);stroke-width:1.4}
+#mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--red);opacity:.65;pointer-events:none}
+#ctl{display:flex;gap:8px;padding:10px 16px 0}
+button{font:500 15px "Pretendard Variable",Pretendard,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--rim);border-radius:22px;min-height:44px;padding:0 14px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+button.on{background:var(--sel);color:#fff}
+button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+#ctl button{flex:1}
+#msg{padding:7px 20px 0;font-size:13px;line-height:1.4;color:var(--soft);min-height:26px}
+#card{flex:1;min-height:0;margin:8px 16px 10px;padding:18px 20px;border-radius:26px;background:var(--glass);border:1px solid var(--rim);box-shadow:var(--sh);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#card .ch{font-size:13px;font-weight:600;color:var(--sel)}
+#card h2{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:4px 0 3px}
+#card .m{font-size:14px;color:var(--soft);margin-bottom:12px;font-variant-numeric:tabular-nums}
+#card p{font-size:16.5px;line-height:1.62;color:var(--tx);margin-bottom:11px}
+#card h3{font-size:14px;font-weight:600;margin:4px 0 2px}
+nav{display:flex;gap:8px;padding:0 16px;align-items:center}
+nav #n{flex:0 0 66px;text-align:center;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+nav button{flex:1}
+</style>
+</head>
+<body>
+<header><div><h1>Budapest</h1><p>치타델라 전망, 호텔부터 시계 방향</p></div><div id="hd"><b id="dg"></b><span id="dn"></span></div></header>
+<div id="pan" aria-label="360도 전망. 좌우로 밀어 돌려 봅니다"><div id="mid"></div></div>
+<div id="ctl"><button id="fol" aria-pressed="false">휴대폰 방향 따라가기</button><button id="cal">호텔에 맞추기</button></div>
+<div id="msg" role="status"></div>
+<main id="card" tabindex="0"></main>
+<nav><button id="pv">이전</button><span id="n"></span><button id="nx">시계 방향 다음</button></nav>
+<script>
+/* 방위각은 치타델라(또는 휴대폰 위치)와 각 장소의 좌표로 셈한다. 윤곽과 능선은 알아보기 위한 약도다 */
+var HOME=[47.48698,19.04626],AT=HOME.slice();
+var D=[
+{h:'우리 호텔, 인터컨티넨탈',s:'우리 호텔',g:'box',c:[47.4973,19.04785],ch:'1장 · 부서진 강변',t:['이야기는 우리가 오늘 밤 자는 자리에서 시작합니다. 전쟁 전 이 강변에는 카페를 거느린 큰 호텔들이 줄지어 있었습니다. 지금 호텔 자리에는 두너펄로터 리츠가 있었고, 2차 대전 때 포르투갈 영사관이 그 안에 들었습니다.','1945년 포위전에서 그 줄이 거의 통째로 무너졌습니다. 다시 세운 것은 귀족도 은행도 아닌 공산당 시대의 국영 호텔 회사입니다. 우리 호텔은 1981년 핀터 요제프의 설계로 「포럼 호텔」이라는 이름으로 열었고, 1997년 지금 이름이 됐습니다.'],l:'옛 건물 사이에서 혼자 반듯한 강변의 큰 덩어리를 찾으십시오. 양옆의 창 줄과 높이를 견주면 전쟁이 지나간 자리가 드러납니다.'},
+{h:'성 이슈트반 대성당',s:'대성당',g:'dome',c:[47.500833,19.053889],ch:'2장 · 숫자로 지은 나라',t:['헝가리의 첫 왕 이슈트반의 이름을 단 성당이고, 그의 오른손이 안에 있습니다.','돔 높이는 96미터입니다. 왼쪽 국회의사당의 돔도 96미터입니다. 헝가리인이 이 분지에 들어온 896년을 두 건물에 똑같이 새긴 셈입니다. 교회와 의회가 이 도시의 하늘에서 같은 키로 서 있습니다.'],l:'왼쪽 끝의 국회의사당 돔과 번갈아 보며 두 꼭대기의 높이를 견주십시오. 이쪽이 조금 더 가깝습니다.'},
+{h:'엘리자베트 다리',s:'엘리자베트 다리',g:'susp',c:[47.490833,19.048889],ch:'1장 · 부서진 강변',t:['바로 발밑의 흰 다리입니다. 도나우가 시내에서 가장 좁아지는 290미터 자리라, 로마 때부터 건너기 좋은 목이었을 것입니다.','1903년에 연 화려한 다리는 전쟁 때 폭파됐습니다. 다른 다리들은 옛 모습에 가깝게 되살렸지만, 이 다리만은 1964년에 장식을 모두 버린 새 현수교로 다시 놓았습니다. 부다페스트가 과거를 복원하지 않기로 한 드문 자리입니다.'],l:'왼쪽 세체니 다리의 돌탑과 이 다리의 가는 흰 기둥을 견주십시오. 같은 일을 하는 두 다리 사이에 백 년이 있습니다.'},
+{h:'영웅 광장과 시민공원',s:'영웅 광장',g:'tree',c:[47.515,19.077778],ch:'2장 · 숫자로 지은 나라',t:['저 멀리 나무가 뭉친 곳입니다. 1896년, 정착 천 년을 기념해 나라 전체가 잔치를 벌인 자리입니다. 우리가 탄 M1 지하철은 이 공원까지 사람을 실어 나르려고 그해 열었습니다.','땅속에도 이야기가 있습니다. 광산 기술자 지그몬디 빌모시는 1868년부터 10년을 뚫어 약 1,000미터 아래에서 74.5도의 물을 끌어 올렸습니다. 내일 아침 8시에 들어갈 세체니 온천의 시작입니다.'],l:'내일 하루의 첫 무대입니다. 여기서 거기까지가 평평한지 보십시오. 페스트 쪽에는 언덕이 하나도 없습니다.'},
+{h:'도하니 거리 회당',s:'도하니 회당',g:'twin',c:[47.495833,19.060833],ch:'3장 · 동방을 꿈꾼 도시',t:['양파 모양 쌍탑이 보이면 그곳입니다. 1854년에서 1859년 사이에 지은 유럽에서 가장 큰 회당으로, 약 3,000석입니다.','무어풍을 골랐습니다. 이웃과 같은 도시 시민이면서도 자기 뿌리는 동방에 있다고 말하는 옷이었습니다. 1944년에는 이 일대가 게토가 됐고, 뜰에 2,000명 넘게 묻혀 있습니다.'],l:'아까 카푸치노를 마신 우라니아와 같은 무어풍입니다. 하나는 신앙에, 하나는 유흥에 썼습니다.'},
+{h:'우라니아 영화관',s:'우라니아',g:'low',c:[47.49528,19.06508],ch:'3장 · 동방을 꿈꾼 도시',t:['방금 우리가 앉아 있던 곳입니다. 지붕만으로는 찾기 어려우니 회당 쌍탑에서 오른쪽으로 조금 옮겨 가십시오.','1890년대에 춤과 노래의 업소로 태어나, 과학을 가르치는 극장이 됐다가, 1901년 저 지붕 위에서 헝가리 최초의 연출 영화 「춤」을 찍었습니다. 필름은 한 벌도 남지 않았습니다. 지금 우리는 그 무대를 멀리서 내려다보는 관객입니다.'],l:'도시의 지붕 하나가 영화 세트였다고 생각하고 바라보십시오.'},
+{h:'헝가리 국립박물관',s:'국립박물관',g:'temple',c:[47.491111,19.062778],ch:'4장 · 혁명은 되풀이된다',t:['폴라크 미하이가 1837년에서 1847년에 지은 신고전주의 건물입니다. 공사를 시작한 이듬해 얼음 홍수가 페스트를 덮쳐 흙벽돌집이 무너졌습니다. 그 뒤로 도시는 돌과 벽돌로 다시 섰습니다.','1848년 3월 혁명의 군중이 이 앞에 모였습니다. 그리고 108년 뒤, 바로 뒤 골목 옛 라디오 방송국 앞에서 1956년 혁명의 첫 총성이 났습니다. 두 혁명이 한 블록 안에 있습니다.'],l:'낮은 삼각 박공과 주변의 나무를 찾으십시오. 월요일 아침에 그 골목을 걷습니다.'},
+{h:'중앙시장',s:'중앙시장',g:'hall',c:[47.486667,19.058889],ch:'2장 · 숫자로 지은 나라',t:['초록 다리 건너편의 알록달록한 지붕입니다. 1897년 2월에 문을 열었습니다.','그 무늬는 졸너이 도자 타일입니다. 비와 얼음에 견디는 도자기를 구워 내면서 부다페스트는 지붕을 그림처럼 쓰기 시작했습니다. 응용미술관과 우편저축은행도 같은 공방의 지붕을 얹었습니다.'],l:'해가 낮게 들 때 타일 색이 가장 진해집니다. 회색 지붕들 사이에서 무늬를 찾으십시오.'},
+{h:'자유의 여신상',s:'자유의 여신상',g:'statue',c:[47.486389,19.048056],near:1,ch:'4장 · 혁명은 되풀이된다',t:['바로 옆 언덕 끝에서 두 팔로 종려나무 잎을 들고 있습니다. 1947년, 소련군의 해방을 기리려고 세웠습니다.','체제가 무너진 뒤 도시는 이 조각을 허물지 않았습니다. 소련 병사상과 글귀를 치우고, 헝가리의 자유를 위해 목숨을 바친 모든 이의 기념비로 뜻을 바꿨습니다. 몸은 그대로 두고 이름만 바꾼 기념비입니다.'],l:'기념비는 누구의 것인지 생각하며 올려다보십시오. 어느 방향을 바라보고 서 있는지도 보십시오.'},
+{h:'자유의 다리',s:'자유의 다리',g:'truss',c:[47.485833,19.055],ch:'2장 · 숫자로 지은 나라',t:['초록 철교입니다. 천년 잔치의 해 1896년에 황제 프란츠 요제프의 이름으로 열었습니다. 이름은 전쟁 뒤에 바뀌었고, 모습은 옛것에 가깝게 되살렸습니다.','발치에는 겔레르트 온천과 바위 성당이 있습니다. 우리가 볼 M4의 두 역은 이 다리 아래 강바닥 밑으로 이어집니다.'],l:'네 기둥 꼭대기에 전설의 새 투룰이 앉아 있습니다. 다리 윤곽이 현수교처럼 보이지만 실제로는 철골 트러스입니다.'},
+{h:'공과대학',s:'공과대학',g:'long',c:[47.481389,19.055556],ch:'5장 · 머리의 도시',t:['강을 따라 길게 누운 붉은 벽돌 건물들입니다. 뿌리는 1782년으로 거슬러 올라가, 스스로 세계에서 가장 오래된 공과대학 가운데 하나로 꼽습니다.','도시의 다리와 지하철, 온천의 굴착을 떠받친 기술이 여기서 길러졌습니다. 헝가리가 수학자와 물리학자를 세계로 내보낸 시대의 배경이기도 합니다.'],l:'강변을 따라 반복되는 창의 줄을 보십시오. 궁전이 아니라 학교가 강의 정면을 차지했습니다.'},
+{h:'뮈퍼와 국립극장',s:'뮈퍼',g:'box',c:[47.469444,19.071667],ch:'5장 · 머리의 도시',t:['강이 남쪽으로 굽어 나가는 곳의 새 문화 지구입니다. 국립극장이 2002년에, 음악당과 루드비히 미술관을 함께 담은 뮈퍼가 2005년에 열었습니다.','옛 도심이 1896년에 멈춰 있다면, 도시는 저 아래로 자랐습니다.'],l:'강물을 눈으로 따라 내려가십시오. 이 강은 여기서 흑해까지 갑니다.'},
+{h:'지금 선 요새, 치타델라',s:'발밑의 요새',g:'fort',b:180,near:1,ch:'4장 · 혁명은 되풀이된다',t:['몸을 돌려 등 뒤의 성벽을 보십시오. 1848년 혁명을 진압한 합스부르크가 1850년대 초에 지은 요새입니다. 적을 막으려는 성이 아니라 도시를 겨누려는 성이었습니다.','오랫동안 닫혀 있던 이 벽을 2026년 봄에 절개해 열었습니다. 도시를 내려다보며 겁주던 자리가, 도시를 함께 보는 자리가 됐습니다.'],l:'새로 뚫은 통로의 잘린 면을 만져 보십시오. 사람들이 안과 밖을 어떻게 도는지도 보십시오.'},
+{h:'해가 지는 곳',s:'해 지는 곳',g:'sun',b:234,ch:'6장 · 솟은 땅, 가라앉은 땅',t:['오늘 해는 15시 57분에 이쪽으로 집니다. 바젤보다 46분 이릅니다.','왜 이쪽은 산이고 저쪽은 들판일까요. 도나우가 흐르는 자리에 단층선이 있어, 서쪽 부다는 솟고 동쪽 페스트는 가라앉았습니다. 우리가 선 절벽이 그 솟은 가장자리입니다. 땅이 갈라진 틈으로 뜨거운 물이 올라와 온천의 도시가 됐습니다.'],l:'해가 닿기 직전에 뒤를 돌아보십시오. 부다가 먼저 그늘에 잠기고, 강 건너 국회의사당이 마지막 빛을 정면으로 받습니다.'},
+{h:'야노시 언덕과 엘리자베트 전망탑',s:'야노시 언덕',g:'tower',c:[47.518197,18.959183],ch:'6장 · 솟은 땅, 가라앉은 땅',t:['능선에서 가장 높은 곳에 작은 흰 탑이 있습니다. 어부의 요새를 지은 슐레크 프리제시가 설계해 1910년에 열었습니다. 지금은 보수 공사로 닫혀 있습니다.','엘리자베트는 황제의 아내였지만 헝가리를 아낀 왕비로 사랑받았습니다. 발밑의 흰 다리도 같은 사람의 이름입니다.'],l:'7킬로미터 넘게 떨어져 있습니다. 능선을 따라가다 뾰족한 점 하나를 찾으십시오.'},
+{h:'너프러포르고 거리, 능선 너머',s:'바우하우스 단지',g:'cube',c:[47.526194,18.987638],ch:'5장 · 머리의 도시',t:['여기서는 보이지 않습니다. 저 언덕 너머 골짜기에 내일 오후 3시 25분에 갈 집 22채가 있습니다.','바이마르 바우하우스에서 배운 몰나르 퍼르커시와 동료들이 1931년에 지은 실험 주택입니다. 궁전의 도시 뒤편에서 젊은 건축가들은 작고 흰 집으로 다음 시대를 시험했습니다.'],l:'왕궁의 돔을 본 눈으로 저 언덕 뒤의 흰 상자들을 그려 보십시오. 내일 맞춰 봅니다.'},
+{h:'마차시 성당과 어부의 요새',s:'마차시 성당',g:'spire',c:[47.501944,19.034167],ch:'3장 · 동방을 꿈꾼 도시',t:['왕궁 왼쪽 언덕 위의 뾰족한 탑입니다. 14세기 고딕 성당을 19세기 말 슐레크가 다시 지었고, 지붕에 졸너이 타일 약 15만 장을 얹었습니다.','옆의 어부의 요새는 싸운 적이 없습니다. 1902년에 완성한 전망대이고, 일곱 탑은 이 땅에 들어온 일곱 부족을 뜻합니다. 중세처럼 보이는 근대입니다.'],l:'탑 하나와 그 앞의 흰 고깔 지붕들을 찾으십시오. 내일 13시쯤 저기서 이쪽을 바라봅니다.'},
+{h:'부다 왕궁',s:'부다 왕궁',g:'palace',c:[47.496111,19.039722],ch:'1장 · 부서진 강변',t:['초록 돔의 긴 건물입니다. 1265년의 첫 성에서 시작해 몽골, 오스만, 합스부르크를 거치며 부서지고 다시 섰습니다.','지금 보이는 모습은 1945년 포위전에서 크게 무너진 바로크 궁을 공산당 시대에 단순하게 다시 지은 것입니다. 지금도 어느 시대로 되돌릴지를 두고 다투고 있어, 북쪽 날개는 올해 공사가 멈췄습니다.'],l:'왕이 살지 않는 왕궁입니다. 미술관과 박물관, 국립도서관이 들어 있습니다. 돔과 양 날개의 창이 얼마나 담백한지 보십시오.'},
+{h:'세체니 다리',s:'세체니 다리',g:'chain',c:[47.498889,19.043611],ch:'1장 · 부서진 강변',t:['1849년, 부다와 페스트를 처음으로 늘 이어 준 다리입니다. 그 전에는 겨울 얼음이 오면 강을 건널 길이 막혔습니다.','영국의 클라크가 설계하고 스코틀랜드의 클라크가 지었습니다. 1945년 폭파됐다가 개통 100년이 되던 1949년에 다시 열었습니다. 두 도시가 하나의 이름을 갖는 것은 다리가 놓이고 24년 뒤인 1873년입니다.'],l:'두 돌문의 간격을 보십시오. 내일 낮에 우리가 걸음을 세며 건넙니다.'},
+{h:'펄루하즈, 마을 집',s:'펄루하즈',g:'slab',c:[47.54156,19.03724],ch:'5장 · 머리의 도시',t:['강을 거슬러 6킬로미터 위, 오부다에 있습니다. 1970년에 지은 길이 315미터의 아파트 한 채에 884세대, 3,000명 넘게 삽니다.','공산당은 1948년 개인 설계사무소를 금지했습니다. 그 뒤 주택은 건축가의 작품이 아니라 공장의 생산품이 됐습니다. 언덕 너머의 22채와 이 한 채 사이에 40년이 있습니다.'],l:'날이 맑으면 강 왼쪽 멀리 긴 가로줄로 보일 수 있습니다. 보인다고 장담은 못 합니다. 내일 해 진 뒤 앞에 섭니다.'},
+{h:'국회의사당',s:'국회의사당',g:'parl',c:[47.506944,19.045556],ch:'2장 · 숫자로 지은 나라',t:['한 바퀴의 끝입니다. 슈테인들 임레가 설계해 1902년에 열었고, 지금까지 헝가리에서 가장 큰 건물입니다. 돔은 대성당과 같은 96미터입니다.','제국의 절반을 다스릴 만큼 크게 지었는데, 완공하고 20년도 안 돼 제국이 사라졌습니다. 헝가리는 땅의 3분의 2를 잃었고 건물만 옛 크기로 남았습니다. 그 앞 광장에서 1956년 군중이 총에 맞았고, 그 옆 제방에는 강가의 구두가 있습니다.'],l:'해가 지는 순간 이 정면을 보십시오. 강 건너편에서 가장 늦게까지 빛납니다. 그 바로 오른쪽이 다시 우리 호텔입니다.'}
+];
+var $=function(i){return document.getElementById(i)},K=7,W=360*K,H=260,head=0,cur=0,follow=false,off=0,raw=null,svg,lastT=0;
+function mod(a){return((a%360)+360)%360}function dif(a,b){return mod(a-b+180)-180}
+function geo(){D.forEach(function(d){if(!d.c)return;var n=(d.c[0]-AT[0])*111200,e=(d.c[1]-AT[1])*111320*Math.cos(AT[0]*Math.PI/180);d.b=mod(Math.atan2(e,n)*180/Math.PI);d.m=Math.hypot(n,e)});}
+var DN=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+function dn(b){return DN[Math.round(mod(b)/22.5)%16]}
+var G={box:'M-12 0V-20H12V0Z',dome:'M-11 0V-14H-8Q-8 -27 0 -29Q8 -27 8 -14H11V0ZM-.8 -28H.8V-36H-.8Z',susp:'M-16 0H-13V-26H-11V0H11V-26H13V0H16V-3H-16Z',tree:'M-16 0Q-18 -9 -9 -9Q-6 -15 0 -11Q7 -16 10 -8Q18 -8 16 0Z',twin:'M-9 0V-22Q-12 -27 -7 -31Q-2 -27 -5 -22V-10H5V-22Q2 -27 7 -31Q12 -27 9 -22V0Z',low:'M-8 0V-11L-4 -15L0 -11L4 -15L8 -11V0Z',temple:'M-14 0V-9H-7L0 -14L7 -9H14V0Z',hall:'M-14 0V-9L0 -17L14 -9V0ZM-14 0V-15H-11V0ZM11 0V-15H14V0Z',statue:'M-6 0V-10H-2V-34L-7 -40H7L2 -34V-10H6V0Z',truss:'M-18 0V-4L-10 -5L-8 -22L-6 -22L0 -5L6 -22L8 -22L10 -5L18 -4V0Z',long:'M-20 0V-10H-5V-15H5V-10H20V0Z',fort:'M-22 0V-14H-17V-17H-12V-14H-4V0ZM4 0V-14H12V-17H17V-14H22V0Z',sun:'M-13 -14A13 13 0 1 1 13 -14A13 13 0 1 1 -13 -14Z',tower:'M-3 0V-14H-2V-20L0 -25L2 -20V-14H3V0Z',cube:'M-14 0V-9H-6V0ZM-3 0V-12H5V0ZM8 0V-9H15V0Z',spire:'M-10 0V-10H-2V-26L1 -38L4 -26V0Z',palace:'M-24 0V-12H-6V-15Q-5 -25 0 -27Q5 -25 6 -15V-12H24V0Z',chain:'M-18 0V-3H-11V-17H-6V-3H6V-17H11V-3H18V0Z',slab:'M-22 0V-8H22V0Z',parl:'M-24 0V-11H-20V-18L-18 -23L-16 -18V-11H-6V-16Q-5 -25 0 -27V-36V-27Q5 -25 6 -16V-11H16V-18L18 -23L20 -18V-11H24V0Z'};
+function ridge(x){/* 서쪽만 솟는 능선 */var b=x/K,w=Math.max(0,Math.cos((b-275)*Math.PI/180));return 22+w*44+w*9*Math.sin(b*.23)+w*5*Math.sin(b*.61+1)}
+function draw(){geo();
+  var o=D.map(function(d,i){return{i:i,x:d.b*K,r:0,w:d.s.length*12+12}}).sort(function(a,b){return a.x-b.x}),rows=[[],[],[],[],[]];
+  o.forEach(function(p){for(var r=0;r<5;r++){if(rows[r].every(function(q){var g=Math.abs(p.x-q.x);g=Math.min(g,W-g);return g>(p.w+q.w)/2})){p.r=r;rows[r].push(p);return}}p.r=4;rows[4].push(p)});
+  var base=H-52,s='<path d="M0 '+H;for(var x=0;x<=W;x+=7)s+='L'+x+' '+(base-ridge(x)+14);s+='L'+W+' '+H+'Z" fill="var(--far)" opacity=".6"/>';
+  s+='<rect x="0" y="'+base+'" width="'+W+'" height="52" fill="var(--riv)" opacity=".55"/>';
+  for(var a=0;a<360;a+=10)s+='<path d="M'+a*K+' '+(H-24)+'v'+(a%30?5:9)+'" stroke="var(--soft)" stroke-width="1"/>';
+  ['북','북동','동','남동','남','남서','서','북서'].forEach(function(t,i){s+='<text class="card" text-anchor="middle" x="'+i*45*K+'" y="'+(H-4)+'">'+t+'</text>'});
+  s+='<text class="card" text-anchor="middle" x="'+W+'" y="'+(H-4)+'">북</text>';
+  o.forEach(function(p){var d=D[p.i],y=20+p.r*18,hill={sun:base-34,tower:base-62,spire:base-14,palace:base-10,cube:base-30}[d.g]||base,top=hill-({parl:38,dome:37,statue:41,spire:39}[d.g]||30);
+    s+='<g data-i="'+p.i+'" class="p'+p.i+'" transform="translate('+p.x+' 0)"><rect x="'+(-p.w/2)+'" y="'+(y-14)+'" width="'+p.w+'" height="'+(H-y-24)+'" fill="transparent"/><path class="ld" d="M0 '+(y+5)+'V'+Math.max(y+6,top)+'"/><path class="sil" d="'+G[d.g]+'" transform="translate(0 '+hill+')"'+(d.g==='sun'?' style="fill:#e8792b;stroke:none"':'')+'/><text text-anchor="middle" y="'+y+'">'+d.s+'</text></g>'});
+  if(svg)svg.remove();var h='';for(var k=0;k<3;k++)h+='<g transform="translate('+k*W+' 0)">'+s+'</g>';
+  $('pan').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+3*W+' '+H+'" preserveAspectRatio="xMinYMid meet" aria-hidden="true">'+h+'</svg>');svg=$('pan').firstElementChild;place()}
+function sc(){return $('pan').clientHeight/H}
+function place(){var z=sc();svg.style.width=3*W*z+'px';svg.style.transform='translate3d('+($('pan').clientWidth/2-(W+mod(head)*K)*z)+'px,0,0)';$('dg').textContent=Math.round(mod(head))%360+'°';$('dn').textContent=dn(head)}
+function near(){var b=0,m=999;D.forEach(function(d,i){var g=Math.abs(dif(d.b,head));if(g<m){m=g;b=i}});return b}
+function el(t,x,c){var e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e}
+function show(i,force){if(i===cur&&!force)return;cur=i;var d=D[i],c=$('card');c.textContent='';
+  c.append(el('div',d.ch,'ch'),el('h2',d.h),el('div',dn(d.b)+' '+Math.round(d.b)+'°'+(d.near?' · 바로 가까이':d.m?' · '+(d.m<1000?Math.round(d.m/10)*10+'미터':(d.m/1000).toFixed(1)+'킬로미터'):''),'m'));
+  d.t.forEach(function(t){c.append(el('p',t))});c.append(el('h3','지금 볼 것'),el('p',d.l));c.scrollTop=0;
+  $('n').textContent=(i+1)+' / '+D.length;svg.querySelectorAll('.w').forEach(function(e){e.classList.remove('w')});svg.querySelectorAll('.p'+i).forEach(function(e){e.classList.add('w')})}
+var an;function go(i){stop();show(i,true);cancelAnimationFrame(an);var f=head,t=dif(D[i].b,head),s=performance.now(),q=matchMedia('(prefers-reduced-motion:reduce)').matches?1:480;
+  (function st(n){var k=Math.min(1,Math.max(0,(n-s)/q)),e=1-Math.pow(1-k,3);head=f+t*e;place();if(k<1)an=requestAnimationFrame(st)})(s)}
+function say(t){$('msg').textContent=t}
+function stop(){if(!follow)return;follow=false;$('fol').classList.remove('on');$('fol').setAttribute('aria-pressed','false');$('fol').textContent='휴대폰 방향 따라가기';say('')}
+/* 끌기 */
+var dr=null;$('pan').addEventListener('pointerdown',function(e){cancelAnimationFrame(an);dr={x:e.clientX,h:head,mv:0,t:e.target};try{$('pan').setPointerCapture(e.pointerId)}catch(_){}});
+$('pan').addEventListener('pointermove',function(e){if(!dr)return;var x=e.clientX-dr.x;if(Math.abs(x)>6&&!dr.mv){dr.mv=1;stop()}if(dr.mv){head=dr.h-x/(K*sc());place();show(near())}});
+function up(e){if(!dr)return;var a=dr;dr=null;if(!a.mv&&e.type==='pointerup'){var g=a.t.closest&&a.t.closest('[data-i]');if(g)go(+g.dataset.i)}}
+$('pan').addEventListener('pointerup',up);$('pan').addEventListener('pointercancel',up);
+$('nx').onclick=function(){go((cur+1)%D.length)};$('pv').onclick=function(){go((cur+D.length-1)%D.length)};
+addEventListener('keydown',function(e){if(e.key==='ArrowRight')$('nx').click();if(e.key==='ArrowLeft')$('pv').click()});
+/* 나침반: 휴대폰을 세우면 뒷면 카메라가 보는 쪽을 쓴다 */
+function cam(a,b,g){var r=Math.PI/180,A=a*r,B=b*r,C=g*r,x=-Math.cos(A)*Math.sin(C)-Math.sin(A)*Math.sin(B)*Math.cos(C),y=-Math.sin(A)*Math.sin(C)+Math.cos(A)*Math.sin(B)*Math.cos(C);return mod(Math.atan2(x,y)/r)}
+function ori(e){if(!follow)return;var h=null;if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0){h=e.webkitCompassHeading}else if(e.absolute&&e.alpha!=null){h=e.beta>35?cam(e.alpha,e.beta,e.gamma):mod(360-e.alpha)}
+  if(h==null)return;lastT=Date.now();raw=raw==null?h:mod(raw+dif(h,raw)*.18);head=raw+off;place();var n=near();if(n!==cur&&Math.abs(dif(D[n].b,head))+2.5<Math.abs(dif(D[cur].b,head)))show(n)}
+addEventListener('deviceorientation',ori);addEventListener('deviceorientationabsolute',ori);
+$('fol').onclick=function(){if(follow){stop();return}
+  var ok=function(){follow=true;raw=null;$('fol').classList.add('on');$('fol').setAttribute('aria-pressed','true');$('fol').textContent='따라가는 중';say('휴대폰을 들고 천천히 도십시오. 어긋나면 휴대폰을 호텔 쪽으로 향하고 「호텔에 맞추기」를 누르십시오.');var t=Date.now();setTimeout(function(){if(follow&&lastT<t){stop();say('이 기기에서는 나침반을 읽지 못했습니다. 그림을 손으로 밀거나 「다음」으로 보십시오.')}},2500)};
+  var P=window.DeviceOrientationEvent;if(P&&P.requestPermission)P.requestPermission().then(function(r){r==='granted'?ok():say('나침반 사용이 거절됐습니다. 그림을 손으로 밀어 보십시오.')}).catch(function(){say('나침반을 켜지 못했습니다. 그림을 손으로 밀어 보십시오.')});else ok();
+  /* 위치는 이 화면 안에서만 쓰고 보내지 않는다 */
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){var a=[p.coords.latitude,p.coords.longitude],m=Math.hypot((a[0]-HOME[0])*111200,(a[1]-HOME[1])*75150);if(m<600&&p.coords.accuracy<80){AT=a;draw();show(cur,true)}},function(){},{enableHighAccuracy:true,timeout:9000})};
+$('cal').onclick=function(){if(!follow||raw==null){say('먼저 「휴대폰 방향 따라가기」를 켜고, 휴대폰을 호텔 쪽으로 향한 뒤 누르십시오.');return}off=dif(D[0].b,raw);head=raw+off;place();show(0,true);say('호텔 방향에 맞췄습니다. 이제 시계 방향으로 도십시오.')};
+addEventListener('resize',place);
+geo();D.forEach(function(d){d.k=mod(d.b-D[0].b)});D.sort(function(a,b){return a.k-b.k});draw();head=D[0].b;place();show(0,true);
+</script>
+</body>
+</html>
