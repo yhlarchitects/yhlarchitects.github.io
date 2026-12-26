@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Walk</title><link rel="icon" href="data:,"><style>#wait{position:fixed;inset:0;display:grid;place-items:center;margin:0;font:500 15px/1.6 Pretendard,system-ui,sans-serif;background:#f2f2f7;color:#1c1c1e;text-align:center}</style></head><body><p id="wait">여는 중입니다</p><script type="module">
+const w=document.querySelector('#wait'),stop=t=>{w.textContent=t};
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+try{const raw=b64(location.hash.slice(1));if(raw.length!=32)throw 0;
+const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),mac=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+const get=async n=>{const h=[...new Uint8Array(await crypto.subtle.sign('HMAC',mac,new TextEncoder().encode(n)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20);const r=await fetch(h);if(!r.ok)throw Error('missing');const b=new Uint8Array(await r.arrayBuffer());const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},aes,b.subarray(13));return b[12]?new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():d};
+window.__get=get;const T=async n=>new TextDecoder().decode(await get(n));const[body,css,js]=await Promise.all([T('body'),T('ui.css'),T('tour.js')]);
+const st=document.createElement('style');st.textContent=css;document.head.append(st);document.documentElement.dataset.page='walk';document.body.insertAdjacentHTML('beforeend',body);w.remove();
+await import(URL.createObjectURL(new Blob([js],{type:'text/javascript'})))}catch(e){if(w.isConnected)stop('링크가 완전하지 않습니다. 받은 링크 전체를 열어 주십시오.');else console.error(e)}
+</script></body></html>
