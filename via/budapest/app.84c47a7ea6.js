@@ -118,8 +118,8 @@ function buildFull(){
     DAYS.forEach(function(d){var L=C.days[d.id]||[];
       if(!L.length)deck.push({k:'empty',cat:'cafe',day:d.id,c:'#e5e5ea',top:'<b>'+esc(d.short.slice(0,5))+'</b> Free day',tag:d.short.slice(6)||'',big:'',side:'<em>Nothing saved yet</em><span>Press and hold a place card to save it, then pick a day</span>',id:'empty'+d.id});
       L.forEach(function(it,j){var p=it.place&&P[it.place],ct=p?p.cat:(it.k==='free'?'cafe':'move');
-      deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(it.h||(p?p.ko:'')),tag:d.short.slice(0,5)+(tm(it.t)>=0?' · '+hm(tm(it.t)+durOf(it)).replace(/^/,'~'):''),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
-        side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(it.p||'').slice(0,40))+'</span>',img:img5(it,p),id:(p?p.id:'x')+d.id+j})})});
+      deck.push({k:'item',cat:ct,day:d.id,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],top:two(e5(it.h)||(p?p.ko:'')),tag:d.short.slice(0,5)+(tm(it.t)>=0?' · '+hm(tm(it.t)+durOf(it)).replace(/^/,'~'):''),big:it.t?split(it.t):String(j+1).padStart(2,'0')+'<small>/'+L.length+'</small>',
+        side:p?'<em>'+esc(p.name)+'</em><span>'+esc(p.area||'')+'</span>':'<span>'+esc(String(e5(it.p)||'').slice(0,40))+'</span>',img:img5(it,p),id:(p?p.id:'x')+d.id+j})})});
   }else if(mode==='mine'){
     var MINE=tripPlaces();
     MINE.forEach(function(id,j){var p=P[id],pd=placeDay(id);
@@ -206,7 +206,7 @@ function item5(x,i,kind){var h,q=V5.q.trim();
   if(x.k==='cat')h='<div class="r1">'+tag5(x.n,x.cat)+meta5(X5.has,X5.cnt(x.ps.filter(function(p){return isMine(p.id)}).length))+'</div>'+two5(esc(x.h),esc(x.ps.slice(0,4).map(function(p){return p.ko}).join(', ')));
   else if(x.k==='none')h=two5(esc(X5.zero),esc(X5.zero2));
   else if(x.k==='empty')h=two5(x.side.replace(/<em>(.*?)<\/em>.*/,'$1'),x.side.replace(/.*<span>(.*?)<\/span>.*/,'$1'));
-  else if(x.k==='item')h='<div class="r1">'+tag5(i+1,x.cat)+meta5(x.it.t?X5.at:'',x.it.t||X5.none)+'</div>'+pic5(x.img)+nm5(esc(x.it.h||(x.p?x.p.ko:'')));
+  else if(x.k==='item')h='<div class="r1">'+tag5(i+1,x.cat)+meta5(x.it.t?X5.at:'',x.it.t||X5.none)+'</div>'+pic5(x.img)+nm5(esc(e5(x.it.h)||(x.p?x.p.ko:'')));
   else if(kind==='find'){var mn=isMine(x.p.id);h='<div class="r1">'+tag5(CAT[x.cat]||'',x.cat)+meta5(mn?'':X5.zone,(mn?'✓ ':'')+(x.p.area||'').split(' · ')[0])+'</div>'+pic5(x.img)+nm5(hl5(x.p.ko,q),why5(x.p,q))}
   else{var pd=placeDay(x.p.id);h='<div class="r1">'+tag5(CAT[x.cat]||'',x.cat)+(x.km!=null?meta5(X5.from,dist5(x.km)):meta5(pd?X5.day:'',pd?dayOf(pd).short:X5.undated))+'</div>'+pic5(x.img)+nm5(esc(x.p.ko))}
   return h}
@@ -622,6 +622,10 @@ var SP5=[{re:/빛의 트램/,id:'sp-tram2',cat:'cafe',ko:EN5?"Jászai Mari tér,
 {re:/멘자/,id:'sp-menza',cat:'food',ko:EN5?"Menza, Liszt Ferenc tér 2":"멘자",name:"Menza, Liszt Ferenc tér 2",lat:47.50408,lng:19.06254},
 {re:/리스트 박물관/,id:'sp-lisztmus',cat:'cafe',ko:EN5?"Liszt Ferenc Emlékmúzeum":"리스트 박물관",name:"Liszt Ferenc Emlékmúzeum",lat:47.50696,lng:19.06649}];
 SP5.forEach(function(p){p.gm='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' Budapest')});
+/* 일정 글의 영어: plan.en.json 이 한국어 글 하나에 영어 글 하나를 댄다. 저장된 일정은 그대로 두고 보일 때만 바꾼다. 짝이 없으면 원래 글 */
+var E5={};try{E5=JSON.parse(localStorage.getItem('bp5-en')||'{}')||{}}catch(e){}
+function e5(s){return typeof s==='string'&&Object.prototype.hasOwnProperty.call(E5,s)?E5[s]:s}
+function e5Pull(){return fetch('../budapest/plan.en.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j!=='object')return false;var n=JSON.stringify(j);if(n===JSON.stringify(E5))return false;E5=j;try{localStorage.setItem('bp5-en',n)}catch(e){}return true}).catch(function(){return false})}
 function spot5(it){if(!it||it.place)return null;var h=String(it.h||'');if(/고를 수 있음/.test(h))return null;return SP5.filter(function(x){return x.re.test(h)})[0]||null}
 
 var cards=[],JIT=[],SLOT=92,cur=-1;
@@ -881,7 +885,7 @@ setTimeout(function(){var r=document.getElementById('bRead'),b=document.createEl
   b.addEventListener('click',function(){ntOpen()});r.parentNode.appendChild(b)},0);
 function openX(x){if(!x)return;var h='';stage.querySelectorAll('.ci.op').forEach(function(e){e.classList.remove('op')});var o5=curEl();if(o5&&o5.classList.contains('ci'))o5.classList.add('op');
   if(x.k==='item'){var p=x.p,d=dayOf(x.day);
-    h=heroHTML(x)+credit(p,x.it)+'<h2>'+esc(x.it.h||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(x.it.p)+'</p>':'')+(p?placeBlock(p):goFree5(x))}
+    h=heroHTML(x)+credit(p,x.it)+'<h2>'+esc(e5(x.it.h)||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(e5(x.it.p))+'</p>':'')+(p?placeBlock(p):goFree5(x))}
   else if(x.k==='place'){var p2=x.p;h=heroHTML(x)+credit(p2)+'<h2>'+esc(p2.ko)+'</h2><p class="hu">'+esc(p2.name)+' · '+esc(CAT[p2.cat]||'')+'</p>'+placeBlock(p2)}
   else if(x.k==='empty'){h='<h2>'+(x.day==='mine'?'Nothing saved in '+esc(T().name):esc(dayOf(x.day).title)+' · Free day')+'</h2><p class="hu">Press and hold a card in Places to save it to this trip. Then tap a date and it becomes a card for that day.</p><div class="acts"><button class="pri" id="goPl">See places</button><button class="glass" id="goTr">Switch trip</button></div>'}
   else if(x.k==='quote'){h=quoteHTML()+'<div class="acts" style="justify-content:center;margin-top:18px"><button class="glass" id="qNext">Another line</button></div>'}
@@ -909,7 +913,7 @@ function listOpen(){SHTOP=1;var nw5=curFull();var h='<h2>'+(mode==='place'?'Plac
   FULL.forEach(function(x,i){var gr=(x.k==='item'||(x.k==='empty'&&dayOf(x.day)))?dayOf(x.day).title:(x.k==='place'||x.k==='empty'?'':'Prep');
     if(gr&&gr!==g){h+='<div class="grp">'+esc(gr)+'</div>';g=gr}
     var t=x.k==='item'?esc(x.it.t):(x.k==='place'?String(i+1).padStart(2,'0'):'');
-    var n=x.k==='item'?esc(x.it.h||(x.p?x.p.ko:''))+(x.p?'<small>'+esc(x.p.name)+'</small>':''):(x.k==='place'?esc(x.p.ko)+'<small>'+esc(x.p.name)+(mode==='mine'?' · '+esc(x.tag):'')+'</small>':(x.k==='empty'?'<small>Nothing saved yet</small>':x.top.replace(/<[^>]+>/g,'')));
+    var n=x.k==='item'?esc(e5(x.it.h)||(x.p?x.p.ko:''))+(x.p?'<small>'+esc(x.p.name)+'</small>':''):(x.k==='place'?esc(x.p.ko)+'<small>'+esc(x.p.name)+(mode==='mine'?' · '+esc(x.tag):'')+'</small>':(x.k==='empty'?'<small>Nothing saved yet</small>':x.top.replace(/<[^>]+>/g,'')));
     var xb=x.k==='item'?'<span class="x" role="button" data-d="'+x.day+'" data-j="'+x.j+'" aria-label="Remove from this day">×</span>':(mode==='mine'&&x.p?'<span class="x" role="button" data-x="'+esc(x.p.id)+'" aria-label="Remove '+esc(x.p.ko)+'">×</span>':'');
     h+='<button class="row'+(i===nw5?' now':'')+'" data-i="'+i+'"><span class="sw" style="--c:'+(TC5[x.cat]||x.c)+'"></span><span class="t">'+t+'</span><span class="n">'+n+'</span>'+xb+'</button>'});
   show(h);sin.querySelectorAll('.row').forEach(function(b){b.onclick=function(e){var x=e.target.closest('.x');
@@ -1269,7 +1273,7 @@ function sortDay(L){return L.map(function(it,k){return{it:it,k:k,m:tm(it.t)}}).s
 function sortAll(){var t=T();DAYS.forEach(function(d){t.days[d.id]=sortDay(t.days[d.id])})}
 var calEl=$('#cal'),cG=$('#calGrid'),cS=$('#calSc'),fan=$('#fan'),cScr=$('#calScrim'),CAL={on:false,ghost:null,tap:null};
 calEl.style.setProperty('--hr',HR+'px');
-function evName(it){var p=it.place&&P[it.place];return it.h||(p?p.ko:'Plan')}
+function evName(it){var p=it.place&&P[it.place];return e5(it.h)||(p?p.ko:'Plan')}
 function evCol(it){var p=it.place&&P[it.place],c=p?p.cat:(it.k==='free'?'cafe':'move');return{c:TC5[c]||'#17a4ff',dark:!!DARKC[c]}}
 function yOf(m){return (m-H0*60)/60*HR}
 function yC(m){return 'calc(var(--hr) * '+((m-H0*60)/60).toFixed(4)+')'}
@@ -1369,8 +1373,8 @@ function fanPut(id){if(FAN.trip&&FAN.trip!==TR.cur){fanClose();return}var t=T(),
 /* 칸을 누르면: 카드 보기·시간 지우기·빼기 */
 function evPop(d,j){var it=T().days[d][j];if(!it)return;var p=it.place&&P[it.place],ct=p?p.cat:(it.k==='free'?'cafe':'move'),m=tm(it.t),du=durOf(it),dd=dayOf(d);
   var x={k:'item',cat:ct,day:d,j:j,it:it,p:p,c:COL[ct]||'#ccc',dark:DARKC[ct],img:img5(it,p),id:(p?p.id:'x')+d+j};
-  var h=heroHTML(x)+credit(p,it)+'<h2>'+esc(it.h||(p?p.ko:''))+(it.t?' · '+esc(it.t):'')+'</h2><p class="hu">'+esc(dd.short)+(p?' · '+esc(p.name):'')+(m>=0?' · '+hm(m)+' - '+hm(m+du):' · no time')+'</p>'+
-    (it.p?'<p class="body">'+esc(it.p)+'</p>':'')+placeBlock(p)+
+  var h=heroHTML(x)+credit(p,it)+'<h2>'+esc(e5(it.h)||(p?p.ko:''))+(it.t?' · '+esc(it.t):'')+'</h2><p class="hu">'+esc(dd.short)+(p?' · '+esc(p.name):'')+(m>=0?' · '+hm(m)+' - '+hm(m+du):' · no time')+'</p>'+
+    (it.p?'<p class="body">'+esc(e5(it.p))+'</p>':'')+placeBlock(p)+
     '<div class="acts">'+(m>=0?'<button class="glass" id="epFree">Clear time</button>':'')+'<button class="glass" id="epDel">Remove from plan</button></div>';
   fanClose();show(h);wireSheet();
   $('#epDel').onclick=function(){var sn=snapTrip();removeItem(d,j);close();calDraw();undoToast('Removed from plan',sn)};
@@ -1476,7 +1480,7 @@ function cleanIt(it){if(!it||typeof it!=='object')return null;var o={};
   if(typeof it.d==='number'&&it.d>=5&&it.d<=1440)o.d=Math.round(it.d);if(it.k==='free')o.k='free';
   return o.h||o.place?o:null}
 function cloudPull(){if(!window.fetch||DEMO)return;
-  fetch('../budapest/plan.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  Promise.all([fetch('../budapest/plan.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}),e5Pull()]).then(function(z){var j=z[0];if(z[1]){if(CAL.on)calDraw();refresh()}
     if(!j||typeof j!=='object'||!j.days||typeof j.days!=='object'||!(j.rev>0))return;
     var nd={},drop=0;for(var i=0;i<DAYS.length;i++){var L=j.days[DAYS[i].id];if(!Array.isArray(L))return;var V=L.map(cleanIt).filter(Boolean);drop+=L.length-V.length;nd[DAYS[i].id]=sortDay(V)}
     /* 옛 화면이 모르는 장소를 빼고 받은 판은, 그 장소를 아는 새 화면이 같은 rev 로 한 번 다시 받는다 */
@@ -1496,7 +1500,7 @@ function cloudPull(){if(!window.fetch||DEMO)return;
     if(fresh&&idle1(T())){TR.cur='cloud';saveTR()}
     if(TR.cur==='cloud')editStop();
     try{localStorage.setItem('bp2-cloud-rev',String(j.rev))}catch(e){}
-    var msg=SNK.who+' · '+(fresh?SNK.ready:(typeof j.note==='string'&&j.note?j.note.slice(0,120):SNK.fixed));
+    var msg=SNK.who+' · '+(fresh?SNK.ready:(typeof j.note==='string'&&j.note?e5(j.note).slice(0,120):SNK.fixed));
     if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
   }).catch(function(){});
   fetch('../budapest/push-status.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(st){
