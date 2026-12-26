@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko" data-page="via-budapest-opera" data-theme="dark">
+<!-- forma-web: skip VIA 부다페스트 전망 안내(부다페스트 6)의 화면을 그대로 따른다. 극장 안에서 쓰므로 늘 어두운 화면 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b1b1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Budapest · 오페라 천장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#1b1b1d;--ink:#f2f2f4;--tx:#d3d3d6;--soft:#a5a5aa;--mute:#98989d;--c1:#2b2b2e;--c2:#252528;--ln:rgba(255,255,255,.1);--hz:rgba(255,255,255,.07);--sh:rgba(0,0,0,.6);--rim:rgba(255,255,255,.1);--rim2:rgba(255,255,255,.08);--btn:#2a2a2d;--gl:rgba(44,44,47,.82);--glb:rgba(255,255,255,.16);--in:linear-gradient(#111113,#232326 38%);--tick:rgba(255,255,255,.24);--red:#ff3b30;--blue:#1f8bff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-weight:300;letter-spacing:-.192px;word-break:keep-all;-webkit-user-select:none;user-select:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#app{position:relative;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+header{padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 0;display:flex;justify-content:space-between}
+h1{font-size:38px;line-height:1.04;font-weight:780;letter-spacing:-1.4px}
+.sub{display:flex;align-items:center;gap:9px;margin-top:5px;font-size:15.5px;font-weight:650;letter-spacing:-.2px}
+.sub i{font-style:normal;min-width:46px;height:25px;border-radius:11px;background:var(--in);box-shadow:inset 0 0 0 .6px rgba(0,0,0,.17),inset 0 1.2px 1px -.2px rgba(0,0,0,.42),0 .8px 0 var(--rim2);color:var(--red);display:grid;place-items:center;font-size:15.5px;font-variant-numeric:tabular-nums}
+.sub b{font-weight:650;color:var(--red)}.sub span{color:var(--soft)}
+.wx{text-align:right;font-size:14px;font-weight:400;line-height:1.32;padding-top:3px}.wx b{font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;gap:7px;font-variant-numeric:tabular-nums}.wx span{color:var(--mute);display:block}
+.tog{display:flex;justify-content:center;gap:4px;margin:9px 0 10px}
+.gp{width:104px;height:34px;border-radius:999px;font-size:12.5px;box-shadow:inset 0 0 9.2px 1.2px var(--rim),0 0 1.7px var(--rim2);position:relative}
+.gp::after{content:"";position:absolute;inset:-5px 0}
+.gp[aria-pressed=true]{color:#fff;font-weight:400;background:#1a86ff;box-shadow:inset 0 0 11px 3px rgba(110,200,255,.75)}
+#hero{position:relative;flex:1;min-height:150px;margin:0 22px;border-radius:44px;overflow:hidden;background:#5d6b72;box-shadow:0 7px 16px -9px var(--sh);isolation:isolate;transform:translateZ(0)}
+#hero::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .75px var(--ln),inset 0 0 14px 1px rgba(255,255,255,.28);pointer-events:none;z-index:6}
+#map,#ph{position:absolute;inset:0;transition:opacity .35s}#map{touch-action:none}
+#ph{opacity:0;pointer-events:none;overflow:hidden;background:#8d979c;touch-action:none}.m-ph #ph{opacity:1;pointer-events:auto}.m-ph #map{opacity:0}
+#strip{position:absolute;left:0;top:0;height:100%;display:flex;will-change:transform}#strip img{height:100%;width:auto;display:block;max-width:none}
+#one{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.m-one #one{opacity:1}
+#aim{position:absolute;left:50%;top:0;width:1px;height:54px;background:#fff;opacity:0;z-index:5}.m-ph:not(.m-one) #aim{opacity:.95}
+.lb{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;will-change:transform}
+.lb span{padding:5px 10px;border-radius:999px;background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.4)}
+.lb::after{content:"";width:1px;height:var(--ld,24px);background:rgba(255,255,255,.9)}
+.lb.on{z-index:3}.lb.on span{background:#1a86ff}.lb.hid{visibility:hidden}
+#attr{position:absolute;right:18px;bottom:8px;z-index:7;font-size:10px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;text-decoration:none;font-weight:400}
+#big{position:absolute;right:12px;top:12px;z-index:7;width:44px;height:44px;border-radius:50%;background:rgba(30,32,36,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;color:#fff}
+#back{position:absolute;left:12px;top:12px;z-index:7;height:44px;padding:0 18px;border-radius:22px;background:rgba(30,32,36,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:500;text-decoration:none}.full #back{top:calc(env(safe-area-inset-top,0px) + 56px)}
+.full header,.full .tog{display:none}.full #hero{margin:-44px 0 0}.full #big{top:calc(env(safe-area-inset-top,0px) + 56px)}
+#wheel{position:relative;height:117px;margin:16px 0 0;flex:none;touch-action:none}
+.ci{position:absolute;left:50%;top:0;width:min(297px,78vw);height:117px;margin-left:calc(min(297px,78vw)/-2);border-radius:41px;padding:21px 24px 0;background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 0 0 .75px var(--ln),inset 0 0 16.5px 1px var(--hz),0 6.8px 15.6px -8.8px var(--sh);cursor:pointer}
+.r1{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}.r1 b{font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+.tg{min-width:43px;height:23px;padding:0 9px;border-radius:999px;color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:400;background:var(--t)}
+.nm{display:block;font-size:17px;font-weight:560;margin-top:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock{position:relative;height:calc(112px + env(safe-area-inset-bottom,0px));flex:none;margin-top:8px}
+#dial{position:absolute;left:50%;top:6px;width:250px;height:100%;margin-left:-125px;overflow:hidden;touch-action:none;cursor:grab;-webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%)}
+#face{position:absolute;left:50%;top:6px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:linear-gradient(var(--c1),var(--bg) 40%);box-shadow:inset 0 0 0 .75px var(--ln),inset 0 0 14px 2px var(--hz),0 0 12px -3px var(--sh)}
+#face::before{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from -.25deg,var(--tick) 0 .5deg,transparent .5deg 5deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
+#face u{position:absolute;left:50%;top:50%;width:3px;height:9px;margin:-4.5px 0 0 -1.5px;border-radius:2px;text-decoration:none}
+#face em{position:absolute;left:50%;top:50%;width:60px;margin:-9px 0 0 -30px;text-align:center;font-style:normal;font-size:13.5px;line-height:18px;font-weight:400}
+#pt{position:absolute;left:50%;top:10px;width:3.5px;height:15px;margin-left:-1.75px;border-radius:3px;background:var(--ink)}
+.rd{position:absolute;top:26px;width:50px;height:50px;border-radius:50%;background:var(--btn);box-shadow:inset 0 0 12px 3px var(--rim),0 0 3px var(--rim2);display:grid;place-items:center;z-index:2}
+.rd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rd.on{background:#1a86ff;color:#fff;box-shadow:inset 0 0 12px 3px rgba(110,200,255,.75)}
+#fol{left:14px}#lst{right:14px}
+#toast{position:absolute;left:50%;bottom:calc(122px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;max-width:calc(100% - 32px);width:max-content;padding:11px 18px;border-radius:24px;background:color-mix(in srgb,var(--bg) 60%,var(--c1));border:1px solid var(--glb);box-shadow:0 10px 30px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);font-size:14px;font-weight:400;line-height:1.4;transition:.35s;display:flex;gap:12px;align-items:center}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{flex:none;height:44px;margin:-8px -10px -8px 0;padding:0 14px;border-radius:22px;background:#1a86ff;color:#fff;font-weight:500}
+.scrim{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:61;max-height:calc(100% - env(safe-area-inset-top,0px) - 46px);border-radius:30px;background:color-mix(in srgb,var(--bg) 93%,transparent);border:1px solid var(--glb);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 10px 30px rgba(0,0,0,.14);display:flex;flex-direction:column;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1),visibility 0s .5s;overflow:hidden}
+.sheet.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,1,.36,1),visibility 0s}
+.grab{height:44px;margin-bottom:-22px;flex:none;display:grid;justify-items:center;padding-top:10px;width:100%;z-index:1}.grab i{width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.in{padding:4px 20px 26px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+.in img.hr{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:18px;background:var(--c2)}
+.in .cr{display:block;font-size:11px;color:var(--soft);margin:5px 2px 0;text-decoration:none}
+.in h2{font-size:26px;font-weight:750;letter-spacing:-.6px;line-height:1.2;margin:13px 0 4px}
+.in .hu{font-size:14.5px;color:var(--soft);margin-bottom:15px;font-variant-numeric:tabular-nums}
+.in p{font-size:16.5px;line-height:1.55;font-weight:400;margin-bottom:12px;color:var(--ink)}.in h3{font-size:14.5px;font-weight:400;color:var(--soft);margin:16px 0 4px}
+.acts{display:flex;gap:8px;margin-top:16px}.acts>*{flex:1;height:46px;border-radius:999px;display:grid;place-items:center;font-size:14.5px;font-weight:400;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 12px 3px var(--rim),0 0 3px var(--rim2)}
+.li{display:flex;width:100%;align-items:center;gap:13px;text-align:left;padding:8px 0;min-height:60px}.li img{width:58px;height:44px;border-radius:13px;object-fit:cover;flex:none}.li b{display:block;font-size:16px;font-weight:560}.li small{font-size:13px;color:var(--soft)}
+@media(max-height:600px){#wheel,.ci{height:98px}.nm{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+
+html{color-scheme:dark}
+#hero{background:#0c0b0a}#cam,#pic,#txt,#lay{position:absolute;inset:0}
+#cam{width:100%;height:100%;object-fit:cover;opacity:0}.m-cam #cam{opacity:1}
+#pic{overflow:hidden;touch-action:none}#pic img{position:absolute;left:0;top:0;width:1040px;height:1040px;border-radius:50%;transform-origin:0 0;will-change:transform;max-width:none}
+.m-cam #pic img,.m-play #pic,.m-play #lay{display:none}
+#lay{pointer-events:none;z-index:4;overflow:hidden}
+#lay .lb{pointer-events:auto;font-size:12px}#lay .lb::after{height:12px}#lay .lb span{padding:6px 10px}
+#bub{position:absolute;left:0;top:0;width:min(270px,calc(100% - 28px));padding:13px 16px 14px;border-radius:22px;text-align:left;background:rgba(24,24,27,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 .7px rgba(255,255,255,.3);color:#fff;pointer-events:auto;cursor:pointer;z-index:5;will-change:transform}
+#bub b{display:block;font-size:16px;font-weight:650;margin-bottom:4px}#bub span{display:block;font-size:14px;line-height:1.45;font-weight:400}
+#stem{position:absolute;left:0;top:0;width:1px;background:#fff;z-index:4}
+#lay .off{visibility:hidden}
+#ask{position:absolute;left:16px;right:16px;bottom:16px;z-index:8;padding:16px;border-radius:26px;background:rgba(24,24,27,.86);color:#fff;font-size:15px;line-height:1.45;font-weight:400;text-align:center;display:none}#ask.on{display:block}
+#ask button{display:block;width:100%;height:48px;margin-top:12px;border-radius:24px;background:#1a86ff;font-weight:600}
+#txt{display:none;padding:26px 24px;overflow-y:auto;background:linear-gradient(#232326,#151517);-webkit-overflow-scrolling:touch}.m-play #txt{display:block}
+#txt small{font-size:13.5px;color:var(--soft);font-weight:400}#txt h2{font-size:27px;font-weight:750;letter-spacing:-.7px;line-height:1.2;margin:6px 0 14px}#txt p{font-size:17px;line-height:1.6;font-weight:400;margin-bottom:12px}
+.m-play #big,.m-play #attr,.m-cam #attr,.m-play #hero::after{display:none}
+.crop{position:relative;width:100%;aspect-ratio:1.35;overflow:hidden;border-radius:18px;background:#000}.crop img{position:absolute;left:0;top:0;width:1040px;height:1040px;max-width:none;transform-origin:0 0}
+.th{position:relative;width:58px;height:44px;border-radius:13px;overflow:hidden;flex:none}.th img{position:absolute!important;left:0;top:0;width:1040px!important;height:1040px!important;max-width:none;transform-origin:0 0;border-radius:0!important}
+#face em{font-size:12.5px}
+.gp{color:var(--ink)}
+</style>
+</head>
+<body><div id="app" class="m-pic">
+<header><div><h1>Budapest</h1><div class="sub"><i id="dg"></i><b id="dn"></b><span>오페라 극장</span></div></div>
+<div class="wx"><b>7열 12·11</b>1층 왼쪽<span>12.28 월 11:00</span></div></header>
+<div class="tog"><button class="gp" data-m="cam" aria-pressed="false">카메라</button><button class="gp" data-m="pic" aria-pressed="true">천장 그림</button><button class="gp" data-m="play" aria-pressed="false">줄거리</button></div>
+<div id="hero"><video id="cam" playsinline muted autoplay></video><div id="pic" aria-label="천장화. 좌우로 밀어 돌립니다"><img id="sky" src="ceiling.jpg" alt="로츠 카로이의 천장화 「음악의 찬미」" draggable="false"></div><div id="txt"></div>
+<div id="lay"><i id="stem"></i><div id="bub" role="button" tabindex="0"><b></b><span></span></div></div>
+<button id="big" aria-label="크게 보기, 카메라 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6"/></svg></button><a id="attr" target="_blank" rel="noopener">Wikimedia Commons · CC0</a>
+<div id="ask">자리에 앉아 휴대폰을 세우고<br>무대 한가운데를 비춘 뒤 눌러 주십시오.<br>공연이 시작되면 화면을 꺼 주십시오.<button id="ok">무대에 맞추기</button></div></div>
+<div id="wheel" tabindex="0" aria-label="카드. 좌우로 넘깁니다"></div>
+<div class="dock"><button class="rd" id="fol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div id="dial" role="slider" tabindex="0" aria-label="천장 다이얼" aria-valuemin="0" aria-valuemax="359"><div id="face"></div><i id="pt"></i></div>
+<button class="rd" id="lst" aria-label="모두 보기"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
+<div id="toast" role="status"><span></span></div>
+<div class="scrim" id="scrim"></div><section class="sheet" id="sheet" role="dialog" aria-modal="true"><button class="grab" id="grab" aria-label="닫기"><i></i></button><div class="in" id="sin"></div></section>
+</div>
+<script>
+/* 자리는 천장 정사 사진의 px. 아래가 무대, 오른쪽이 무대를 보고 앉은 사람의 오른쪽. 이름은 극장 공식 설명의 여섯 무리와 그림 속 상징물로 맞췄다 */
+var SKY=[
+{h:'아폴론',x:607,y:815,g:'음악의 신',s:'리라를 든 이가 아폴론입니다. 천장의 모두가 이 연주를 듣습니다.',t:['그림의 이름은 「음악의 찬미」입니다. 로츠 카로이는 올림포스 전체를 한 사람의 연주를 듣는 청중으로 그렸습니다.','아폴론의 리라는 갓 태어난 헤르메스가 거북 등딱지로 만들었습니다. 소를 훔친 일을 용서받으려고 아폴론에게 내준 악기입니다. 그 헤르메스도 오른쪽 무리에 있습니다.'],l:'아폴론은 무대 바로 위에 있습니다. 객석에서 무대를 보며 고개를 들면 처음 만나는 신입니다.'},
+{h:'니케',x:757,y:718,g:'승리의 여신',s:'날개를 펴고 월계수 가지를 내밉니다. 승리의 여신 니케로 보입니다.',t:['니케는 전쟁과 경기에서 이긴 이에게 관을 씌워 줍니다. 여기서는 가지가 아폴론 쪽을 향합니다. 오늘의 승자는 연주자인 셈입니다.','극장 설명은 니케를 제우스의 무리에 넣습니다. 날개와 월계수로 이 인물을 짚었습니다.'],l:'가지를 든 손이 누구를 향하는지 따라가 보십시오.'},
+{h:'제우스와 헤라',x:812,y:698,g:'신들의 왕과 왕비',s:'긴 홀을 쥔 수염 난 이가 제우스, 옆의 푸른 옷이 헤라입니다.',t:['신들의 왕도 여기서는 앉아서 듣는 관객입니다. 제우스는 아폴론의 아버지이기도 합니다.','헤라는 제우스의 아내이자 결혼의 여신입니다. 아폴론은 헤라가 낳은 아들이 아닙니다. 헤라는 그의 어머니 레토가 아이 낳을 땅을 찾지 못하게 막았습니다. 그 아들의 연주를 지금 곁에서 듣고 있습니다.'],l:'헤라의 푸른 옷은 이 무리에서 가장 차가운 색입니다. 주변의 주황과 견주어 보십시오.'},
+{h:'헤르메스',x:918,y:710,g:'전령의 신',s:'뱀이 감긴 지팡이와 날개 달린 모자로 알아봅니다. 리라를 만든 신입니다.',t:['헤르메스는 신들의 소식을 나르고, 죽은 이를 저승까지 데려다줍니다. 그래서 그림에서도 하늘의 무리와 저승의 무리 가까이에 있습니다.','태어난 날 아폴론의 소를 훔쳤고, 리라를 내주고 화해했습니다. 음악은 그 거래에서 아폴론의 것이 됐습니다.'],l:'지팡이 끝에 뱀 두 마리가 얽힌 모양을 찾으십시오.'},
+{h:'아테나',x:885,y:625,g:'지혜의 여신',s:'흰 망토를 두르고 긴 창을 든 이가 아테나입니다. 곁에 방패가 있습니다.',t:['아테나는 다 자란 몸에 갑옷을 입고 제우스의 머리에서 태어났습니다. 지혜와 기술, 도시를 지키는 신입니다.','아울로스라는 피리를 만들었다가, 불 때 뺨이 부푸는 모습이 싫어 버렸다는 이야기도 있습니다. 그 피리를 주운 사티로스 마르시아스는 아폴론에게 연주를 겨루자고 나섰다가 졌습니다.'],l:'아폴론 왼쪽 무리에는 피리를 부는 이가 있습니다. 창에서 피리까지 눈을 옮겨 보십시오.'},
+{h:'하데스의 무리',x:950,y:458,g:'저승의 왕',s:'유황빛 하늘 아래 검붉은 옷의 무리가 저승의 왕 하데스 일행입니다.',t:['하데스는 꽃을 따던 페르세포네를 저승으로 데려가 왕비로 삼았습니다. 딸을 잃은 데메테르가 땅을 돌보지 않자, 페르세포네는 한 해의 일부만 저승에서 지내게 됐습니다. 그 몇 달이 겨울입니다.','극장 설명은 이 무리에 하데스와 페르세포네, 잠의 신과 죽음의 신이 있다고 적습니다. 누가 누구인지 한 사람씩은 적혀 있지 않습니다.'],l:'하늘색이 여기서만 누렇게 바뀝니다. 음악은 저승까지 들립니다.'},
+{h:'닉스',x:838,y:378,g:'밤의 여신',s:'짙은 보랏빛 천을 머리 위로 펼친 이가 밤의 여신 닉스입니다.',t:['닉스는 잠의 신 힙노스와 죽음의 신 타나토스의 어머니입니다. 무릎 곁에 날개를 접고 잠든 이는 힙노스로 보입니다.','오늘 볼 이야기도 이 신의 시간에 일어납니다. 시계가 자정을 치고 마리가 잠들어야 쥐 떼와 장난감 병정이 움직입니다.'],l:'펼친 천이 밤하늘입니다. 천 아래에서 누가 자고 있는지 보십시오.'},
+{h:'디오니소스',x:597,y:298,g:'포도주의 신',s:'머리에 잎을 두르고 두 팔을 든 젊은이가 디오니소스입니다.',t:['포도주와 축제의 신입니다. 연극도 그의 제사에서 나왔으니, 극장의 천장에서 빠질 수 없습니다.','아폴론과 정반대 자리에 그려졌습니다. 맑은 정신으로 켜는 음악과 취해서 추는 춤이 샹들리에를 사이에 두고 마주 봅니다.','크레타의 공주 아리아드네는 테세우스에게 버림받은 섬에서 그를 만나 아내가 됐습니다. 극장 설명은 아리아드네도 이 무리에 있다고 적습니다.'],l:'뒤로 고개를 젖혀야 보입니다. 바로 앞에 매달린 샹들리에에 일부가 가릴 수 있습니다.'},
+{h:'바람의 신들',x:393,y:357,g:'서풍과 북풍',s:'날개를 단 붉은 무리입니다. 서풍 제피로스와 북풍 보레아스로 보입니다.',t:['제피로스는 봄을 데려오는 서풍이고, 보레아스는 겨울을 데려오는 북풍입니다. 디오니소스와 포세이돈 사이에서 하늘을 가릅니다.','두 바람의 이름은 구글 아트 앤 컬처의 해설에 나옵니다. 극장 설명에는 없습니다.'],l:'날개의 방향과 바로 옆 물빛을 함께 보십시오. 바람이 바다로 붑니다.'},
+{h:'포세이돈',x:328,y:410,g:'바다의 신',s:'세 갈래 창을 높이 든 이가 바다의 신 포세이돈입니다.',t:['제우스, 하데스와 형제입니다. 셋이 제비를 뽑아 하늘과 저승과 바다를 나눠 가졌습니다. 이 천장에는 세 형제가 모두 있습니다.','헝가리에는 바다가 없습니다. 이 극장이 문을 연 1884년에는 아드리아해의 항구 피우메, 지금의 리예카가 헝가리 왕국에 속했습니다.'],l:'창끝을 먼저 찾고, 아래에서 고둥을 든 이를 찾으십시오.'},
+{h:'아프로디테',x:315,y:610,g:'사랑과 아름다움의 여신',s:'아기 천사가 든 거울을 바라보는 이가 아프로디테입니다.',t:['모두가 아폴론을 듣는데, 이 여신만 자기 얼굴을 보고 있습니다.','바다 거품에서 태어났다고 합니다. 그래서 포세이돈의 바다 바로 다음 자리에 놓인 것이 자연스럽습니다.'],l:'거울을 든 아기 천사를 먼저 찾으면 여신이 보입니다.'},
+{h:'세 카리테스',x:330,y:675,g:'우아함의 세 여신',s:'서로 팔을 잡고 떠 있는 세 여인입니다. 라틴어로는 그라티아이입니다.',t:['우아함과 기쁨과 꽃핌을 뜻하는 세 자매이고, 아프로디테를 따라다닙니다.','극장 설명은 이 셋이 우리의 눈을 다시 아폴론에게 데려간다고 적습니다. 한 바퀴가 여기서 닫힙니다.'],l:'셋의 몸이 이루는 선을 따라가면 왼쪽 무리를 지나 아폴론에게 닿습니다.'},
+{h:'음악과 춤의 무리',x:452,y:755,g:'무사이와 호라이',s:'푸른 옷자락을 날리며 춤추고 피리를 붑니다. 아폴론을 따르는 이들입니다.',t:['무사이는 시와 음악과 춤을 맡은 아홉 자매로, 영어 「뮤직」과 「뮤지엄」이 이 이름에서 나왔습니다. 호라이는 계절과 질서의 여신들입니다.','극장 설명은 아폴론의 무리에 무사이와 호라이가 있다고 적지만, 누가 누구인지는 밝히지 않습니다.'],l:'이 무리는 춤추는 몸입니다. 잠시 뒤 무대에서 볼 군무와 견주어 보십시오.'}];
+SKY.forEach(function(d){var X=d.x-603,Y=d.y-566;d.r=Math.hypot(X,Y);d.b=(Math.atan2(X,Y)/Math.PI*180+360)%360});SKY.sort(function(a,b){return (a.b>355?a.b-360:a.b)-(b.b>355?b.b-360:b.b)});
+var PLAY=[
+{a:'1막',h:'성탄 전야의 집 앞',t:['눈이 내리는 성탄 전야입니다. 슈탈바움 집안의 막내 마리와 오빠 프리츠가 유모와 함께 예배당으로 갑니다. 집 앞에는 스케이트장과 군밤 장수가 있습니다.','손님들이 하나둘 도착합니다. 그중에 드로셀마이어 아저씨와 그의 조카가 있습니다.'],l:'조카를 기억해 두십시오. 나중에 호두까기 왕자가 됩니다.'},
+{a:'1막',h:'성탄 잔치',t:['드로셀마이어가 마술로 아이들을 즐겁게 합니다. 문이 열리고 큰 나무와 선물이 나타납니다.','그가 보여 주는 짧은 춤극에서 호두까기가 생쥐 왕과 싸웁니다. 호두까기는 조카가, 공주는 마리의 언니 루이제가 맡습니다.','마리는 호두까기 인형을 받습니다. 프리츠가 빼앗다가 부러뜨리고, 드로셀마이어가 고쳐 줍니다.'],l:'이 춤극이 뒤에 올 꿈의 예고편입니다.'},
+{a:'1막',h:'자정, 마리의 꿈',t:['마리가 인형을 곁에 두고 잠듭니다. 시계가 자정을 치자 나무와 선물과 가구가 거대해집니다.','생쥐 왕이 쥐 떼를 이끌고 쳐들어옵니다. 호두까기는 살아난 납 병정들을 이끌고 생쥐 왕을 이깁니다.'],l:'무대가 커지는 순간입니다. 사실은 마리가 작아진 것처럼 느껴집니다.'},
+{a:'1막',h:'눈의 나라로',t:['방과 집이 겨울 숲으로 바뀝니다. 마리와 호두까기가 「눈송이의 왈츠」를 만나고, 둘이서 마음을 나누는 춤을 춥니다.','이 장면이 끝나면 쉬는 시간입니다.'],l:'눈송이 왈츠에서 아이들의 노래가 들립니다. 노랫말은 없습니다.'},
+{a:'2막',h:'배를 타고',t:['두 사람이 드로셀마이어의 배에 오릅니다. 먼 길입니다. 동굴에서 박쥐 떼가 길을 막습니다.','드로셀마이어가 단번에 쫓아내자 마법의 왕국이 열립니다.'],l:'두 사람을 이끄는 이는 여기서도 드로셀마이어입니다.'},
+{a:'2막',h:'눈 결정 궁전의 춤',t:['궁전 사람들이 왕자와 신부 마리를 맞으며 차례로 춤을 춥니다.','순서는 스페인 춤, 뱀을 부리는 동방의 춤, 중국 춤, 러시아 춤, 로코코 차림의 세 사람 춤입니다. 마지막이 「꽃의 왈츠」입니다.'],l:'여기에는 줄거리가 없습니다. 춤만 보시면 됩니다.'},
+{a:'2막',h:'두 사람의 큰 춤',t:['마리 공주와 호두까기 왕자의 그랑 파드되입니다. 느린 춤을 함께 추고, 한 사람씩 혼자 추고, 마지막에 다시 함께 춥니다.','모두가 나와 피날레를 이룹니다.'],l:'혼자 추는 춤이 끝날 때마다 객석에서 박수가 나옵니다. 함께 치시면 됩니다.'},
+{a:'2막',h:'성탄절 아침',t:['마리가 자기 방에서 깨어납니다. 프리츠가 뛰어 들어오고, 둘은 꿈에서 겪은 일을 이야기합니다.','꿈이었는지 정말 있었던 일인지는 마리도 모릅니다.'],l:'막이 내리면 천장을 한 번 더 보십시오. 밤의 여신은 디오니소스와 저승 사이에 있습니다.'}];
+PLAY.forEach(function(d,i){d.b=i*360/PLAY.length;d.g=d.a;d.s=d.h});
+var $=function(i){return document.getElementById(i)},el=function(t,x,c){var n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n},R=Math.PI/180,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var app=$('app'),D=SKY,mode='pic',cur=0,head=0,wp=0,whole=false,cards=[],labs=[],keep={sky:0,play:0};
+function mod(a){return(a%360+360)%360}function dif(a,b){return((a-b+540)%360+360)%360-180}function mod2(i){var n=D.length;return(i%n+n)%n}
+function build(){$('wheel').textContent='';$('face').textContent='';$('lay').querySelectorAll('.lb').forEach(function(n){n.remove()});labs=[];
+ cards=D.map(function(d,i){var c=el('div',null,'ci'),r=el('div',null,'r1'),g=el('i',d.g,'tg');g.style.cssText='font-style:normal;--t:'+(D===SKY?'#8a5a2b':d.a==='1막'?'#2f5f9e':'#8b3a4a');r.append(g,el('b',(i+1)+' / '+D.length));c.append(r,el('span',d.h,'nm'));$('wheel').append(c);
+  var u=el('u');u.style.cssText='background:var(--ink);transform:rotate('+d.b+'deg) translateY(-124px)';$('face').append(u);
+  if(D===SKY){var b=el('button',null,'lb');b.append(el('span',d.h));b.onclick=function(){if(!moved)pick(i)};$('lay').append(b);labs.push(b)}return c});
+ (D===SKY?[['무대',0],['오른쪽',90],['뒤',180],['왼쪽',270]]:[]).forEach(function(a){var e=el('em',a[0]);e.style.transform='rotate('+a[1]+'deg) translateY(-104px)';$('face').append(e)})}
+function putCards(){var n=D.length;cards.forEach(function(c,i){var o=i-wp;o-=n*Math.round(o/n);var a=Math.abs(o);c.style.visibility=a>2.2?'hidden':'visible';c.style.transform='translateX('+o*103+'%) scale('+(1-Math.min(a,1)*.05)+')';c.style.opacity=1-Math.min(a,1)*.35})}
+function near(){var b=0,m=999;D.forEach(function(d,i){var g=Math.abs(dif(d.b,head));if(g<m){m=g;b=i}});return b}
+/* 말풍선: 이름표와 말풍선은 세로선으로만 잇는다 */
+function place(P,s){var w=$('hero').clientWidth,h=$('hero').clientHeight,used=[],top=app.classList.contains('full')?110:h<320?8:62,bb=$('bub'),st=$('stem'),q=P[cur],vis=q&&q.v&&q.x>8&&q.x<w-8&&q.y>8&&q.y<h-8,box=null;
+ if(vis){var bw=bb.offsetWidth,bh=bb.offsetHeight,gap=Math.max(20,s||20),y=q.y-gap-bh,below=y<top;if(below)y=Math.min(q.y+gap,h-bh-10);var x=Math.max(14,Math.min(w-bw-(y<58?66:14),q.x-bw/2));bb.style.transform='translate('+x+'px,'+y+'px)';var a=below?q.y:y+bh,z=below?y:q.y;st.style.transform='translate('+q.x+'px,'+a+'px)';st.style.height=Math.max(0,z-a)+'px';box=[x-4,y-4,x+bw+4,y+bh+4];used.push(box)}
+ bb.classList.toggle('off',!vis);st.classList.toggle('off',!vis);
+ labs.forEach(function(n,i){var p=P[i],z=(n.offsetWidth||60),H=(n.offsetHeight||40);if(i===cur||!p.v){n.classList.add('hid');return}var X=p.x-z/2,Y=p.y-H,b=[X-3,Y-2,X+z+3,p.y+2],bad=X<4||X+z>w-4||Y<top-8||p.y>h-6||used.some(function(u){return b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]});n.classList.toggle('hid',bad);if(!bad){used.push(b);n.style.transform='translate('+X+'px,'+Y+'px)'}})}
+function bub(){var d=D[cur];$('bub').style.width=$('hero').clientHeight<320?'min(270px,calc(100% - 80px))':'';if($('bub').dataset.k!==d.h){$('bub').dataset.k=d.h;$('bub').firstChild.textContent=d.h;$('bub').lastChild.textContent=d.s}}
+/* 천장 그림: 다이얼이 도는 만큼 천장이 돌고, 고른 인물이 똑바로 선다 */
+var rr=SKY[0].r;
+function putPic(){var w=$('hero').clientWidth,h=$('hero').clientHeight,s,cx=w/2,cy;if(whole){s=Math.min(w,h)/1010;cy=h/2}else{s=Math.max(1.05,Math.min(1.7,h/300));cy=h*(h<320?.78:.66)-rr*s}
+ var a=head*R,c=Math.cos(a),n=Math.sin(a);$('sky').style.transform='translate('+cx+'px,'+cy+'px) rotate('+head+'deg) scale('+s+') translate(-520px,-520px)';
+ var P=SKY.map(function(d){var X=d.x-603,Y=d.y-566;return{x:cx+(X*c-Y*n)*s,y:cy+(X*n+Y*c)*s,v:true}});place(P,whole?20:h<320?44:52*s)}
+function paint(k){var i=k!=null?k:near();if(i!==cur||k!=null){if(i!==cur)hush();cur=i}var d=D[cur];
+ $('dg').textContent=cur+1;$('dn').textContent=D===SKY?(mode==='cam'?'카메라':'천장화'):d.a;$('face').style.transform='rotate('+-head+'deg)';$('dial').setAttribute('aria-valuenow',Math.round(mod(head))%360);$('dial').setAttribute('aria-valuetext',d.h);putCards();
+ if(mode==='play'){if($('txt').dataset.k!==''+cur){$('txt').dataset.k=cur;var t=$('txt');t.textContent='';t.append(el('small',d.a+' · '+(cur+1)+'번째 장면'),el('h2',d.h));d.t.forEach(function(x){t.append(el('p',x))});t.append(el('small','볼 것'),el('p',d.l));t.scrollTop=0}}else{bub();if(mode==='pic')putPic()}}
+var an=0;function go(i){i=mod2(i);cancelAnimationFrame(an);var f=head,t=dif(D[i].b,head),w0=wp,n=D.length,dw=i-wp,r0=rr,r1=D[i].r||rr;dw-=n*Math.round(dw/n);var s=performance.now(),T=RM?1:Math.min(1100,460+Math.abs(t)*5);
+ (function step(now){var k=Math.min(1,Math.max(0,(now-s)/T)),e=1-Math.pow(1-k,3);head=f+t*e;wp=w0+dw*e;rr=r0+(r1-r0)*e;if(k>=1){head=D[i].b;wp=i}paint(k>.5?i:undefined);if(k<1)an=requestAnimationFrame(step)})(s)}
+function pick(i){if(mode==='cam'){hold=Date.now()+6000;cur=i;head=D[i].b;wp=i;paint(i)}else go(i)}
+function free(h){cancelAnimationFrame(an);head=mod(h);var i=near(),j=dif(head,D[i].b)>0?mod2(i+1):mod2(i-1),g=Math.abs(dif(D[j].b,D[i].b))||1,o=dif(head,D[i].b)/g;wp=i+o;if(D[i].r)rr=D[i].r+(D[j].r-D[i].r)*Math.min(1,Math.abs(o));paint()}
+/* 끌기 */
+var moved=false;function drag(n,per,end,tap){var d=null;n.addEventListener('pointerdown',function(e){if(e.target.closest('#big,#attr,#ask,#bub'))return;cancelAnimationFrame(an);moved=false;d={x:e.clientX,h:head,w:wp,t:e.target}});
+ addEventListener('pointermove',function(e){if(!d)return;var x=e.clientX-d.x;if(!moved&&Math.abs(x)>7)moved=true;if(moved)per(x,d)});
+ addEventListener('pointerup',function(e){if(!d)return;var a=d;d=null;if(moved)end(e.clientX-a.x,a)});n.addEventListener('click',function(e){if(!moved&&tap)tap(e.target)});addEventListener('pointercancel',function(){if(d&&moved)go(near());d=null})}
+drag($('hero'),function(x,d){if(mode==='pic')free(d.h-x*(whole?.5:.16))},function(x){if(mode==='pic')go(near());else if(mode==='play'&&Math.abs(x)>50)go(cur+(x<0?1:-1))},function(t){if(mode==='pic'&&!t.closest('.lb')){whole=!whole;$('fol').classList.toggle('on',whole);paint(cur)}});
+drag($('dial'),function(x,d){if(mode!=='cam')free(d.h-x*.42)},function(){if(mode!=='cam')go(near())});
+drag($('wheel'),function(x,d){wp=d.w-x/230;putCards()},function(x,a){var i=Math.abs(x)>40?Math.round(a.w)+(x<0?Math.max(1,Math.round(-x/230)):-Math.max(1,Math.round(x/230))):cur;pick(mod2(i))},function(t){var c=t.closest('.ci');if(!c)return;var i=cards.indexOf(c);i===cur?openD(i):pick(i)});
+$('wheel').addEventListener('keydown',function(e){if(e.key==='Enter')openD(cur)});
+addEventListener('keydown',function(e){if(e.key==='Escape')shut();if($('sheet').classList.contains('on'))return;if(e.key==='ArrowRight')pick(mod2(cur+1));if(e.key==='ArrowLeft')pick(mod2(cur-1))});
+/* 카메라. 7열 12·11번의 눈에서 본 천장: 높이와 거리는 1885년 단면도에서 얻은 어림값이고, 어긋남은 손가락으로 맞춘다 */
+var G={top:20.2,sag:1.8,r:7.15,back:-1.4},F=0,ox=0,oy=0,hs=1,M3=null,last=0,stream=null,hold=0,aligned=false,raf=0;
+function mat(a,b,g){a*=R;b*=R;g*=R;var A=Math.cos(a),B=Math.sin(a),C=Math.cos(b),E=Math.sin(b),X=Math.cos(g),Y=Math.sin(g);return[A*X-B*E*Y,-B*C,A*Y+B*E*X,B*X+A*E*Y,A*C,B*Y-A*E*X,-C*Y,E,C*X]}
+function scr(){var a=((screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation)||0)*R;return[Math.cos(a),Math.sin(a)]}
+function foc(){var v=$('cam'),w=$('hero').clientWidth,h=$('hero').clientHeight,vw=v.videoWidth||1080,vh=v.videoHeight||1920,k=Math.max(w/vw,h/vh);return Math.max(vw,vh)*k/2/Math.tan(32*R)}
+function pt(d){var u=(d.x-603)/420,v=(d.y-566)/420,r=u*G.r+ox,f=v*G.r+G.back+oy,z=(G.top-G.sag*(u*u+v*v))*hs,s=Math.sin(F),c=Math.cos(F);return[r*c+f*s,-r*s+f*c,z]}
+function proj(p,f,q){var m=M3,x=m[0]*p[0]+m[3]*p[1]+m[6]*p[2],y=m[1]*p[0]+m[4]*p[1]+m[7]*p[2],z=-(m[2]*p[0]+m[5]*p[1]+m[8]*p[2]),X=x*q[0]+y*q[1],Y=-x*q[1]+y*q[0];return{x:$('hero').clientWidth/2+f*X/z,y:$('hero').clientHeight/2-f*Y/z,v:z>.5}}
+function hit(sx,sy){var f=foc(),q=scr(),X=(sx-$('hero').clientWidth/2)/f,Y=-(sy-$('hero').clientHeight/2)/f,x=X*q[0]-Y*q[1],y=X*q[1]+Y*q[0],m=M3,a=m[0]*x+m[1]*y-m[2],b=m[3]*x+m[4]*y-m[5],c=m[6]*x+m[7]*y-m[8];if(c<.3)return null;var k=19*hs/c,s=Math.sin(F),e=Math.cos(F);return[(a*e-b*s)*k,(a*s+b*e)*k]}
+function camDraw(){raf=0;if(mode!=='cam')return;raf=requestAnimationFrame(camDraw);if(!M3||!aligned){$('bub').classList.add('off');$('stem').classList.add('off');labs.forEach(function(n){n.classList.add('hid')});return}
+ var f=foc(),q=scr(),w=$('hero').clientWidth/2,h=$('hero').clientHeight/2,P=SKY.map(function(d){return proj(pt(d),f,q)}),b=-1,m=1e9;P.forEach(function(p,i){if(!p.v)return;var g=Math.hypot(p.x-w,p.y-h)-(i===cur?26:0);if(g<m){m=g;b=i}});
+ if(b>=0&&b!==cur&&Date.now()>hold&&m<Math.min(w,h)*1.1){head=SKY[b].b;wp=b;paint(b)}place(P)}
+addEventListener('deviceorientation',function(e){if(e.beta==null||e.gamma==null)return;M3=mat(e.alpha||0,e.beta,e.gamma);last=Date.now()});
+function stopCam(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;$('cam').srcObject=null}
+var turn=0;function startCam(){var my=++turn,P=window.DeviceOrientationEvent,o=P&&P.requestPermission?P.requestPermission().catch(function(){return 'denied'}):Promise.resolve(P?'granted':'denied'),v=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).catch(function(){return null}):Promise.resolve(null);
+ Promise.all([o,v]).then(function(a){if(my!==turn||mode!=='cam'){if(a[1])a[1].getTracks().forEach(function(t){t.stop()});return}
+  if(!a[1]){setMode('pic');say('카메라를 열 수 없어 천장 그림으로 보여 드립니다.');return}stream=a[1];$('cam').srcObject=stream;$('cam').play().catch(function(){});
+  if(a[0]!=='granted'){setMode('pic');say('움직임 센서가 허용되지 않아 천장 그림으로 보여 드립니다.');return}align();var t=Date.now();setTimeout(function(){if(my===turn&&mode==='cam'&&last<t){setMode('pic');say('움직임 센서를 읽지 못해 천장 그림으로 보여 드립니다.')}},3000)})}
+function align(){aligned=false;$('ask').classList.add('on')}
+$('ok').onclick=function(){if(!M3)return;var x=-M3[2],y=-M3[5];if(Math.hypot(x,y)<.5){say('휴대폰을 세워 무대를 비춘 뒤 눌러 주십시오.');return}F=Math.atan2(x,y);ox=oy=0;hs=1;aligned=true;$('ask').classList.remove('on');say('이제 천장을 비추십시오. 어긋나면 말풍선을 손가락으로 끌어 맞춥니다.')};
+/* 한 손가락은 옮기기, 두 손가락은 돌리기와 크기 */
+(function(){var p={},pre=null,H=$('hero');function xy(e){var b=H.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+ H.addEventListener('pointerdown',function(e){if(mode!=='cam'||!aligned||e.target.closest('button:not(.lb)'))return;p[e.pointerId]=xy(e);pre=null});
+ addEventListener('pointermove',function(e){if(!p[e.pointerId]||mode!=='cam'||!M3)return;var o=p[e.pointerId],n=xy(e),k=Object.keys(p);if(k.length===1){if(moved){var a=hit(o[0],o[1]),b=hit(n[0],n[1]);if(a&&b){ox+=b[0]-a[0];oy+=b[1]-a[1]}hold=Date.now()+1500}p[e.pointerId]=n;return}
+  p[e.pointerId]=n;var u=p[k[0]],v=p[k[1]],A=Math.atan2(v[1]-u[1],v[0]-u[0]),L=Math.hypot(v[0]-u[0],v[1]-u[1]);if(pre){F+=Math.atan2(Math.sin(A-pre[0]),Math.cos(A-pre[0]))*(M3[8]<0?-1:1);hs=Math.max(.6,Math.min(1.6,hs*pre[1]/L))}pre=[A,L]});
+ function up(e){delete p[e.pointerId];pre=null}addEventListener('pointerup',up);addEventListener('pointercancel',up)})();
+document.addEventListener('visibilitychange',function(){if(document.hidden){hush();if(mode==='cam')setMode('pic')}});
+function setMode(m){if(mode==='cam'&&m!=='cam'){turn++;stopCam();$('ask').classList.remove('on')}keep[D===SKY?'sky':'play']=cur;var was=D;mode=m;D=m==='play'?PLAY:SKY;app.className='m-'+m+(m==='cam'?' full':'');
+ document.querySelectorAll('.gp').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m)});$('fol').setAttribute('aria-label',m==='cam'?'무대에 다시 맞추기':m==='pic'?'천장 전체 보기':'처음 장면으로');$('fol').classList.toggle('on',m==='pic'&&whole);
+ if(was!==D||!cards.length){build();cur=keep[D===SKY?'sky':'play']}cancelAnimationFrame(an);head=D[cur].b;wp=cur;if(D[cur].r)rr=D[cur].r;$('txt').dataset.k='';$('bub').dataset.k='';paint(cur);
+ if(m==='cam'){if(!raf)raf=requestAnimationFrame(camDraw);startCam()}}
+document.querySelectorAll('.gp').forEach(function(b){b.onclick=function(){if(b.dataset.m!==mode)setMode(b.dataset.m)}});
+$('big').onclick=function(){if(mode==='cam'){setMode('pic');return}app.classList.toggle('full');paint(cur)};
+$('fol').onclick=function(){if(mode==='cam')align();else if(mode==='pic'){whole=!whole;this.classList.toggle('on',whole);paint(cur)}else go(0)};
+$('bub').onclick=function(){if(!moved)openD(cur)};
+addEventListener('resize',function(){setTimeout(function(){paint(cur)},60)});
+/* 시트와 읽어 주기 */
+function crop(box,d,w,h,s){var i=el('img');i.src='ceiling.jpg';i.alt=d.h;i.style.transform='translate('+w/2+'px,'+(h*.52-d.r*s)+'px) rotate('+d.b+'deg) scale('+s+') translate(-520px,-520px)';box.append(i);return box}
+function hush(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function shut(){hush();$('sheet').classList.remove('on');$('scrim').classList.remove('on')}function show(){$('sin').scrollTop=0;$('sheet').classList.add('on');$('scrim').classList.add('on')}
+$('scrim').onclick=$('grab').onclick=shut;(function(){var y=null;$('grab').addEventListener('touchstart',function(e){y=e.touches[0].clientY},{passive:true});$('grab').addEventListener('touchend',function(e){if(y!=null&&e.changedTouches[0].clientY-y>30)shut();y=null})})();
+function openD(i){hush();var d=D[i],s=$('sin');s.textContent='';if(D===SKY){var w=$('app').clientWidth-58;s.append(crop(el('div',null,'crop'),d,w,w/1.35,w/190));var a=el('a','천장 사진 Wikimedia Commons · CC0','cr');a.href=SRC;a.target='_blank';a.rel='noopener';s.append(a)}
+ s.append(el('h2',d.h),el('div',d.g+(D===SKY?' · '+side(d.b):''),'hu'));d.t.forEach(function(t){s.append(el('p',t))});s.append(el('h3','지금 볼 것'),el('p',d.l));
+ var r=el('div',null,'acts');if(window.speechSynthesis){var b=el('button','듣기');b.onclick=function(){if(speechSynthesis.speaking){hush();b.textContent='듣기';return}var u=new SpeechSynthesisUtterance([d.h].concat(d.t,d.l).join(' '));u.lang='ko-KR';u.rate=.98;u.onend=u.onerror=function(){b.textContent='듣기'};b.textContent='멈추기';speechSynthesis.speak(u)};r.append(b)}
+ var n=el('button','다음, '+D[mod2(i+1)].h);n.onclick=function(){pick(mod2(i+1));openD(mod2(i+1))};r.append(n);s.append(r);show()}
+function side(b){return b<20||b>340?'무대 바로 위':b<150?'오른쪽':b<205?'뒤쪽':'왼쪽'}
+$('lst').onclick=function(){var s=$('sin');s.textContent='';s.append(el('h2',D===SKY?'천장 한 바퀴':'줄거리'),el('div',D===SKY?'무대 위 아폴론에서 오른쪽으로':'쉬는 시간은 네 번째 장면 뒤','hu'));D.forEach(function(d,i){var b=el('button',null,'li'),x=el('span');if(D===SKY)b.append(crop(el('div',null,'th'),d,58,44,.42));x.append(el('b',(i+1)+'. '+d.h),el('small',D===SKY?d.g+' · '+side(d.b):d.a));b.append(x);b.onclick=function(){shut();pick(i)};s.append(b)});
+ if(D===SKY){[['인물 배치: 극장 공식 설명','https://www.opera.hu/en/about-us/building/opera/the-auditorium/'],['해설: Google Arts & Culture','https://artsandculture.google.com/story/owXRPsMQbb0oLg']].forEach(link)}else link(['줄거리: 극장 공식 페이지 2026/27','https://aholkinyilikavilag.opera.hu/en/programme/2026-2027/the-nutcracker/']);function link(l){var a=el('a',l[0],'cr');a.href=l[1];a.target='_blank';a.rel='noopener';s.append(a)}show()};
+var SRC='https://commons.wikimedia.org/wiki/File:Budapest,_Opera,_30.jpg',tz=0;$('attr').href=SRC;function say(t){var o=$('toast');o.firstElementChild.textContent=t;o.classList.add('on');clearTimeout(tz);tz=setTimeout(function(){o.classList.remove('on')},6000)}
+setMode('pic');if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
