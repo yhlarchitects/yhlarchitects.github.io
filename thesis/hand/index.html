@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1d1613">
 <title>Gesture Slides</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gsw-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='dark'}</script>
-<link rel="stylesheet" href="app.8fcb5ffcec.css">
+<link rel="stylesheet" href="app.c967973fc6.css">
 </head>
 <body>
 <main class="deck">
@@ -17,11 +17,10 @@
   <section id="test" data-title="시험" data-stay data-point="p1" data-v="p2" data-fist="p3"><h1>시험<span>동작 열 가지</span></h1><p class="tip">하나씩 해 보십시오. 되면 파래집니다.</p>
     <ol class="tests"></ol><div class="res"><button class="pill copy">결과 복사</button><span class="stat"></span></div></section>
   <section id="strings" data-title="실" data-play><h1>실<span>열 손가락에 거는 면</span></h1><p class="tip">손가락을 튕기면 그 실이 떱니다. 폰을 세워 두면 두 손을 다 쓸 수 있습니다.</p></section>
-  <section id="land" data-title="대지" data-play><h1>대지<span>벽 없는 한 판</span></h1><p class="tip">손가락을 펴면 언덕이 솟고 길이 새로 납니다. 집으면 안뜰이 옮겨집니다.</p></section>
-  <section id="rhizome" data-title="리좀" data-play><h1>리좀<span>끊기지 않는 판</span></h1><p class="tip">손가락을 벌리면 위아래가 이어지고, 모으면 끊깁니다. 빛은 계단 없이 오르내립니다.</p></section>
-  <section id="grain" data-title="결" data-draw data-v="up" data-fist="wipe"><h1>결<span>선이 갈라지고 합쳐집니다</span></h1><p class="tip">검지로 긋고, 브이로 일으키고, 주먹으로 지웁니다.</p><p class="hint">손바닥을 멈춘 뒤<br>검지로 휘어진 선을 두세 개 그어 보십시오</p>
-    <div class="acts"><button class="pill" data-act="v">일으키기</button><button class="pill" data-act="fist">지우기</button></div></section>
-  <section id="plan" data-title="도면" data-zoom><h1>도면<span>등고선으로 된 평면</span></h1><p class="tip">손가락을 집은 채 카메라로 다가가면 커집니다. 안뜰 8의 오른쪽 유리 옆에 글이 있습니다.</p></section>
+  <section id="model" data-title="건물" data-play><h1>롤렉스 러닝센터<span>SANAA, 로잔, 2010</span></h1><p class="tip">손을 펴면 지붕이 들리고, 오므리면 닫힙니다. 손을 옮기면 돌아갑니다.</p></section>
+  <section id="cut" data-title="단면" data-play><h1>단면<span>손 높이에서 잘립니다</span></h1><p class="tip">손을 올리면 북쪽으로, 내리면 남쪽으로 자르는 자리가 움직입니다.</p></section>
+  <section id="inside" data-title="안" data-play><h1>안<span>눈높이 1.6m로 걷습니다</span></h1><p class="tip">손을 옮기는 쪽을 바라봅니다. 주먹을 쥐면 멈춥니다.</p></section>
+  <section id="plan" data-title="평면도" data-zoom><h1>평면도<span>등고선 0.5m 간격</span></h1><p class="tip">손가락을 집은 채 카메라로 다가가면 의자까지 커집니다. 도면 SANAA, 지붕 높이 swisstopo 측량.</p></section>
 </main>
 <canvas class="ghost" aria-hidden="true"></canvas>
 <div id="gs">
@@ -40,7 +39,7 @@
     <div class="row"><button class="pill main go">시작</button><button class="pill nocam">카메라 없이</button></div></div>
   <div class="panel help" role="dialog" aria-label="동작과 설정" hidden><h2>동작<span>먼저 손바닥을 멈춥니다</span></h2>
     <table>
-      <tr><td>손바닥 멈추기</td><td>아래 숫자가 파래지면 동작을 받습니다. 점, 실, 대지, 리좀 장면에서는 1초</td></tr>
+      <tr><td>손바닥 멈추기</td><td>아래 숫자가 파래지면 동작을 받습니다. 점, 실, 건물, 단면, 안 장면에서는 1초</td></tr>
       <tr><td>옆으로 쓸기</td><td>왼쪽은 다음, 오른쪽은 이전</td></tr>
       <tr><td>한 손으로 집기</td><td>도면을 끌고, 카메라로 다가가면 확대</td></tr>
       <tr><td>두 손으로 집기</td><td>벌리면 확대, 모으면 축소</td></tr>
@@ -52,6 +51,6 @@
     <div class="row"><button class="pill main shut">닫기</button></div></div>
   <div class="panel note" role="alert" hidden></div>
 </div>
-<script src="app.c69fdfebbd.js"></script>
+<script src="app.6d99314d0b.js"></script>
 </body>
 </html>
