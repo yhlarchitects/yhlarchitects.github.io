@@ -187,9 +187,10 @@ function goFull(i,smooth){var x=FULL[i];if(!x)return;
 /* 다음 일정: 여행 중이면 지금 뒤의 첫 일정 */
 function nextJ(d,L){var n=Date.now(),j=0;if(DATE[d]!==new Date(n+36e5).toISOString().slice(0,10))return 0;
   for(var i=0;i<L.length;i++){j=i;var m=L[i].it?tm(L[i].it.t):-1;if(m>=0&&new Date(DATE[d]+'T'+hm(m)+':00+01:00').getTime()+45*6e4>=n)break}return j}
-function nearL(s){var L=s.L,b=L[Math.round(V5.pos[s.id+'0']||0)],base;if(!b||!b.p||!b.p.lat)b=L.filter(function(x){return x.p&&x.p.lat})[0];base=b?b.p:{lat:47.4975,lng:19.055};
-  var on={};L.forEach(function(x){if(x.p)on[x.p.id]=1});
-  return D.places.filter(function(p){return p.lat&&!on[p.id]&&p.cat!=='move'}).map(function(p){var x=placeX(p);x.km=km5(base,p);return x}).sort(function(a,b){return a.km-b.km}).slice(0,10)}
+/* 가까운 곳: 카드를 열면 맨 아래에. 그날 일정에 있는 곳은 빼고 1.5 km 안 세 곳까지 */
+function nearL(p,d){if(!p||!p.lat)return [];var on={};on[p.id]=1;(T().days[d]||[]).forEach(function(it){if(it.place)on[it.place]=1});
+  return D.places.filter(function(q){return q.lat&&!on[q.id]&&q.cat!=='move'}).map(function(q){var x=placeX(q);x.km=km5(p,q);return x}).filter(function(x){return x.km<=1.5}).sort(function(a,b){return a.km-b.km}).slice(0,3)}
+function nearH(p,d){var L=nearL(p,d);return L.length?'<div class="lbl">'+esc(X5.near)+'</div>'+L.map(function(x){return '<button class="row nr5" data-p="'+esc(x.p.id)+'"><span class="sw" style="--c:'+(TC5[x.cat]||x.c)+'"></span><span class="t">'+dist5(x.km)+'</span><span class="n">'+esc(x.p.ko)+'</span></button>'}).join(''):''}
 function mineL(t){return FULL.filter(function(x){return x.p&&(t?!placeDay(x.p.id):!!placeDay(x.p.id))})}
 function findL(){var q=V5.q.trim().toLowerCase();if(!q)return FULL.slice();
   var W1=q.split(/\s+/),f=function(p){return (p.ko+' '+p.name).toLowerCase().indexOf(q)>=0?0:1};return D.places.filter(function(p){var h=(p.ko+' '+p.name+' '+(p.area||'')+' '+(CAT[p.cat]||'')+' '+(p.desc||'')).toLowerCase();return W1.every(function(w){return h.indexOf(w)>=0})}).sort(function(a,b){return f(a)-f(b)}).map(placeX)}
@@ -226,7 +227,7 @@ function note5(tag,ma,mb,sel,ps,ta){return '<div class="nb"><div class="r1"><but
 function sceneHTML(x){
   if(x.k==='check')return ckInner();if(x.k==='flight')return flInner();
   if(x.k==='quote')return words5(X5.q,'hd')+note5(QT.a,X5.yr,QT.y,'<span lang="hu">'+huLines(QT.hu)+'</span>',[QT.ko,QT.w],'nq');
-  if(x.k==='day')return '<div class="v-h">'+tog5(X5.plan,X5.near)+(x.L[0]&&x.L[0].k==='item'&&x.d.note?'<p class="su5">'+tm5(x.d.note)+'</p>':'')+'</div><div class="car"></div>';
+  if(x.k==='day')return '<div class="car"></div>';
   if(x.k==='mine')return '<div class="v-h">'+tog5(X5.dated,X5.undated)+'</div><div class="car"></div>';
   if(x.k==='find')return '<div class="v-h"><div class="sr"><label class="gp in" data-a="inp">'+IC5.find+'<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+esc(X5.ph)+'" placeholder="'+esc(X5.ph)+'" value="'+esc(V5.q)+'"><button class="cl" data-a="clr" aria-label="'+esc(X5.clr)+'">'+IC5.x+'</button></label><button class="gp rb5" data-a="wr" aria-label="'+esc(X5.note)+'">'+IC5.pen+'</button></div>'+tog5(X5.ex,X5.cats)+'<div class="lb5"></div></div><div class="car"></div>';
   if(x.k==='wall')return '<div class="wl"></div>';return ''}
@@ -239,7 +240,7 @@ function wall5(){var td=ddToday(),on={};(T().days[td==='pre'?DAYS[0].id:td]||[])
     h+='<div class="wr"><div class="ws">'+L.join('')+'</div><div class="ws" aria-hidden="true">'+L.join('').replace(/<button /g,'<button tabindex="-1" ')+'</div></div>'}return h}
 function cardHTML(x){return '<div class="card v5 k-'+x.k+'"><div class="sc5">'+sceneHTML(x)+'</div></div>'}
 /* 도는 카드 */
-function carList(i){var x=deck[i],t=V5.tab[x.id]||0,L;if(x.k==='day')return t?nearL(x):x.L;
+function carList(i){var x=deck[i],t=V5.tab[x.id]||0,L;if(x.k==='day')return x.L;
   if(x.k==='mine'){if(FULL[0]&&FULL[0].k==='empty')return FULL.slice(0,1);L=mineL(t);return L.length?L:[{k:'empty',day:'mine',side:'<em>'+esc((t?X5.undated:X5.dated)+' · '+X5.cnt(0))+'</em><span></span>'}]}
   if(t)return catL();L=findL();return L.length?L:[{k:'none'}]}
 function carFill(i,en){var x=deck[i],el=cards[i],b=el.querySelector('.car'),L=carList(i),k=x.id+(V5.tab[x.id]||0);
@@ -265,7 +266,7 @@ function carGo(c,t,ms){t=Math.max(0,Math.min(c.L.length-1,t));if(c.an)c.an.stop(
   c.an=run(ms||620,function(k){carSet(c,p0+(t-p0)*(ms?EO5:EZ5)(k));var n=Math.round(c.pos);if(n!==b){b=n;haptic(4)}},function(){c.an=null;carSet(c,t)})}
 function carEnter(c){if(window.RMO)return;if(c.ea)c.ea.stop();c.en=1.15;carPaint(c);c.ea=run(620,function(k){c.en=k>=1?0:1.15*(1-EO5(k));carPaint(c)})}
 /* 전환 알약 */
-function tabPut(i,t){var el=cards[i],b=el.querySelector('.bl');b._x=t;b.style.transform='translate3d('+(t*103.25).toFixed(2)+'%,0,0)';b.children[0].style.opacity=t<.5?1:0;b.children[1].style.opacity=t<.5?0:1;el.classList.toggle('t1',t>=.5);
+function tabPut(i,t){var el=cards[i],b=el.querySelector('.bl');if(!b)return;b._x=t;b.style.transform='translate3d('+(t*103.25).toFixed(2)+'%,0,0)';b.children[0].style.opacity=t<.5?1:0;b.children[1].style.opacity=t<.5?0:1;el.classList.toggle('t1',t>=.5);
   el.querySelectorAll('.tog .gp').forEach(function(x,k){x.setAttribute('aria-pressed',String(k===Math.round(t)))})}
 function qSet(t){V5.q=t;var n=cards[0]&&cards[0].querySelector('.sr input');if(n){n.value=t;cards[0].classList.toggle('hasq',!!t)}}
 function tabGo(i,t){var x=deck[i],b=cards[i].querySelector('.bl'),x0=b._x||0,same=(V5.tab[x.id]||0)===t;
@@ -885,7 +886,7 @@ setTimeout(function(){var r=document.getElementById('bRead'),b=document.createEl
   b.addEventListener('click',function(){ntOpen()});r.parentNode.appendChild(b)},0);
 function openX(x){if(!x)return;var h='';stage.querySelectorAll('.ci.op').forEach(function(e){e.classList.remove('op')});var o5=curEl();if(o5&&o5.classList.contains('ci'))o5.classList.add('op');
   if(x.k==='item'){var p=x.p,d=dayOf(x.day);
-    h=heroHTML(x)+credit(p,x.it)+'<h2>'+esc(e5(x.it.h)||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(e5(x.it.p))+'</p>':'')+(p?placeBlock(p):goFree5(x))}
+    h=heroHTML(x)+credit(p,x.it)+'<h2>'+esc(e5(x.it.h)||(p?p.ko:''))+(x.it.t?' · '+esc(x.it.t):'')+'</h2><p class="hu">'+esc(d.short)+(p?' · '+esc(p.name):'')+'</p>'+(x.it.p?'<p class="body">'+esc(e5(x.it.p))+'</p>':'')+(p?placeBlock(p)+nearH(p,x.day):goFree5(x))}
   else if(x.k==='place'){var p2=x.p;h=heroHTML(x)+credit(p2)+'<h2>'+esc(p2.ko)+'</h2><p class="hu">'+esc(p2.name)+' · '+esc(CAT[p2.cat]||'')+'</p>'+placeBlock(p2)}
   else if(x.k==='empty'){h='<h2>'+(x.day==='mine'?'Nothing saved in '+esc(T().name):esc(dayOf(x.day).title)+' · Free day')+'</h2><p class="hu">Press and hold a card in Places to save it to this trip. Then tap a date and it becomes a card for that day.</p><div class="acts"><button class="pri" id="goPl">See places</button><button class="glass" id="goTr">Switch trip</button></div>'}
   else if(x.k==='quote'){h=quoteHTML()+'<div class="acts" style="justify-content:center;margin-top:18px"><button class="glass" id="qNext">Another line</button></div>'}
@@ -895,6 +896,7 @@ function openX(x){if(!x)return;var h='';stage.querySelectorAll('.ci.op').forEach
     '<div class="fl glass"><h3>Return · Mon, Dec 28 · easyJet EZS1214</h3><div class="r"><span class="big">21:40</span><span class="mid">Budapest → Basel</span><span class="big">23:25</span></div><div class="r"><span class="sm">BUD</span><span class="sm">BSL</span></div><p class="note">The gate closes at 21:10. Leave the city at 19:00 on the 100E airport bus.</p></div>'}
   show(h,null);wireSheet()}
 function wireSheet(){
+  sin.querySelectorAll('.nr5').forEach(function(b){b.onclick=function(){haptic(6);openX(placeX(P[b.dataset.p]))}});
   var qn=document.getElementById('qNext');
   if(qn)qn.onclick=function(){QT=quote();var q=sin.querySelector('.qbig');q.style.opacity='0';setTimeout(function(){q.outerHTML=quoteHTML();var n=sin.querySelector('.qbig');n.style.opacity='0';requestAnimationFrame(function(){n.style.opacity='1'})},200);refreshQuoteCard()};
   function syncPB(id){var mn=isMine(id),pd=placeDay(id);sin.querySelectorAll('.pkb').forEach(function(b){b.className='glass pkb'+(mn?' on':'');b.setAttribute('aria-pressed',mn);b.setAttribute('aria-label',mn?'Saved to trip, tap to remove':'Add to trip');b.textContent=mn?'Saved ✓':'Save +'});
@@ -972,7 +974,7 @@ function dwPaint(){var o=DW.o;DW.wh.forEach(function(w){var i0=Math.max(0,Math.m
     var st=DW.gap/w.Rd;
     w.its.forEach(function(el,k){var d=k-pos;if(Math.abs(d)>1.2){if(el._v!==0){el.style.opacity='0';el._v=0}return}el._v=1;
       var a=(d*st*180/Math.PI).toFixed(3);el.style.transform='translate(-50%,-50%) translateX('+(-w.Rd)+'px) rotate('+a+'deg) translateX('+w.Rd+'px) rotate('+(-a*DW.up)+'deg)';
-      el.style.opacity=Math.max(0,1-Math.max(0,Math.abs(d)-.55)*1.6).toFixed(3);if(el._b!=='none'){el.style.filter='none';el._b='none'}})});
+      el.style.opacity=Math.max(0,1-Math.max(0,Math.abs(d)-.55)*2.3).toFixed(3);if(el._b!=='none'){el.style.filter='none';el._b='none'}})});
   DW.box.classList.toggle('off',!DW.on);if(DW.h1)DW.h1.classList.toggle('dwon',!!DW.on)}
 (function(){var I={pre:'<path d="M3.8 6.2l1.6 1.6 2.9-3.1"/><path d="M3.8 12.7l1.6 1.6 2.9-3.1"/><circle cx="5.6" cy="19" r="1.1" fill="currentColor" stroke="none"/><path d="M11.5 6.5h8.7M11.5 13h8.7M11.5 19h8.7"/>',place:'<circle cx="12" cy="8.2" r="4.6"/><path d="M12 12.8v8.4"/>',mine:'<path d="M6.8 3.6h10.4c.4 0 .7.3.7.7v16.1l-5.9-4.2-5.9 4.2V4.3c0-.4.3-.7.7-.7z"/>'};
   var lab={};SEG.forEach(function(x){lab[x.id]=x.t});
