@@ -599,7 +599,14 @@ var BA5={'szechenyi-baths':EN5?[
  ]};
 function bath5(p){var b=BA5[p.id];return b?'<section class="st5 ba5 glass">'+b.map(function(x,i){var t=i===2?'ol':'ul';return '<h3>'+x[0]+'</h3><'+t+'>'+x[1].map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</'+t+'>'}).join('')+'</section>':''}
 /* 지도 핀: 장소로 등록하지 않고 직접 쓴 일정도 제목에 아래 말이 있으면 핀을 찍고 동선에 잇는다(좌표: OpenStreetMap). 고를 수 있는 일정과 이동 카드는 뺀다 */
-var SP5=[{re:/빛의 트램/,id:'sp-tram2',cat:'cafe',ko:EN5?"Jászai Mari tér, tram 2":"빛의 트램 타는 곳",name:"Jászai Mari tér",lat:47.51284,lng:19.04794},
+var SP5=[
+ {re:/Rákóczi út 18/,id:'sp-rakoczi18',cat:'arch',ko:EN5?'Rákóczi út 18':'Rákóczi út 18',name:'Rákóczi út 18',lat:47.49564,lng:19.06415},
+ {re:/안토니오 성당/,id:'sp-pasaret',cat:'arch',ko:EN5?'Pasaréti Páduai Szent Antal templom':'성 안토니오 성당',name:'Pasaréti Páduai Szent Antal templom',lat:47.52433,lng:18.99309},
+ {re:/너지 임레/,id:'sp-nagyimre',cat:'arch',ko:EN5?'Nagy Imre Emlékház':'너지 임레 기념관',name:'Nagy Imre Emlékház',lat:47.52394,lng:18.9973},
+ {re:/서카치 빌라/,id:'sp-szakats',cat:'arch',ko:EN5?'Pasaréti út 97':'서카치 빌라',name:'Pasaréti út 97',lat:47.52147,lng:18.99845},
+ {re:/몰나르 퍼르커시의 주택/,id:'sp-molnar',cat:'arch',ko:EN5?'Lotz Károly utca 4/b':'몰나르 퍼르커시의 주택',name:'Lotz Károly utca 4/b',lat:47.51819,lng:18.99787},
+ {re:/바로슈머요르/,id:'sp-varosmajor',cat:'arch',ko:EN5?'Városmajori Jézus Szíve-templom':'바로슈머요르 성심 성당',name:'Városmajori Jézus Szíve-templom',lat:47.50605,lng:19.02115},
+ {re:/버이더후녀드/,id:'sp-vajda',cat:'arch',ko:EN5?'Vajdahunyad vára':'버이더후녀드 성',name:'Vajdahunyad vára',lat:47.51535,lng:19.08188},{re:/빛의 트램/,id:'sp-tram2',cat:'cafe',ko:EN5?"Jászai Mari tér, tram 2":"빛의 트램 타는 곳",name:"Jászai Mari tér",lat:47.51284,lng:19.04794},
  {re:/우라니아/,id:'sp-urania',cat:'cafe',ko:EN5?"Uránia Nemzeti Filmszínház":"우라니아 영화관",name:"Uránia Nemzeti Filmszínház",lat:47.49528,lng:19.06508},
 {re:/라디오/,id:'sp-radio',cat:'cafe',ko:EN5?"Magyar Rádió, Bródy Sándor utca 5-7":"옛 라디오 방송국",name:"Magyar Rádió, Bródy Sándor utca 5-7",lat:47.49226,lng:19.06451},
 {re:/M4 푀밤/,id:'sp-m4fovam',cat:'cafe',ko:EN5?"Fővám tér":"M4 푀밤 광장 역",name:"Fővám tér",lat:47.48612,lng:19.05753},
@@ -2087,9 +2094,30 @@ document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^(=|
 function haptic(p){if(navigator.vibrate){try{navigator.vibrate(p||12)}catch(e){}return}
   try{var l=document.createElement('label'),i=document.createElement('input');l.setAttribute('aria-hidden','true');l.style.display='none';i.type='checkbox';i.setAttribute('switch','');
     l.appendChild(i);document.head.appendChild(l);l.click();document.head.removeChild(l)}catch(e){}}
+/* 근처: 지금 카드 자리에서 가까운 곳. 자리가 없는 카드는 그 앞(없으면 뒤) 일정의 자리를 쓴다 */
+function at6(it){return it&&(it.place?P[it.place]:spot5(it))||null}
+function base6(x){var q=x.p&&x.p.lat?x.p:at6(x.it);if(q&&q.lat)return q;var L=T().days[x.day]||[],i,k=x.j;for(i=k-1;i>=0;i--)if((q=at6(L[i]))&&q.lat)return q;for(i=k+1;i<L.length;i++)if((q=at6(L[i]))&&q.lat)return q;return null}
+function near6(x){var b=base6(x);if(!b)return {b:null,L:[]};var on={};on[b.id]=1;(T().days[x.day]||[]).forEach(function(it){var q=at6(it);if(q&&!on[q.id])on[q.id]=it.t||'·'});
+  return {b:b,L:D.places.filter(function(q){return q.cat!=='move'}).concat(SP5).filter(function(q){return q.lat&&q.id!==b.id}).map(function(q){return {p:q,km:km5(b,q),on:on[q.id]}}).sort(function(a,c){return a.km-c.km}).slice(0,10)}}
+/* 일정 카드를 꾹 누르면 뜨는 메뉴: 근처 · 카드 보기 · 이 날에서 빼기 */
+var HM={el:null};
+function hmClose(){var e=HM.el;if(!e)return;HM.el=null;e.classList.remove('on');setTimeout(function(){e.remove()},240)}
+function hmOpen(x){hmClose();var W6=EN5?{near:'Nearby',open:'Open card',del:'Remove from this day',from:'Near ',add:'Add to this day',none:'No place to measure from'}:{near:'근처 볼 곳',open:'카드 열기',del:'이 날에서 빼기',from:'',add:'이 날에 넣기',none:'기준이 될 자리가 없습니다'},
+  c=curEl(),r=c?c.getBoundingClientRect():{bottom:innerHeight/2,top:innerHeight/2},e=document.createElement('div');e.className='hm6';e.innerHTML='<div class="hm6-p" role="menu"></div>';document.body.appendChild(e);HM.el=e;var b=e.firstChild;
+  function put(){var h=b.offsetHeight,lo=70,hi=innerHeight-24-h;b.style.top=Math.max(lo,Math.min(hi,r.bottom+10))+'px'}
+  function root(){b.innerHTML='<button data-m="near">'+W6.near+'<i>›</i></button><button data-m="open">'+W6.open+'</button><button data-m="del" class="del">'+W6.del+'</button>';put()}
+  function near(){var N=near6(x);b.innerHTML='<button data-m="back" class="hd6"><i>‹</i>'+(N.b?esc(EN5?W6.from+(N.b.name||N.b.ko):N.b.ko+' '+X5.near):W6.near)+'</button><div class="ls6">'+(N.L.length?N.L.map(function(o,i){return '<div class="r6"><button data-m="go" data-i="'+i+'"><span class="sw" style="--c:'+(TC5[o.p.cat]||'#999')+'"></span><span class="n">'+esc(EN5?o.p.name:o.p.ko)+'</span><span class="t">'+dist5(o.km)+'</span></button>'+(o.on?'<span class="on6">'+(o.on==='·'?'✓':o.on)+'</span>':P[o.p.id]?'<button class="ad" data-m="add" data-i="'+i+'" aria-label="'+W6.add+'">+</button>':'')+'</div>'}).join(''):'<p>'+W6.none+'</p>')+'</div>';HM.N=N;put()}
+  root();requestAnimationFrame(function(){e.classList.add('on')});
+  /* 꾹 누른 손을 떼는 것은 고르기로 치지 않는다: 메뉴가 뜬 뒤 새로 누른 것만 받는다 */
+  var fresh=false;e.addEventListener('pointerdown',function(){fresh=true});
+  e.addEventListener('click',function(v){v.stopPropagation();if(!fresh&&v.detail!==0)return;var a=v.target.closest('[data-m]');if(!a){if(!v.target.closest('.hm6-p'))hmClose();return}haptic(6);var m=a.dataset.m,o=a.dataset.i!=null?HM.N.L[+a.dataset.i]:null;
+    if(m==='near')near();else if(m==='back')root();else if(m==='open'){hmClose();openX(x)}
+    else if(m==='del'){hmClose();var sn=snapTrip();removeItem(x.day,x.j);undoToast(dayOf(x.day).short.slice(0,5)+(EN5?': removed':'에서 뺐습니다'),sn);refresh()}
+    else if(m==='go'){if(P[o.p.id]){hmClose();openX(placeX(o.p))}else window.open(o.p.gm,'_blank','noopener')}
+    else if(m==='add'){hmClose();var s2=snapTrip();setPlaceDay(o.p.id,x.day);refresh();undoToast(esc(EN5?o.p.name:o.p.ko)+(EN5?' added':', 이 날에 넣었습니다'),s2)}})}
 /* 꾹 누르기: 0.45초 동안 카드 위 알약이 차오르고, 다 차면 진동과 함께 담기·빼기 */
 var LP={t:0,t2:0,done:false,armed:false,a:0};
-function lpStart(){var x=curX(),el=curEl();if(!el)return;var out=x.k==='item'||isMine(x.p.id),R=el.getBoundingClientRect();
+function lpStart(){var x=curX(),el=curEl();if(!el)return;if(x.k==='item'){LP.armed=false;clearTimeout(LP.t2);LP.t2=setTimeout(function(){if(curX()!==x)return;LP.done=true;prs5();haptic([10,40,14]);hmOpen(x)},430);return}var out=x.k==='item'||isMine(x.p.id),R=el.getBoundingClientRect();
   pkEl.className='hold'+(out?' out':'');pkEl.textContent=x.k==='item'?'Remove from day':(out?'Remove':'Save +');
   pkEl.style.left=(R.left+R.width/2)+'px';pkEl.style.top=(R.top-4)+'px';pkEl.style.transition='opacity .25s,transform .45s var(--spring)';
   LP.t=setTimeout(function(){pkEl.style.opacity='1';pkEl.style.transform='translate(-50%,-100%) scale(1)';pkEl.style.setProperty('--fill','0%');

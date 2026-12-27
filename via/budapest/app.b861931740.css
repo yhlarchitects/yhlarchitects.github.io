@@ -244,7 +244,7 @@ html.mapfull #mapF{background:var(--bg)}
 .trow .tsel{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .trow .tsel b{font-size:17px;font-weight:750;color:var(--ink)}
 .trow .tsel small{font-size:12.5px;color:var(--soft)}
-.trow.now .tsel b::after{content:' · now';color:var(--mute);font-weight:600;font-size:13px}
+.trow.now .tsel b::after{content:' · 지금';color:var(--mute);font-weight:600;font-size:13px}
 .trow .ta{display:flex;gap:4px;flex:none}
 .trow .ta button{height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--soft)}
 .trow .ta button.warn{background:#ea4a22;color:#fff}
@@ -1221,3 +1221,10 @@ html.dv5:lang(en) .trow .ta{gap:3px}html.dv5:lang(en) .trow .ta button{padding:0
 /* 날짜 줄은 날짜와 그날 이름만. 요일은 아래 원판에 있다 */
 html.disc .dsub :is(.dw-win.w,.dw-win.m){display:none!important}
 html.disc .dsub .dw-win.t{display:block!important}
+
+/* 일정 카드를 꾹 누르면 뜨는 메뉴 */
+.hm6{position:fixed;inset:0;z-index:70;opacity:0;transition:opacity .2s;touch-action:manipulation;-webkit-user-select:none;user-select:none}.hm6.on{opacity:1}
+.hm6-p{position:absolute;left:50%;width:min(320px,calc(100vw - 40px));border-radius:26px;overflow:hidden;background:color-mix(in srgb,var(--bg) 90%,var(--ink) 2%);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent);transform:translateX(-50%) scale(.92);transform-origin:50% 0;transition:transform .34s cubic-bezier(.22,1.28,.36,1)}.hm6.on .hm6-p{transform:translateX(-50%)}
+.hm6-p button{display:flex;align-items:center;width:100%;min-height:50px;padding:0 20px;font-size:16px;text-align:left;color:inherit;background:none;border:0}.hm6-p button:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}.hm6-p>button+button{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.hm6-p i{margin-left:auto;font-style:normal;font-size:22px;color:var(--soft)}.hm6-p .hd6{font-weight:650}.hm6-p .hd6 i{margin:0 10px 0 0}.hm6-p .del{color:#e0402a}
+.hm6-p .ls6{max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding:4px 0}.hm6-p .r6{display:flex}.hm6-p .r6 button{gap:11px;min-height:46px;font-size:15px;min-width:0}.hm6-p .r6 .sw{flex:none;width:22px;height:13px;border-radius:99px;background:var(--c)}.hm6-p .r6 .n{flex:1;min-width:0;line-height:1.25}.hm6-p .r6 .t{flex:none;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.hm6-p .r6 .ad{flex:none;width:50px;padding:0;justify-content:center;font-size:22px;color:var(--soft)}.hm6-p .on6{flex:none;width:50px;display:grid;place-items:center;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}.hm6-p p{padding:16px 20px;color:var(--soft);font-size:14px}
