@@ -186,7 +186,7 @@ function goFull(i,smooth){var x=FULL[i];if(!x)return;
   if(x.k==='item'){V5.tab['day'+x.day]=0;V5.pos['day'+x.day+'0']=x.j||0;tabPut(s,0);carFill(s)}go(s,smooth)}
 /* 다음 일정: 여행 중이면 지금 뒤의 첫 일정 */
 function nextJ(d,L){var n=Date.now(),j=0;if(DATE[d]!==new Date(n+36e5).toISOString().slice(0,10))return 0;
-  for(var i=0;i<L.length;i++){j=i;var m=L[i].it?tm(L[i].it.t):-1;if(m>=0&&new Date(DATE[d]+'T'+hm(m)+':00+01:00').getTime()+45*6e4>=n)break}return j}
+  for(var i=0;i<L.length;i++){j=i;var m=L[i].it?tm(L[i].it.t):-1;if(m>=0&&new Date(DATE[d]+'T'+hm(m)+':00+01:00').getTime()+(L[i].it.d||45)*6e4>n)break}return j}
 /* 가까운 곳: 카드를 열면 맨 아래에. 그날 일정에 있는 곳은 빼고 1.5 km 안 세 곳까지 */
 function nearL(p,d){if(!p||!p.lat)return [];var on={};on[p.id]=1;(T().days[d]||[]).forEach(function(it){if(it.place)on[it.place]=1});
   return D.places.filter(function(q){return q.lat&&!on[q.id]&&q.cat!=='move'}).map(function(q){var x=placeX(q);x.km=km5(p,q);return x}).filter(function(x){return x.km<=1.5}).sort(function(a,b){return a.km-b.km}).slice(0,3)}
@@ -1497,8 +1497,8 @@ function cloudPull(){if(!window.fetch||DEMO)return;
     if(TR.cur==='cloud')editStop();
     try{localStorage.setItem('bp2-cloud-rev',String(j.rev))}catch(e){}
     var msg=SNK.who+' · '+(fresh?SNK.ready:(typeof j.note==='string'&&j.note?j.note.slice(0,120):SNK.fixed));
-    if(TR.cur==='cloud'){if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
-  }).catch(function(){});
+    if(TR.cur==='cloud'){DAYS.forEach(function(d){delete V5.pos['day'+d.id+'0']});if(CAL.on)calDraw();refresh()}else mineLabel();cloudToast(msg,sn)
+  }).then(function(){cloudPull.n=0},function(){var n=cloudPull.n=(cloudPull.n||0)+1;if(n<6)setTimeout(function(){if(!document.hidden)cloudPull()},n*3000)});
   fetch('../budapest/push-status.json?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(st){
     PUSHOFF=!!(st&&st.ok===false);if(!PUSHOFF||!st.at||localStorage.getItem('bp2-push-warn')===st.at)return;
     setTimeout(function(){if(document.hidden||localStorage.getItem('bp2-push-warn')===st.at)return;try{localStorage.setItem('bp2-push-warn',st.at)}catch(e){}cloudToast(SNK.who+' · '+SNK.off,null,true)},6500)}).catch(function(){})}
@@ -1512,8 +1512,24 @@ function cloudToast(msg,sn,noView){var t=TR.list.filter(function(x){return x.id=
     trSync();var c=TR.list.filter(function(y){return y.id==='cloud'})[0];if(!c||c.rev!==sn.rev){toast(SNK.stale);return}
     if(cloudSwap()){haptic();toast(SNK.undone)}}});
   clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on','ask')},6000)}
-setTimeout(cloudPull,idle1(T())?60:1800);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudPull()});
+/* 지금 칸: 오늘 일정에서 아직 끝나지 않은 첫 칸으로 간다. 다시 열면 오늘로 돌아오고, 켜 둔 동안에는 1분 넘게 손대지 않았을 때만 옮긴다 */
+var NOWT={u:0,h:0};
+['touchstart','pointerdown','wheel','keydown'].forEach(function(k){addEventListener(k,function(){NOWT.u=Date.now()},{passive:true,capture:true})});
+function nowGo(jump){var td=ddToday();if(td==='pre'||mode!=='plan'||F.on||F.a||CAL.on||BK.open>=0||sheet.classList.contains('on')||fan.classList.contains('on'))return;
+  var i=DD.L.findIndex(function(x){return x.id===td}),k='day'+td+'0',L=(T().days[td]||[]).map(function(it){return{it:it}});if(i<0||!L.length)return;
+  var j=nextJ(td,L);if(DD.day!==td){if(!jump)return;V5.pos[k]=j;ddGo(i);return}
+  var c=V5.car.filter(function(x){return x&&x.k===k})[0];if(!c){V5.pos[k]=j;return}if(Math.round(c.an?c.to:c.pos)!==j)carGo(c,j)}
+setInterval(function(){if(!document.hidden&&Date.now()-NOWT.u>6e4)nowGo(false)},2e4);
+/* 화면 판: sw.js 에 적힌 파일 이름에 지금 쓰는 app.js 가 없으면 새 판이 나온 것이라 한 번 다시 연다. 글을 쓰는 중이거나 시트가 열려 있으면 미룬다 */
+function verPull(){var me=[].map.call(document.scripts,function(s){return (s.src.match(/\/(app\.[0-9a-f]{10}\.js)/)||[])[1]}).filter(Boolean)[0];if(!me||DEMO)return;
+  fetch('../budapest/sw.js?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    if(t.indexOf('APPF=')<0||t.indexOf(me)>=0)return;var n=document.activeElement;if((n&&/^(INPUT|TEXTAREA)$/.test(n.tagName))||sheet.classList.contains('on')||fan.classList.contains('on')||BK.open>=0)return;
+    var l=+(sessionStorage.getItem('bp2-re')||0);if(Date.now()-l<6e4)return;sessionStorage.setItem('bp2-re',String(Date.now()));location.reload()}).catch(function(){})}
+function wake(){cloudPull();verPull()}
+setTimeout(cloudPull,idle1(T())?60:1800);setTimeout(verPull,4000);setTimeout(function(){nowGo(true)},900);
+document.addEventListener('visibilitychange',function(){if(document.hidden){NOWT.h=Date.now();return}wake();if(Date.now()-NOWT.h>6e4)nowGo(true)});
+addEventListener('pageshow',function(e){if(e.persisted){wake();nowGo(true)}});addEventListener('online',wake);
+setInterval(function(){if(!document.hidden)wake()},12e4);
 /* 잠금화면 알림을 눌러 이미 열린 창으로 돌아오면 서비스 워커가 알려 준다 */
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='via-pull')cloudPull()});
 if(/[?&]t=1\b/.test(location.search))window.__via={pull:cloudPull,sw:switchTrip,fan:function(d,m){FAN.d=d;FAN.m=m;fanOpen(d,m)},cal:function(){return CAL.on},toast:function(){return toastEl.textContent},tr:function(){return TR},save:saveTR,draw:calDraw,menu:openTrips,pop:evPop};
