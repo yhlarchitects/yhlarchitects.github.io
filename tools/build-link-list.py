@@ -67,7 +67,7 @@ def build_link_list(output, template, extras=None):
     pages = []
     for path in sorted(output.rglob('*.html')):
         relative = path.relative_to(output)
-        if relative.parts[0] in ('list', 'assets', 'yf-c1', 'yf-s', 'walk') or relative.name.startswith('.'):
+        if relative.parts[0] in ('list', 'assets', 'yf-c1', 'yf-s', 'pillbox', 'walk') or relative.name.startswith('.'):
             continue
         parser = PageInfo()
         parser.feed(path.read_text(encoding='utf-8-sig'))
