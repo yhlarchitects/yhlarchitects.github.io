@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Budapest</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#e2e2e2;color:#1c1c1e;font:600 20px -apple-system,sans-serif}</style></head>
+<body><p>새 일정을 여는 중입니다</p>
+<!-- 폰에 남은 옛 부다페스트 화면(서비스 워커와 화면 저장분)만 지우고 새 앱을 연다. 메모, 다른 여행, 사진 저장분은 그대로 둔다 -->
+<script>(async function(){
+var wait=function(p){return Promise.race([p,new Promise(function(r){setTimeout(r,4000)})]).catch(function(){})};
+try{var s=JSON.parse(localStorage.getItem('bp2-trips')||'null');if(s&&s.list){s.list.forEach(function(t){if(t.id==='cloud'){t.rev=0;t.arch=false;s.cur='cloud'}});localStorage.setItem('bp2-trips',JSON.stringify(s))}
+localStorage.removeItem('bp2-cloud-rev');localStorage.removeItem('bp2-cloud-drop');sessionStorage.removeItem('bp1-pos')}catch(e){}
+if(window.caches)await wait(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return /-shell$/.test(n)&&/^bp/.test(n)}).map(function(n){return caches.delete(n)}))}));
+if(navigator.serviceWorker)await wait(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return /\/via\/budapest5?\/$/.test(x.scope)}).map(function(x){return x.update()}))}));
+location.replace('../budapest/?v='+Date.now())})()</script></body></html>
