@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko" data-page="gesture-slides-web">
+<!-- forma-web: skip 마스터가 부다페스트 5 앱의 화면을 따르라고 지정한 발표 도구 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="카메라 앞에서 손가락으로 움직이는 발표 화면">
+<meta name="theme-color" content="#1d1613">
+<title>Gesture Slides</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gsw-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="app.a03379615b.css">
+</head>
+<body>
+<main class="deck">
+  <section id="cloud" data-title="점" data-text="손으로 그리다" data-play><p class="low">쥐면 모이고, 펴면 터집니다</p></section>
+  <section id="test" data-title="시험" data-stay data-point="p1" data-v="p2" data-fist="p3"><h1>시험<span>동작 열 가지</span></h1><p class="tip">하나씩 해 보십시오. 되면 파래집니다.</p>
+    <ol class="tests"></ol><div class="res"><button class="pill copy">결과 복사</button><span class="stat"></span></div></section>
+  <section id="strings" data-title="실" data-play><h1>실<span>열 손가락에 거는 면</span></h1><p class="tip">손가락을 튕기면 그 실이 떱니다. 폰을 세워 두면 두 손을 다 쓸 수 있습니다.</p></section>
+  <section id="tower" data-title="층" data-play><h1>층<span>손가락마다 한 층</span></h1><p class="tip">손가락을 굽히면 그 층이 내려앉습니다. 손목을 기울이면 건물이 돕니다.</p></section>
+  <section id="draw" data-title="선" data-draw data-v="up" data-fist="wipe"><h1>선<span>허공에서 벽으로</span></h1><p class="tip">검지로 그리고, 브이로 세우고, 주먹으로 지웁니다.</p><p class="hint">손바닥을 멈춘 뒤<br>검지로 방을 하나 그려 보십시오</p>
+    <div class="acts"><button class="pill" data-act="v">세우기</button><button class="pill" data-act="fist">지우기</button></div></section>
+  <section id="plan" data-title="도면" data-zoom><h1>도면<span>벽 속까지 확대</span></h1><p class="tip">손가락을 집은 채 카메라로 다가가면 커집니다. 왼쪽 위 벽 안에 글이 있습니다.</p></section>
+</main>
+<canvas class="ghost" aria-hidden="true"></canvas>
+<div id="gs">
+  <div class="cam" hidden><div class="eye"><video playsinline muted autoplay></video><canvas></canvas></div><div class="bars"></div></div>
+  <div class="log" role="status"></div>
+  <div class="dock">
+    <button class="rd bHelp" aria-label="동작과 설정"><svg viewBox="0 0 24 24"><path d="M4 6.5c3-1.4 5.6-1.4 8 .4 2.4-1.8 5-1.8 8-.4v11.5c-3-1.4-5.6-1.4-8 .4-2.4-1.8-5-1.8-8-.4z M12 7v11.3"/></svg></button>
+    <div class="dial" role="slider" tabindex="0" aria-label="장면" aria-valuemin="1"><div class="wheel"></div><b class="now"></b><i class="arc"></i></div>
+    <button class="rd bCam" aria-label="손 인식 켜고 끄기"><svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="12" height="10" rx="2.5"/><path d="M15.5 11l5-2.7v7.4l-5-2.7"/></svg></button>
+  </div>
+  <div class="panel start" role="dialog" aria-label="시작"><h2>Gesture Slides<span>손으로 움직이는 발표</span></h2>
+    <p class="msg">시작을 누르고 카메라를 허용하십시오. 영상은 이 기기 안에서만 쓰이고 저장되지 않습니다.</p>
+    <p>폰을 세워 두거나 한 손에 들고, 얼굴 앞 30~50cm에서 다른 손을 펴십시오.</p>
+    <div class="load"><i></i></div>
+    <div class="row"><button class="pill main go">시작</button><button class="pill nocam">카메라 없이</button></div></div>
+  <div class="panel help" role="dialog" aria-label="동작과 설정" hidden><h2>동작<span>먼저 손바닥을 멈춥니다</span></h2>
+    <table>
+      <tr><td>손바닥 멈추기</td><td>다이얼이 파래지면 동작을 받습니다. 점, 실, 층 장면에서는 1초</td></tr>
+      <tr><td>옆으로 쓸기</td><td>왼쪽은 다음, 오른쪽은 이전</td></tr>
+      <tr><td>한 손으로 집기</td><td>도면을 끌고, 카메라로 다가가면 확대</td></tr>
+      <tr><td>두 손으로 집기</td><td>벌리면 확대, 모으면 축소</td></tr>
+      <tr><td>두 손바닥</td><td>함께 멈추면 도면이 처음 크기로</td></tr>
+      <tr><td>화면 터치</td><td>옆으로 짧게 밀면 넘어가고, 도면은 두 손가락으로 확대</td></tr></table>
+    <div class="set"><span>쓸기</span><div class="seg" data-key="sens"><button data-v="2.5">둔하게</button><button data-v="1.9">보통</button><button data-v="1.4">예민하게</button></div></div>
+    <div class="set"><span>인식</span><div class="seg" data-key="how"><button data-v="GPU">그래픽 칩</button><button data-v="CPU">프로세서</button></div></div>
+    <div class="set"><span>밝기</span><div class="seg" data-key="theme"><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
+    <div class="row"><button class="pill main shut">닫기</button></div></div>
+  <div class="panel note" role="alert" hidden></div>
+</div>
+<script src="app.b7cc5242a6.js"></script>
+</body>
+</html>
