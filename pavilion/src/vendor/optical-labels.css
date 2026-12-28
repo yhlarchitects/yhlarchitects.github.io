@@ -1,0 +1,36 @@
+/* FORMA optical-labels source begin */
+/* Reusable ink-mass alignment. Shape, font, padding and size remain owned by the caller. */
+.optical-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.optical-label > .optical-label__ink {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-indent: 0;
+  white-space: pre;
+  transform: translate(var(--optical-shift-x, 0px), var(--optical-shift-y, 0px));
+  transform-origin: 0 0;
+  transition: none;
+  -webkit-text-fill-color: currentColor;
+}
+.optical-label[data-optical-backend="canvas"][data-optical-status="ready"][data-optical-ready="true"] > .optical-label__ink {
+  -webkit-text-fill-color: transparent;
+  transform: none;
+}
+canvas[data-optical-surface] {
+  pointer-events: none;
+  user-select: none;
+}
+@media print {
+  canvas[data-optical-surface] { display: none !important; }
+  .optical-label > .optical-label__ink { -webkit-text-fill-color: currentColor !important; }
+}
+/* FORMA optical-labels source end */

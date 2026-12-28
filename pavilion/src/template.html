@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko" data-page="pavilion-archive-v1">
+<!-- forma-web v1 · WORKSPACE·GRID 기준(11·13·20px, 상단 62px·하단 24px, 사각 패널, 24px 알약, 부유창 블러). tools/build-pavilion.py 가 만든 파일이므로 직접 고치지 않는다. 고칠 곳: pavilion/src/, pavilion/research/. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>YHLA / 파빌리온 발상 사례집</title>
+<script>(function(){try{var t=localStorage.getItem('yhla-ui-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var l=localStorage.getItem('yhla-ui-language');if(l==='en')document.documentElement.lang='en'}catch(e){document.documentElement.dataset.theme='light'}})();</script>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="head">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/" aria-label="YHLA">{{WORD_YHLA}}</a>
+    <a class="here" href="./" aria-current="page" aria-label="PAVILION">{{WORD_PAVILION}}</a>
+  </nav>
+  <h1 class="head-title"><span data-i18n="title">파빌리온 발상 사례집</span></h1>
+  <div class="head-tools">
+    <span class="count" id="count" aria-live="polite"></span>
+    <button type="button" class="pill" id="toggleFilter" aria-expanded="false" data-optical-label><span class="optical-label__ink" data-i18n="filter">고르기</span></button>
+  </div>
+</header>
+
+<div class="work">
+  <aside class="filters" id="filters" aria-label="고르기" data-yhla-floating-surface>
+    <label class="field">
+      <span class="label" data-i18n="search">찾기</span>
+      <input type="search" id="q" autocomplete="off" spellcheck="false">
+    </label>
+
+    <div class="field">
+      <span class="label" id="l-mode" data-i18n="view">보기</span>
+      <div class="pills" id="mode" role="group" aria-labelledby="l-mode"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-own" data-i18n="mine">내 것</span>
+      <div class="pills" id="own" role="group" aria-labelledby="l-own"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-kind" data-i18n="kind">공모의 종류</span>
+      <div class="pills" id="kind" role="group" aria-labelledby="l-kind"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-group" data-i18n="group">지역</span>
+      <div class="pills" id="group" role="group" aria-labelledby="l-group"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-rank" data-i18n="rank">등수</span>
+      <div class="pills" id="rank" role="group" aria-labelledby="l-rank"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-desc" data-i18n="desc">설명</span>
+      <div class="pills" id="desc" role="group" aria-labelledby="l-desc"></div>
+    </div>
+
+    <div class="field">
+      <span class="label" id="l-tags" data-i18n="tags">원리의 갈래</span>
+      <div class="pills" id="tags" role="group" aria-labelledby="l-tags"></div>
+    </div>
+
+    <label class="field">
+      <span class="label" data-i18n="series">공모 시리즈</span>
+      <select id="series"></select>
+    </label>
+
+    <div class="field">
+      <span class="label" id="l-sort" data-i18n="sort">순서</span>
+      <div class="pills" id="sort" role="group" aria-labelledby="l-sort"></div>
+    </div>
+
+    <button type="button" class="pill wide" id="reset" data-optical-label><span class="optical-label__ink" data-i18n="reset">고른 것 모두 풀기</span></button>
+
+    <div class="field io-field">
+      <span class="label" data-i18n="notes">내가 쓴 글</span>
+      <div class="io">
+        <button type="button" class="pill" id="copyNotes" data-optical-label><span class="optical-label__ink" data-i18n="copy">글로 복사</span></button>
+        <button type="button" class="pill" id="exportNotes" data-optical-label><span class="optical-label__ink" data-i18n="export">파일로 내보내기</span></button>
+        <button type="button" class="pill" id="importNotes" data-optical-label><span class="optical-label__ink" data-i18n="import">가져오기</span></button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint" data-i18n="hint">내가 쓴 글과 별표는 이 기기의 이 브라우저에만 남습니다. 다른 기기로 옮기려면 파일로 내보냅니다.</p>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage" tabindex="-1">
+    <div class="cards" id="cards"></div>
+    <ol class="moves" id="moves" hidden></ol>
+    <p class="empty" id="empty" hidden data-i18n="empty">맞는 사례가 없습니다. 고른 것을 풀어 보십시오.</p>
+  </main>
+
+  <aside class="detail" id="detail" hidden aria-label="사례" data-yhla-floating-surface tabindex="-1"></aside>
+</div>
+
+<footer class="foot">
+  <span class="notice" id="notice" role="status" aria-live="polite"></span>
+  <time id="clock"></time>
+  <div class="lang" role="group" aria-label="Display and language">
+    <button class="foot-button theme-button" type="button" id="theme" aria-label="어둡게 보기" title="어둡게 보기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor"/></svg></button>
+    <button class="foot-button lang-button" type="button" data-lang="ko" aria-pressed="true">KR</button>
+    <button class="foot-button lang-button" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</footer>
+
+<script type="application/json" id="data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>
