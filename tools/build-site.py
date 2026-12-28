@@ -20,7 +20,7 @@ def installAnalytics(source, output):
     scriptTag = re.compile(r'<script\b(?P<attrs>[^>]*)>[\s\S]*?</script\s*>', re.I)
     changed = []
     for page in sorted(output.rglob('*.html')):
-        if page.relative_to(output).parts[0] in ('walk', 'silver-school'):  # 주소에 열쇠가 붙는 화면과 배움 앱에는 통계를 넣지 않는다
+        if page.relative_to(output).parts[0] in ('walk', 'silver-school', 'node'):  # 주소에 열쇠가 붙는 화면과 배움 앱에는 통계를 넣지 않는다
             continue
         html = page.read_text(encoding='utf-8')
         def removeBeacon(match):
@@ -78,7 +78,7 @@ def buildCinema(source, output):
     (output / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     for name in ('CNAME', 'robots.txt', '.nojekyll'):
         shutil.copy2(source / name, output / name)
-    for folder in ('thesis', 'bangyeol', 'writing', 'project', 'competition', 'via', 'brief', 'yf-c1', 'yf-s', 'pillbox', 'silver-school', 'pavilion', 'walk'):
+    for folder in ('thesis', 'bangyeol', 'writing', 'project', 'competition', 'via', 'brief', 'yf-c1', 'yf-s', 'pillbox', 'silver-school', 'pavilion', 'walk', 'node'):
         if (source / folder).is_dir():
             shutil.copytree(source / folder, output / folder)
     print(json.dumps({'films': len(catalog), 'output': str(output)}, ensure_ascii=False))
@@ -142,7 +142,7 @@ def build(source, output):
     (output / 'photos.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
     for name in ('CNAME', 'robots.txt', '.nojekyll'):
         shutil.copy2(source / name, output / name)
-    for folder in ('thesis', 'bangyeol', 'writing', 'project', 'competition', 'via', 'brief', 'yf-c1', 'yf-s', 'pillbox', 'silver-school', 'pavilion', 'walk'):
+    for folder in ('thesis', 'bangyeol', 'writing', 'project', 'competition', 'via', 'brief', 'yf-c1', 'yf-s', 'pillbox', 'silver-school', 'pavilion', 'walk', 'node'):
         if (source / folder).is_dir():
             shutil.copytree(source / folder, output / folder)
     print(json.dumps({'photos': len(catalog), 'objects': len(OBJECTS), 'output': str(output)}, ensure_ascii=False))
