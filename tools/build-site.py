@@ -148,13 +148,40 @@ def build(source, output):
     print(json.dumps({'photos': len(catalog), 'objects': len(OBJECTS), 'output': str(output)}, ensure_ascii=False))
     return catalog
 
+# 임시로 공개하지 않는 폴더. 원본은 저장소에 그대로 있고, 이 목록에서 지우면 다시 공개된다.
+CLOSED = ('thesis/deutsch', 'thesis/deutsch-day1', 'thesis/study-preview', 'via/budapest')
+# VIA 메뉴 카드가 쓰는 사진은 남긴다
+CLOSED_KEEP = ('via/budapest/images/parliament.jpg',)
+CLOSED_PAGE = """<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>잠시 닫았습니다</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.6 -apple-system,"Apple SD Gothic Neo",sans-serif;color:#272727;background:#f4f4f2}</style>
+</head><body><p>잠시 닫았습니다.</p></body></html>
+"""
+
+def closeFolders(output):
+    kept = {name: (output / name).read_bytes() for name in CLOSED_KEEP if (output / name).is_file()}
+    for folder in CLOSED:
+        if (output / folder).is_dir():
+            shutil.rmtree(output / folder)
+    for name, data in kept.items():
+        (output / name).parent.mkdir(parents=True, exist_ok=True)
+        (output / name).write_bytes(data)
+
+def writeClosedPages(output):
+    for folder in CLOSED:
+        (output / folder).mkdir(parents=True, exist_ok=True)
+        (output / folder / 'index.html').write_text(CLOSED_PAGE, encoding='utf-8', newline='\n')
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     build(args.source, args.output)
+    closeFolders(args.output)
     import runpy
     listing = runpy.run_path(str(args.source / "tools/build-link-list.py"))
     listing["build_link_list"](args.output, args.source / "list/template.html")
+    writeClosedPages(args.output)
     print(json.dumps({'analytics': installAnalytics(args.source, args.output)}, ensure_ascii=False))
